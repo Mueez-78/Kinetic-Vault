@@ -31,7 +31,7 @@ class GoogleAuthController extends Controller
             // 1. Cuba cari guna google_id dulu
             $user = User::where('google_id', $googleUser->getId())->first();
 
-            // 2. Kalau tak jumpa, cuba cari guna email
+            // 2. Kalau tak jumpa, cuba cari pakai email :)
             if (!$user) {
                 $user = User::where('email', $googleUser->getEmail())->first();
             }
