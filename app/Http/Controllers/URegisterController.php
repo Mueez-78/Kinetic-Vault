@@ -26,6 +26,7 @@ class URegisterController extends Controller
         $incomingFields ['password'] = bcrypt($incomingFields['password']);
         $user = User::create($incomingFields);  //Store data variable in database (like query)
         Auth::login($user);
+        $request->session()->regenerate();
         return redirect('/profile');
     }
     

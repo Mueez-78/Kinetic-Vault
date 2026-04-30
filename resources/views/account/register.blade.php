@@ -51,8 +51,11 @@
                             <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
                         </svg>
                     </div>
-                    <input type="text" name="name" placeholder="John Wick" required class="w-full pl-12 pr-4 py-3 bg-white border border-gray-100 text-sm rounded-xl shadow-sm focus:ring-2 focus:ring-blue-500 focus:outline-none placeholder-gray-400">
+                    <input type="text" name="name" value="{{ old('name') }}" placeholder="John Wick" required class="w-full pl-12 pr-4 py-3 bg-white border {{ $errors->has('name') ? 'border-red-300' : 'border-gray-100' }} text-sm rounded-xl shadow-sm focus:ring-2 focus:ring-blue-500 focus:outline-none placeholder-gray-400">
                 </div>
+                @error('name')
+                    <p class="mt-1 text-[10px] font-bold text-red-500 uppercase tracking-wider">{{ $message }}</p>
+                @enderror
             </div>
 
             <div class="mb-5">
@@ -61,8 +64,11 @@
                     <div class="absolute inset-y-0 left-0 flex items-center pl-4 pointer-events-none">
                         <span class="text-gray-400 font-bold">@</span>
                     </div>
-                    <input type="text" name="username" placeholder="johnwick_99" required class="w-full pl-12 pr-4 py-3 bg-white border border-gray-100 text-sm rounded-xl shadow-sm focus:ring-2 focus:ring-blue-500 focus:outline-none placeholder-gray-400">
+                    <input type="text" name="username" value="{{ old('username') }}" placeholder="johnwick_99" required class="w-full pl-12 pr-4 py-3 bg-white border {{ $errors->has('username') ? 'border-red-300' : 'border-gray-100' }} text-sm rounded-xl shadow-sm focus:ring-2 focus:ring-blue-500 focus:outline-none placeholder-gray-400">
                 </div>
+                @error('username')
+                    <p class="mt-1 text-[10px] font-bold text-red-500 uppercase tracking-wider">{{ $message }}</p>
+                @enderror
             </div>
 
             <div class="mb-5">
@@ -73,8 +79,11 @@
                             <path stroke-linecap="round" d="M16.5 12a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0zm0 0c0 1.657 1.007 3 2.25 3S21 13.657 21 12a9 9 0 10-2.636 6.364M16.5 12V8.25" />
                         </svg>
                     </div>
-                    <input type="email" name="email" placeholder="User@gmail.com" required class="w-full pl-12 pr-4 py-3 bg-white border border-gray-100 text-sm rounded-xl shadow-sm focus:ring-2 focus:ring-blue-500 focus:outline-none placeholder-gray-400">
+                    <input type="email" name="email" value="{{ old('email') }}" placeholder="User@gmail.com" required class="w-full pl-12 pr-4 py-3 bg-white border {{ $errors->has('email') ? 'border-red-300' : 'border-gray-100' }} text-sm rounded-xl shadow-sm focus:ring-2 focus:ring-blue-500 focus:outline-none placeholder-gray-400">
                 </div>
+                @error('email')
+                    <p class="mt-1 text-[10px] font-bold text-red-500 uppercase tracking-wider">{{ $message }}</p>
+                @enderror
             </div>
 
             <div class="mb-5">
@@ -85,7 +94,7 @@
                             <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
                         </svg>
                     </div>
-                    <input type="password" name="password" placeholder="Create a password" required class="w-full pl-12 pr-12 py-3 bg-white border border-gray-100 text-sm rounded-xl shadow-sm focus:ring-2 focus:ring-blue-500 focus:outline-none placeholder-gray-400">
+                    <input type="password" name="password" placeholder="Create a password" required class="w-full pl-12 pr-12 py-3 bg-white border {{ $errors->has('password') ? 'border-red-300' : 'border-gray-100' }} text-sm rounded-xl shadow-sm focus:ring-2 focus:ring-blue-500 focus:outline-none placeholder-gray-400">
                     <div class="absolute inset-y-0 right-0 flex items-center pr-4">
                         <svg class="w-5 h-5 text-gray-500 cursor-pointer hover:text-gray-700" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
@@ -93,6 +102,9 @@
                         </svg>
                     </div>
                 </div>
+                @error('password')
+                    <p class="mt-1 text-[10px] font-bold text-red-500 uppercase tracking-wider">{{ $message }}</p>
+                @enderror
             </div>
 
             <div class="mb-8">

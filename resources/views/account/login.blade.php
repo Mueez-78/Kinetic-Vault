@@ -22,6 +22,13 @@
         </div>
 
         <div class="bg-white p-8 rounded-[2rem] shadow-sm border border-gray-100">
+            @if(session('error'))
+                <div class="mb-6 p-4 bg-red-50 border border-red-100 text-red-600 text-xs font-bold rounded-2xl flex items-center gap-3">
+                    <i class="fa-solid fa-circle-exclamation text-lg"></i>
+                    {{ session('error') }}
+                </div>
+            @endif
+
             <form action="/login" method="POST">
                 @csrf
 
@@ -31,9 +38,12 @@
                         <div class="absolute inset-y-0 left-0 flex items-center pl-4 pointer-events-none text-gray-400">
                             <i class="fa-regular fa-envelope text-lg"></i>
                         </div>
-                        <input type="email" name="login_email" placeholder="User@gmail.com" required 
-                            class="w-full pl-12 pr-4 py-3.5 bg-gray-50/50 border border-gray-200 text-sm rounded-2xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all placeholder-gray-400">
+                        <input type="email" name="login_email" value="{{ old('login_email') }}" placeholder="User@gmail.com" required 
+                            class="w-full pl-12 pr-4 py-3.5 bg-gray-50/50 border {{ $errors->has('login_email') ? 'border-red-300' : 'border-gray-200' }} text-sm rounded-2xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all placeholder-gray-400">
                     </div>
+                    @error('login_email')
+                        <p class="mt-2 ml-1 text-[10px] font-bold text-red-500 uppercase tracking-wider">{{ $message }}</p>
+                    @enderror
                 </div>
 
                 <div class="mb-3">
