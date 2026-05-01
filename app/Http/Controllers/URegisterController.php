@@ -31,24 +31,24 @@ class URegisterController extends Controller
     }
     public function updateImage(Request $request)
     {
-        // 1. Pastikan gambar sah
+        // 1. make sure its a picture
         $request->validate([
             'profile_image' => 'required|image|mimes:jpeg,png,jpg|max:2048',
         ]);
 
         $user = auth()->user();
 
-        // 2. Simpan fail gambar fizikal ke dalam folder 'profiles'
+        // 2. store pysical picture in folder 'profiles'
         if ($request->hasFile('profile_image')) {
             $imagePath = $request->file('profile_image')->store('profiles', 'public');
             
-            // 3. Simpan nama fail (path) ke dalam database
+            // 3.store fail path to database
             $user->update([
                 'profile_image' => $imagePath
             ]);
         }
 
-        return back(); // Kembali ke halaman profil selepas selesai
+        return back(); // Return to profile page when its success
     }
     
 }
