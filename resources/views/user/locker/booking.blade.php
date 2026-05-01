@@ -1,123 +1,122 @@
 @extends('layouts.user')
 
 @section('content')
-<!-- Import Font 'Inter' untuk nampak sebijik macam rekaan asal -->
+<!-- Import Font 'Inter' -->
 <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 </style>
 
-<div class="p-6 pb-24 bg-[#F9FAFB] min-h-screen" style="font-family: 'Inter', sans-serif;">
+<div class="bg-[#F8FAFC] min-h-screen pb-24" style="font-family: 'Inter', sans-serif;">
     
     <!-- HEADER -->
-    <div class="flex justify-between items-center mb-6 mt-2">
-        <h1 class="text-xl font-bold text-gray-900 tracking-tight">Confirm Booking</h1>
-        
-        <!-- Gambar Profil Dinamik -->
-        <div class="w-9 h-9 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center font-bold text-xs shadow-sm overflow-hidden border border-blue-200">
-            @if(auth()->check() && auth()->user()->profile_image)
-                <img src="{{ asset('storage/' . auth()->user()->profile_image) }}" alt="Profile" class="w-full h-full object-cover">
-            @else
-                {{ strtoupper(substr(auth()->user()->username ?? auth()->user()->name ?? 'US', 0, 2)) }}
-            @endif
-        </div>
+    <div class="bg-white px-6 py-4 flex items-center border-b border-[#E0E0E0] shadow-sm gap-4">
+        <a href="/lockers" class="text-gray-900 hover:text-[#2F65FF] transition text-lg">
+            <i class="fa-solid fa-chevron-left"></i>
+        </a> 
+        <h1 class="text-[19px] font-bold text-gray-900 tracking-tight">Confirm Booking</h1>
     </div>
 
-    <!-- LOCKER DETAILS CARD -->
-    <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 mb-4">
-        <div class="flex gap-4">
-            <!-- Icon Lock Box -->
-            <div class="flex flex-col items-center justify-start">
-                <div class="w-12 h-12 bg-[#2F65FF] text-white rounded-[14px] flex items-center justify-center shadow-sm">
-                    <i class="fa-solid fa-lock text-lg"></i>
+    <!-- MAIN CONTENT PADDING -->
+    <div class="p-6 flex flex-col h-full">
+
+        <!-- LOCKER DETAILS CARD  -->
+        <div class="bg-white p-5 rounded-[18px] border border-[#E0E0E0] mb-4">
+            <div class="flex gap-4">
+                <!-- Icon Lock Box -->
+                <div class="flex flex-col items-center justify-start">
+                    <div class="w-[52px] h-[52px] bg-[#2F65FF] text-white rounded-2xl flex items-center justify-center">
+                        <i class="fa-solid fa-lock text-[22px]"></i>
+                    </div>
+                </div>
+                <!-- Details -->
+                <div class="flex-1">
+                    <div class="flex justify-between items-start mb-1.5">
+                        <h3 class="font-bold text-gray-900 text-[17px]">Locker #A-132</h3>
+                        <span class="px-2.5 py-1 bg-[#F5F5F5] text-[#777587] text-[10px] font-semibold rounded-full">Medium</span>
+                    </div>
+                    <div class="flex items-center gap-1.5 text-[#777587] mb-3.5">
+                        <i class="fa-solid fa-location-dot text-[11px]"></i>
+                        <p class="text-[13px] font-medium tracking-tight">Level 1, Quill Mall</p>
+                    </div>
+                    <div>
+                        <p class="text-gray-900"><span class="font-bold text-[#2F65FF] text-[15px]">RM3</span><span class="text-[11px] text-[#777587] font-semibold">/hour</span></p>
+                    </div>
                 </div>
             </div>
-            <!-- Details -->
-            <div class="flex-1">
-                <div class="flex justify-between items-start mb-1">
-                    <h3 class="font-bold text-gray-900 text-[15px]">Locker #A-132</h3>
-                    <span class="px-2.5 py-0.5 bg-gray-100 text-gray-500 text-[9px] font-bold rounded-full">Medium</span>
+        </div>
+
+        <!-- RENTAL DURATION CARD -->
+        <div class="bg-white p-5 rounded-[18px] border border-[#E0E0E0] mb-4">
+            <div class="flex items-center gap-2.5 mb-5">
+                <i class="fa-regular fa-clock text-[#2F65FF] text-[15px]"></i>
+                <h2 class="font-bold text-gray-900 text-[15px]">Rental Duration</h2>
+            </div>
+            
+            <!-- Counter Box -->
+            <div class="flex items-center justify-between px-3 py-3.5 bg-[#F9FAFB] rounded-[14px] mb-5 border border-[#E0E0E0]">
+                <button class="w-9 h-9 flex items-center justify-center bg-white rounded-[10px] text-gray-700 hover:text-black border border-[#E0E0E0] shadow-sm transition active:scale-95">
+                    <i class="fa-solid fa-minus text-[13px]"></i>
+                </button>
+                <div class="text-gray-900 flex items-baseline gap-1.5">
+                    <span class="text-[22px] font-bold">8</span> <span class="text-[13px] font-semibold text-[#777587]">hours</span>
                 </div>
-                <div class="flex items-center gap-1.5 text-gray-400 mb-3">
-                    <i class="fa-solid fa-location-dot text-[10px]"></i>
-                    <p class="text-[11px]">Level 1, Quill Mall</p>
+                <button class="w-9 h-9 flex items-center justify-center bg-white rounded-[10px] text-gray-700 hover:text-black border border-[#E0E0E0] shadow-sm transition active:scale-95">
+                    <i class="fa-solid fa-plus text-[13px]"></i>
+                </button>
+            </div>
+
+            <!-- Duration Pills -->
+            <div class="grid grid-cols-4 gap-2.5">
+                <button class="py-2.5 bg-white border border-[#E0E0E0] rounded-[10px] text-[13px] font-semibold text-[#777587] hover:bg-[#2F65FF] hover:text-white hover:border-[#2F65FF] transition">1h</button>
+                <button class="py-2.5 bg-white border border-[#E0E0E0] rounded-[10px] text-[13px] font-semibold text-[#777587] hover:bg-[#2F65FF] hover:text-white hover:border-[#2F65FF] transition">2h</button>
+                <button class="py-2.5 bg-white border border-[#E0E0E0] rounded-[10px] text-[13px] font-semibold text-[#777587] hover:bg-[#2F65FF] hover:text-white hover:border-[#2F65FF] transition">4h</button>
+                <button class="py-2.5 bg-white border border-[#E0E0E0] rounded-[10px] text-[13px] font-semibold text-[#777587] hover:bg-[#2F65FF] hover:text-white hover:border-[#2F65FF] transition">6h</button>
+            </div>
+        </div>
+
+        <!-- VOUCHER CODE CARD -->
+        <div class="bg-white p-5 rounded-[18px] border border-[#E0E0E0] mb-4">
+            <div class="flex items-center gap-2.5 mb-4">
+                <i class="fa-solid fa-tag text-[#2F65FF] text-[15px] transform -scale-x-100"></i>
+                <h2 class="font-bold text-gray-900 text-[15px]">Voucher Code</h2>
+            </div>
+            <div class="flex gap-2.5 mb-1.5">
+                <input type="text" placeholder="Enter Voucher Code" class="flex-1 px-4 py-3 bg-white border border-[#E0E0E0] rounded-[12px] text-[13px] font-medium text-gray-700 focus:outline-none focus:border-[#2F65FF]">
+                <button class="px-5 py-3 bg-white border border-[#E0E0E0] text-gray-700 text-[13px] font-bold rounded-[12px] hover:bg-gray-50 transition active:scale-95">Apply</button>
+            </div>
+            <p class="text-[10px] text-[#777587] font-medium ml-1">Try: SAVE10 for 10% Discount</p>
+        </div>
+
+        <!-- PRICE SUMMARY CARD -->
+        <div class="bg-white p-5 rounded-[18px] border border-[#E0E0E0] mb-8">
+            <h2 class="font-bold text-gray-900 text-[15px] mb-4">Price Summary</h2>
+            
+            <div class="space-y-3 mb-5">
+                <div class="flex justify-between items-center text-[13px]">
+                    <span class="text-[#777587] font-semibold">Base Price (2 hours)</span>
+                    <span class="text-gray-900 font-bold">RM3.00</span>
                 </div>
-                <div>
-                    <p class="text-gray-900"><span class="font-bold text-[#2F65FF] text-sm">RM3</span><span class="text-[10px] text-gray-500 font-medium">/hour</span></p>
+                <div class="flex justify-between items-center text-[13px]">
+                    <span class="text-amber-500 font-semibold">Voucher Discount (10%)</span>
+                    <span class="text-amber-500 font-bold">-RM1.00</span>
                 </div>
             </div>
-        </div>
-    </div>
 
-    <!-- RENTAL DURATION CARD -->
-    <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 mb-4">
-        <div class="flex items-center gap-2.5 mb-4">
-            <i class="fa-regular fa-clock text-[#2F65FF] text-sm"></i>
-            <h2 class="font-bold text-gray-900 text-[13px]">Rental Duration</h2>
-        </div>
-        
-        <!-- Counter Box -->
-        <div class="flex items-center justify-between px-3 py-3 bg-gray-50 rounded-xl mb-4 border border-gray-100">
-            <button class="w-8 h-8 flex items-center justify-center bg-white rounded-lg shadow-sm text-gray-600 hover:text-black border border-gray-100 transition active:scale-95">
-                <i class="fa-solid fa-minus text-xs"></i>
-            </button>
-            <div class="text-gray-900">
-                <span class="text-xl font-bold">8</span> <span class="text-xs font-medium text-gray-400">hours</span>
-            </div>
-            <button class="w-8 h-8 flex items-center justify-center bg-white rounded-lg shadow-sm text-gray-600 hover:text-black border border-gray-100 transition active:scale-95">
-                <i class="fa-solid fa-plus text-xs"></i>
-            </button>
-        </div>
+            <hr class="border-[#E0E0E0] mb-4 border-dashed">
 
-        <!-- Duration Pills -->
-        <div class="grid grid-cols-4 gap-2">
-            <button class="py-2 bg-gray-50 border border-gray-100 rounded-lg text-xs font-semibold text-gray-600 hover:bg-[#2F65FF] hover:text-white hover:border-[#2F65FF] transition">1h</button>
-            <button class="py-2 bg-gray-50 border border-gray-100 rounded-lg text-xs font-semibold text-gray-600 hover:bg-[#2F65FF] hover:text-white hover:border-[#2F65FF] transition">2h</button>
-            <button class="py-2 bg-gray-50 border border-gray-100 rounded-lg text-xs font-semibold text-gray-600 hover:bg-[#2F65FF] hover:text-white hover:border-[#2F65FF] transition">4h</button>
-            <button class="py-2 bg-gray-50 border border-gray-100 rounded-lg text-xs font-semibold text-gray-600 hover:bg-[#2F65FF] hover:text-white hover:border-[#2F65FF] transition">6h</button>
-        </div>
-    </div>
-
-    <!-- VOUCHER CODE CARD -->
-    <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 mb-4">
-        <div class="flex items-center gap-2.5 mb-3">
-            <i class="fa-solid fa-tag text-[#2F65FF] text-sm transform -scale-x-100"></i>
-            <h2 class="font-bold text-gray-900 text-[13px]">Voucher Code</h2>
-        </div>
-        <div class="flex gap-2">
-            <input type="text" placeholder="Enter Voucher Code" class="flex-1 px-4 py-2.5 bg-white border border-gray-200 rounded-xl text-xs focus:outline-none focus:border-[#2F65FF] shadow-sm">
-            <button class="px-5 py-2.5 bg-white border border-gray-200 text-gray-700 text-xs font-bold rounded-xl shadow-sm hover:bg-gray-50 transition active:scale-95">Apply</button>
-        </div>
-        <p class="text-[9px] text-gray-400 mt-2 ml-1 font-medium">Try: SAVE10 for 10% Discount</p>
-    </div>
-
-    <!-- PRICE SUMMARY CARD -->
-    <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 mb-8">
-        <h2 class="font-bold text-gray-900 text-[13px] mb-4">Price Summary</h2>
-        
-        <div class="space-y-2.5 mb-4">
-            <div class="flex justify-between items-center text-xs">
-                <span class="text-gray-400 font-medium">Base Price (2 hours)</span>
-                <span class="text-gray-700 font-semibold">RM3.00</span>
-            </div>
-            <div class="flex justify-between items-center text-xs">
-                <span class="text-amber-500 font-medium">Voucher Discount (10%)</span>
-                <span class="text-amber-500 font-semibold">-RM1.00</span>
+            <div class="flex justify-between items-center mt-1">
+                <span class="font-bold text-gray-900 text-[15px]">Total</span>
+                <span class="font-bold text-[#2F65FF] text-[17px]">RM2.00</span>
             </div>
         </div>
 
-        <hr class="border-gray-100 mb-4 border-dashed">
-
-        <div class="flex justify-between items-center">
-            <span class="font-bold text-gray-900 text-sm">Total</span>
-            <span class="font-bold text-[#2F65FF] text-base">RM2.00</span>
+        <!-- PROCEED TO PAYMENT BUTTON -->
+        <div class="mt-auto pt-2">
+            <a href="/checkout" class="w-full flex items-center justify-center bg-[#2F65FF] text-white font-semibold text-[15px] py-4 px-4 rounded-[14px] hover:bg-blue-700 transition active:scale-[0.98]">
+                Proceed to Payment
+            </a>
         </div>
+
     </div>
-
-    <!-- PROCEED TO PAYMENT BUTTON -->
-    <a href="/checkout" class="w-full flex items-center justify-center gap-2 bg-[#2F65FF] text-white font-bold py-3.5 px-4 rounded-xl shadow-md hover:bg-blue-700 transition active:scale-[0.98]">
-        <i class="fa-solid fa-wallet text-sm"></i>
-        Proceed to Payment
-    </a>
-
 </div>
 @endsection

@@ -52,3 +52,8 @@ Route::get('/lockers', function () {
 Route::get('/booking', function () {
     return view('user.locker.booking');
 })->middleware('auth');
+
+//Funtion when user want to checkout
+Route::get('/checkout', function () {
+    return view('user.billing.checkout');
+})->middleware('auth');
