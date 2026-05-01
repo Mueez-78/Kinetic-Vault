@@ -42,3 +42,4 @@ Route::get('/profile', function () {
 })->middleware('auth');
 
 Route::post('/profile/update-image', [App\Http\Controllers\URegisterController::class, 'updateImage']);
+Route::post('/profile/update-info', [App\Http\Controllers\URegisterController::class, 'updateProfile']);

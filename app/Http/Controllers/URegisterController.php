@@ -50,5 +50,20 @@ class URegisterController extends Controller
 
         return back(); // Return to profile page when its success
     }
+
+    public function updateProfile(Request $request)
+    {
+        $user = auth()->user();
+
+        $incomingFields = $request->validate([
+            'username' => ['required', 'min:3', 'max:30', Rule::unique('users', 'username')->ignore($user->id)],
+            'phone_number' => ['nullable', 'string', 'max:20'],
+        ]);
+
+        // Simpan ke database
+        $user->update($incomingFields);
+
+        return back()->with('success', 'Profile updated successfully!');
+    }
     
 }

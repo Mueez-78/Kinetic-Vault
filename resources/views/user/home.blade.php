@@ -5,15 +5,20 @@
     <div class="flex justify-between items-center mb-8">
         <div>
             <p class="text-gray-500 text-sm font-medium">Welcome Back</p>
-            <h1 class="text-2xl font-bold text-gray-900">{{ auth()->user()->name }}</h1> 
+            <h1 class="text-2xl font-bold text-gray-900">{{ auth()->user()->username ?? auth()->user()->name }}</h1> 
         </div>
         <div class="flex items-center gap-3">
             <button class="text-gray-400 hover:text-gray-600">
                 <i class="fa-regular fa-sun text-xl"></i>
             </button>
-            <div class="w-10 h-10 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center font-bold text-sm">
-                {{ strtoupper(substr(auth()->user()->name, 0, 2)) }}
-            </div>
+            <div class="w-10 h-10 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center font-bold text-sm overflow-hidden">
+    <!-- Logik: Jika ada gambar, tunjuk gambar. Jika tiada, tunjuk huruf -->
+    @if(auth()->user()->profile_image)
+        <img src="{{ asset('storage/' . auth()->user()->profile_image) }}" alt="Profile" class="w-full h-full object-cover">
+    @else
+        {{ strtoupper(substr(auth()->user()->name, 0, 2)) }}
+    @endif
+</div>
         </div>
     </div>
 

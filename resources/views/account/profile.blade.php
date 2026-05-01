@@ -34,7 +34,7 @@
         </form>
 
         <div>
-            <h2 class="font-bold text-gray-900 text-lg">{{ auth()->user()->name }}</h2>
+            <h2 class="font-bold text-gray-900 text-lg">{{ auth()->user()->username ?? auth()->user()->name }}</h2>
             <p class="text-xs text-gray-500">{{ auth()->user()->email }}</p>
         </div>
     </div>
@@ -84,20 +84,27 @@
         <i class="fa-solid fa-chevron-down text-gray-400"></i>
     </div>
 
-    <div class="bg-transparent pt-4 space-y-4 mb-6">
+    <!-- Form Kemaskini Maklumat Profil -->
+    <form action="/profile/update-info" method="POST" class="bg-transparent pt-4 space-y-4 mb-6">
+        @csrf
         <div>
             <label class="block text-xs font-bold text-gray-900 mb-1">Username</label>
-            <input type="text" value="{{ auth()->user()->username ?? auth()->user()->name }}" class="w-full px-4 py-3 bg-white border border-gray-100 text-sm rounded-xl shadow-sm outline-none text-gray-600">
+            <input type="text" name="username" value="{{ auth()->user()->username ?? auth()->user()->name }}" class="w-full px-4 py-3 bg-white border border-gray-100 text-sm rounded-xl shadow-sm outline-none text-gray-600 focus:border-[#2F65FF]">
         </div>
         <div>
             <label class="block text-xs font-bold text-gray-900 mb-1">Phone Number</label>
-            <input type="text" placeholder="+601..." class="w-full px-4 py-3 bg-white border border-gray-100 text-sm rounded-xl shadow-sm outline-none text-gray-600">
+            <input type="text" name="phone_number" value="{{ auth()->user()->phone_number }}" placeholder="+601..." class="w-full px-4 py-3 bg-white border border-gray-100 text-sm rounded-xl shadow-sm outline-none text-gray-600 focus:border-[#2F65FF]">
         </div>
         <div>
             <label class="block text-xs font-bold text-gray-900 mb-1">Email</label>
             <input type="email" value="{{ auth()->user()->email }}" disabled class="w-full px-4 py-3 bg-gray-50 border border-gray-100 text-sm rounded-xl shadow-sm outline-none text-gray-500">
         </div>
-    </div>
+
+        <!-- Butang Save Changes -->
+        <button type="submit" class="w-full bg-[#2F65FF] text-white font-bold py-3.5 px-4 rounded-xl shadow-sm hover:bg-blue-700 transition active:scale-[0.98]">
+            Save Changes
+        </button>
+    </form>
 
     <a href="#" class="bg-white p-4 rounded-2xl flex items-center justify-between shadow-sm border border-gray-100 mb-8">
         <div class="flex items-center gap-3">
