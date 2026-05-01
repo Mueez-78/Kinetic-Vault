@@ -43,3 +43,12 @@ Route::get('/profile', function () {
 
 Route::post('/profile/update-image', [App\Http\Controllers\URegisterController::class, 'updateImage']);
 Route::post('/profile/update-info', [App\Http\Controllers\URegisterController::class, 'updateProfile']);
+
+Route::get('/lockers', function () {
+    return view('user.locker.index'); // Ini akan memanggil fail resources/views/user/locker/index.blade.php
+})->middleware('auth');
+
+//Functio when user want to booking locker
+Route::get('/booking', function () {
+    return view('user.locker.booking');
+})->middleware('auth');

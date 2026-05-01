@@ -25,7 +25,7 @@
     <h2 class="text-sm font-bold text-gray-900 mb-4">Quick Actions</h2>
     <div class="grid grid-cols-4 gap-3 mb-8">
         
-        <a href="#" class="bg-white p-3 rounded-2xl shadow-sm border border-gray-50 flex flex-col items-center justify-center hover:bg-gray-50 transition">
+        <a href="/lockers" class="bg-white p-3 rounded-2xl shadow-sm border border-gray-50 flex flex-col items-center justify-center hover:bg-gray-50 transition">
             <div class="w-10 h-10 rounded-xl bg-blue-500 text-white flex items-center justify-center mb-2 shadow-sm">
                 <i class="fa-solid fa-lock"></i>
             </div>
