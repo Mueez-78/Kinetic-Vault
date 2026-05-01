@@ -40,3 +40,5 @@ Route::get('/home', function () {
 Route::get('/profile', function () {
     return view('account.profile');
 })->middleware('auth');
+
+Route::post('/profile/update-image', [App\Http\Controllers\URegisterController::class, 'updateImage']);

@@ -6,13 +6,33 @@
     <h1 class="text-2xl font-bold text-gray-900 mb-4">Profile</h1>
     <hr class="border-gray-200 mb-6">
 
+    <!-- KOTAK PROFIL YANG TELAH DIUBAHSUAI -->
     <div class="border-2 border-[#2F65FF] rounded-xl p-4 flex items-center gap-4 bg-white mb-6 shadow-sm relative">
-        <div class="w-14 h-14 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center font-bold text-xl relative">
-            {{ strtoupper(substr(auth()->user()->name, 0, 2)) }}
-            <div class="absolute bottom-0 right-0 bg-[#2F65FF] text-white w-5 h-5 rounded-full flex items-center justify-center border-2 border-white">
-                <i class="fa-solid fa-camera text-[8px]"></i>
-            </div>
-        </div>
+        
+        <!-- Form muat naik gambar automatik -->
+        <form action="/profile/update-image" method="POST" enctype="multipart/form-data" id="profileImageForm">
+            @csrf
+            <label class="cursor-pointer relative block">
+                
+                <div class="w-14 h-14 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center font-bold text-xl relative overflow-hidden">
+                    <!-- Logik paparan: Jika ada gambar, tunjuk gambar. Jika tiada, tunjuk parap nama -->
+                    @if(auth()->user()->profile_image)
+                        <img src="{{ asset('storage/' . auth()->user()->profile_image) }}" alt="Profile" class="w-full h-full object-cover">
+                    @else
+                        {{ strtoupper(substr(auth()->user()->name, 0, 2)) }}
+                    @endif
+                </div>
+                
+                <!-- Ikon Kamera -->
+                <div class="absolute bottom-0 right-0 bg-[#2F65FF] text-white w-5 h-5 rounded-full flex items-center justify-center border-2 border-white z-10">
+                    <i class="fa-solid fa-camera text-[8px]"></i>
+                </div>
+
+                <!-- Input File Tersembunyi (Akan submit form secara automatik bila gambar dipilih) -->
+                <input type="file" name="profile_image" class="hidden" accept="image/*" onchange="document.getElementById('profileImageForm').submit()">
+            </label>
+        </form>
+
         <div>
             <h2 class="font-bold text-gray-900 text-lg">{{ auth()->user()->name }}</h2>
             <p class="text-xs text-gray-500">{{ auth()->user()->email }}</p>
