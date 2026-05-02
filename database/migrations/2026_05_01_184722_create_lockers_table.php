@@ -18,6 +18,7 @@ return new class extends Migration
             $table->string('status')->default('Available'); 
             $table->decimal('hourly_rate', 8, 2); 
             $table->string('location'); 
+            $table->string('size');
             $table->timestamps(); 
         });
     }

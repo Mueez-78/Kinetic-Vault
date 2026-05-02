@@ -27,24 +27,35 @@
     <div class="p-6">
 
         <!-- SEARCH & FILTER BAR -->
-        <div class="flex gap-3 mb-6">
+        <form action="/lockers" method="GET" class="flex gap-3 mb-6">
+            <!-- Kekalkan nilai saiz jika pengguna sedang filter saiz -->
+            <input type="hidden" name="size" value="{{ request('size', 'All') }}">
+            
             <div class="relative flex-1">
                 <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
                     <i class="fa-solid fa-magnifying-glass text-gray-400"></i>
                 </div>
-                <input type="text" placeholder="Search Locker..." class="w-full pl-11 pr-4 py-3.5 bg-white border border-gray-200 rounded-xl shadow-sm focus:outline-none focus:border-[#2F65FF] focus:ring-1 focus:ring-[#2F65FF] text-sm font-medium">
+                <!-- Tambah attribute 'name="search"' dan kekalkan nilai lepas search -->
+                <input type="text" name="search" value="{{ request('search') }}" placeholder="Search by location..." class="w-full pl-11 pr-4 py-3.5 bg-white border border-gray-200 rounded-xl shadow-sm focus:outline-none focus:border-[#2F65FF] focus:ring-1 focus:ring-[#2F65FF] text-sm font-medium">
             </div>
-            <button class="w-[50px] h-[50px] bg-white border-2 border-[#2F65FF] text-[#2F65FF] rounded-xl flex items-center justify-center shadow-sm hover:bg-blue-50 transition">
-                <i class="fa-solid fa-filter"></i>
+            <!-- Tukar jenis butang ke 'submit' -->
+            <button type="submit" class="w-[50px] h-[50px] bg-[#2F65FF] border-2 border-[#2F65FF] text-white rounded-xl flex items-center justify-center shadow-sm hover:bg-blue-700 transition">
+                <i class="fa-solid fa-magnifying-glass"></i>
             </button>
-        </div>
+        </form>
 
         <!-- SIZE PILLS -->
         <div class="flex gap-2 overflow-x-auto pb-2 mb-4 scrollbar-hide">
-            <button class="whitespace-nowrap px-5 py-2.5 bg-[#2F65FF] text-white text-xs font-bold rounded-full shadow-sm">All Sizes</button>
-            <button class="whitespace-nowrap px-5 py-2.5 bg-white text-gray-600 text-xs font-bold rounded-full shadow-sm border border-gray-200 hover:bg-gray-50 transition">Small</button>
-            <button class="whitespace-nowrap px-5 py-2.5 bg-white text-gray-600 text-xs font-bold rounded-full shadow-sm border border-gray-200 hover:bg-gray-50 transition">Medium</button>
-            <button class="whitespace-nowrap px-5 py-2.5 bg-white text-gray-600 text-xs font-bold rounded-full shadow-sm border border-gray-200 hover:bg-gray-50 transition">Large</button>
+            @php $currentSize = request('size', 'All'); @endphp
+
+            <a href="/lockers?size=All&search={{ request('search') }}" class="whitespace-nowrap px-5 py-2.5 text-xs font-bold rounded-full shadow-sm transition
+             {{ $currentSize == 'All' ? 'bg-[#2F65FF] text-white' : 'bg-white text-gray-600 border border-gray-200 hover:bg-gray-50' }}">All Sizes</a>
+            <a href="/lockers?size=Small&search={{ request('search') }}" class="whitespace-nowrap px-5 py-2.5 text-xs font-bold rounded-full shadow-sm transition 
+            {{ $currentSize == 'Small' ? 'bg-[#2F65FF] text-white' : 'bg-white text-gray-600 border border-gray-200 hover:bg-gray-50' }}">Small</a>
+            <a href="/lockers?size=Medium&search={{ request('search') }}" class="whitespace-nowrap px-5 py-2.5 text-xs font-bold rounded-full shadow-sm transition 
+            {{ $currentSize == 'Medium' ? 'bg-[#2F65FF] text-white' : 'bg-white text-gray-600 border border-gray-200 hover:bg-gray-50' }}">Medium</a>
+            <a href="/lockers?size=Large&search={{ request('search') }}" class="whitespace-nowrap px-5 py-2.5 text-xs font-bold rounded-full shadow-sm transition 
+            {{ $currentSize == 'Large' ? 'bg-[#2F65FF] text-white' : 'bg-white text-gray-600 border border-gray-200 hover:bg-gray-50' }}">Large</a>
         </div>
 
         <!-- SUMMARY CARDS -->
@@ -84,8 +95,8 @@
                 </div>
                 <hr class="border-gray-100 mb-3 border-dashed">
                 <div class="flex justify-between items-center mt-auto">
-                    <span class="px-2.5 py-1 bg-gray-50 text-gray-600 text-[10px] font-bold rounded-md border border-gray-100">Small</span>
-                    <p class="text-gray-900"><span class="font-bold text-[15px]">RM3</span><span class="text-[10px] text-gray-500 font-medium">/hr</span></p>
+                    <span class="px-2.5 py-1 bg-gray-50 text-gray-600 text-[10px] font-bold rounded-md border border-gray-100">Medium</span>
+                    <p class="text-gray-900"><span class="font-bold text-[15px]">RM5</span><span class="text-[10px] text-gray-500 font-medium">/hr</span></p>
                 </div>
             </div>
 
@@ -100,12 +111,12 @@
                 <h3 class="font-bold text-gray-900 text-[15px]">#A-102</h3>
                 <div class="flex items-center gap-1.5 mt-1 mb-3">
                     <i class="fa-solid fa-location-dot text-gray-300 text-[10px]"></i>
-                    <p class="text-[11px] text-gray-400 truncate">Level 1, Quill Mall</p>
+                    <p class="text-[11px] text-gray-400 truncate">Level 3, IOI City Mall</p>
                 </div>
                 <hr class="border-gray-100 mb-3 border-dashed">
                 <div class="flex justify-between items-center mt-auto">
-                    <span class="px-2.5 py-1 bg-gray-50 text-gray-600 text-[10px] font-bold rounded-md border border-gray-100">Small</span>
-                    <p class="text-gray-900"><span class="font-bold text-[15px]">RM3</span><span class="text-[10px] text-gray-500 font-medium">/hr</span></p>
+                    <span class="px-2.5 py-1 bg-gray-50 text-gray-600 text-[10px] font-bold rounded-md border border-gray-100">Medium</span>
+                    <p class="text-gray-900"><span class="font-bold text-[15px]">RM5</span><span class="text-[10px] text-gray-500 font-medium">/hr</span></p>
                 </div>
             </a>
 
@@ -120,12 +131,12 @@
                 <h3 class="font-bold text-gray-900 text-[15px]">#C-112</h3>
                 <div class="flex items-center gap-1.5 mt-1 mb-3">
                     <i class="fa-solid fa-location-dot text-gray-300 text-[10px]"></i>
-                    <p class="text-[11px] text-gray-400 truncate">Level 1, Quill Mall</p>
+                    <p class="text-[11px] text-gray-400 truncate">Level 2, IOI City Mall</p>
                 </div>
                 <hr class="border-gray-100 mb-3 border-dashed">
                 <div class="flex justify-between items-center mt-auto">
                     <span class="px-2.5 py-1 bg-gray-50 text-gray-600 text-[10px] font-bold rounded-md border border-gray-100">Large</span>
-                    <p class="text-gray-900"><span class="font-bold text-[15px]">RM5</span><span class="text-[10px] text-gray-500 font-medium">/hr</span></p>
+                    <p class="text-gray-900"><span class="font-bold text-[15px]">RM7</span><span class="text-[10px] text-gray-500 font-medium">/hr</span></p>
                 </div>
             </div>
 

@@ -1,0 +1,173 @@
+@extends('layouts.admin')
+
+@section('content')
+<div class="p-6">
+    
+    <!-- Header Section -->
+    <div class="mb-6">
+        <h2 class="text-[22px] font-bold text-gray-900 leading-tight">Dashboard</h2>
+        <p class="text-[13px] text-[#777587] font-medium mt-0.5">Overview of your smart locker system</p>
+    </div>
+
+    <!-- 4 Grid Metric Cards -->
+    <div class="grid grid-cols-2 gap-4 mb-8">
+        <!-- Total Lockers -->
+        <div class="bg-white p-4 rounded-[20px] border border-[#E0E0E0] shadow-[0_2px_10px_-4px_rgba(0,0,0,0.05)] flex flex-col justify-between h-[135px]">
+            <div class="w-10 h-10 rounded-[12px] bg-[#F4F7FF] text-[#2F65FF] flex items-center justify-center">
+                <i class="fa-solid fa-lock text-[15px]"></i>
+            </div>
+            <div>
+                <p class="text-[12px] font-semibold text-[#777587] mb-1">Total Lockers</p>
+                <div class="flex items-center gap-2">
+                    <span class="text-[24px] font-bold text-gray-900">28</span>
+                    <span class="px-2 py-0.5 bg-[#F4F7FF] text-[#2F65FF] text-[10px] font-bold rounded-full">+2</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Active Rentals -->
+        <div class="bg-white p-4 rounded-[20px] border border-[#E0E0E0] shadow-[0_2px_10px_-4px_rgba(0,0,0,0.05)] flex flex-col justify-between h-[135px]">
+            <div class="w-10 h-10 rounded-[12px] bg-[#F0FDF4] text-emerald-500 flex items-center justify-center">
+                <i class="fa-solid fa-user-group text-[15px]"></i>
+            </div>
+            <div>
+                <p class="text-[12px] font-semibold text-[#777587] mb-1">Active Rentals</p>
+                <div class="flex items-center gap-2">
+                    <span class="text-[24px] font-bold text-gray-900">15</span>
+                    <span class="px-2 py-0.5 bg-[#F4F7FF] text-[#2F65FF] text-[10px] font-bold rounded-full">+5</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Today Revenue -->
+        <div class="bg-white p-4 rounded-[20px] border border-[#E0E0E0] shadow-[0_2px_10px_-4px_rgba(0,0,0,0.05)] flex flex-col justify-between h-[135px]">
+            <div class="w-10 h-10 rounded-[12px] bg-[#F9FAFB] text-gray-500 flex items-center justify-center">
+                <i class="fa-solid fa-dollar-sign text-[15px]"></i>
+            </div>
+            <div>
+                <p class="text-[12px] font-semibold text-[#777587] mb-1">Today Revenue</p>
+                <div class="flex items-center gap-2">
+                    <span class="text-[24px] font-bold text-gray-900">$342</span>
+                    <span class="px-2 py-0.5 bg-[#F4F7FF] text-[#2F65FF] text-[10px] font-bold rounded-full">+18%</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Open Reports -->
+        <div class="bg-white p-4 rounded-[20px] border border-[#E0E0E0] shadow-[0_2px_10px_-4px_rgba(0,0,0,0.05)] flex flex-col justify-between h-[135px]">
+            <div class="w-10 h-10 rounded-[12px] bg-[#FEF2F2] text-red-500 flex items-center justify-center">
+                <i class="fa-solid fa-circle-exclamation text-[15px]"></i>
+            </div>
+            <div>
+                <p class="text-[12px] font-semibold text-[#777587] mb-1">Open Reports</p>
+                <div class="flex items-center gap-2">
+                    <span class="text-[24px] font-bold text-gray-900">3</span>
+                    <span class="px-2 py-0.5 bg-[#FEF2F2] text-red-500 text-[10px] font-bold rounded-full">-2</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Locker Utilization Bar -->
+    <div class="mb-10">
+        <div class="flex justify-between items-center mb-3">
+            <h3 class="font-bold text-gray-900 text-[15px]">Locker Utilization</h3>
+            <span class="px-2.5 py-1 bg-[#F4F7FF] text-[#2F65FF] text-[11px] font-bold rounded-md">54%</span>
+        </div>
+        
+        <!-- Progress Bar Segmented -->
+        <div class="flex h-[10px] w-full rounded-full overflow-hidden mb-3">
+            <div class="bg-[#2F65FF]" style="width: 54%"></div> <!-- Occupied -->
+            <div class="bg-[#EBF1FF]" style="width: 35%"></div> <!-- Available -->
+            <div class="bg-[#E0E0E0]" style="width: 11%"></div>  <!-- Maintenance -->
+        </div>
+        
+        <div class="flex justify-between items-center text-[11px] font-semibold text-[#777587]">
+            <span class="flex items-center gap-1.5"><div class="w-1.5 h-1.5 rounded-full bg-[#2F65FF]"></div> 15 occupied</span>
+            <span class="flex items-center gap-1.5"><div class="w-1.5 h-1.5 rounded-full bg-[#EBF1FF]"></div> 10 available</span>
+            <span class="flex items-center gap-1.5"><div class="w-1.5 h-1.5 rounded-full bg-[#E0E0E0]"></div> 3 maintenance</span>
+        </div>
+    </div>
+
+    <!-- IoT Hardware Status -->
+    <div class="mb-8">
+        <div class="flex items-center gap-2 mb-4">
+            <i class="fa-solid fa-microchip text-gray-900 text-sm"></i>
+            <h3 class="font-bold text-gray-900 text-[15px]">IoT Hardware Status</h3>
+        </div>
+        
+        <div class="space-y-3">
+            <!-- Hardware 1 -->
+            <div class="bg-white p-4 rounded-[16px] border border-[#E0E0E0] shadow-[0_2px_10px_-4px_rgba(0,0,0,0.03)] flex justify-between items-center">
+                <div>
+                    <h4 class="font-bold text-gray-900 text-[14px]">ESP32-A</h4>
+                    <div class="flex items-center gap-1.5 mt-0.5">
+                        <i class="fa-solid fa-wifi text-[10px] text-[#777587]"></i>
+                        <span class="text-[11px] text-[#777587] font-medium">Online · 8 lockers</span>
+                    </div>
+                </div>
+                <div class="flex items-center gap-1.5 text-gray-500">
+                    <i class="fa-solid fa-battery-full text-[13px]"></i>
+                    <span class="text-[12px] font-semibold">92%</span>
+                </div>
+            </div>
+
+            <!-- Hardware 2 -->
+            <div class="bg-white p-4 rounded-[16px] border border-[#E0E0E0] shadow-[0_2px_10px_-4px_rgba(0,0,0,0.03)] flex justify-between items-center">
+                <div>
+                    <h4 class="font-bold text-gray-900 text-[14px]">ESP32-B</h4>
+                    <div class="flex items-center gap-1.5 mt-0.5">
+                        <i class="fa-solid fa-wifi text-[10px] text-[#777587]"></i>
+                        <span class="text-[11px] text-[#777587] font-medium">Online · 10 lockers</span>
+                    </div>
+                </div>
+                <div class="flex items-center gap-1.5 text-gray-500">
+                    <i class="fa-solid fa-battery-three-quarters text-[13px]"></i>
+                    <span class="text-[12px] font-semibold">78%</span>
+                </div>
+            </div>
+
+            <!-- Hardware 3 (Offline) -->
+            <div class="bg-white p-4 rounded-[16px] border border-[#E0E0E0] shadow-[0_2px_10px_-4px_rgba(0,0,0,0.03)] flex justify-between items-center">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <div class="w-1.5 h-1.5 bg-red-500 rounded-full animate-pulse"></div>
+                        <h4 class="font-bold text-gray-900 text-[14px]">ESP32-C</h4>
+                    </div>
+                    <div class="flex items-center gap-1.5 mt-0.5">
+                        <i class="fa-solid fa-wifi text-[10px] text-red-400"></i>
+                        <span class="text-[11px] text-[#777587] font-medium">Offline · 6 lockers</span>
+                    </div>
+                </div>
+                <div class="flex items-center gap-1.5 text-red-500">
+                    <i class="fa-solid fa-battery-quarter text-[13px]"></i>
+                    <span class="text-[12px] font-semibold">15%</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Activity -->
+    <div>
+        <h3 class="font-bold text-gray-900 text-[15px] mb-4">Recent Activity</h3>
+        <div class="bg-white rounded-[20px] border border-[#E0E0E0] shadow-[0_2px_10px_-4px_rgba(0,0,0,0.03)] overflow-hidden">
+            <!-- Activity 1 -->
+            <div class="p-4 border-b border-[#E0E0E0] flex justify-between items-center">
+                <p class="text-[13px] text-gray-900 font-medium">Locker #A12 rented by John D.</p>
+                <span class="text-[11px] text-[#777587] font-medium">2 mins ago</span>
+            </div>
+            <!-- Activity 2 -->
+            <div class="p-4 border-b border-[#E0E0E0] flex justify-between items-center">
+                <p class="text-[13px] text-gray-900 font-medium">Payment received: $28.80</p>
+                <span class="text-[11px] text-[#777587] font-medium">5 mins ago</span>
+            </div>
+            <!-- Activity 3 -->
+            <div class="p-4 flex justify-between items-center">
+                <p class="text-[13px] text-gray-900 font-medium">Locker #B05 unlocked remotely</p>
+                <span class="text-[11px] text-[#777587] font-medium">12 mins ago</span>
+            </div>
+        </div>
+    </div>
+
+</div>
+@endsection

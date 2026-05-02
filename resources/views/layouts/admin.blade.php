@@ -1,13 +1,96 @@
-<html>
-    <head>
-        <title>Admin Panel</title>
-    </head>
-    <body>
-        <header>
-            <h1>Admin Panel</h1>
-        </header>
-        <main>
-            @yield('content')
-        </main>
-    </body>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartLock Admin</title>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Tailwind CSS (Abaikan jika anda sudah setup melalui Vite) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="bg-[#F8FAFC] min-h-screen text-gray-900 pb-20 max-w-md mx-auto shadow-2xl relative border-x border-[#E0E0E0]">
+
+    <!-- Top App Bar (SmartLock Admin) -->
+    <div class="bg-white px-6 py-4 flex justify-between items-center border-b border-[#E0E0E0] shadow-sm sticky top-0 z-40">
+        <div class="flex items-center gap-3">
+            <div class="w-8 h-8 bg-[#2F65FF] text-white rounded-[10px] flex items-center justify-center shadow-sm">
+                <i class="fa-solid fa-lock text-[14px]"></i>
+            </div>
+            <h1 class="font-bold text-[17px] tracking-tight">SmartLock Admin</h1>
+        </div>
+        <div class="flex items-center gap-4">
+            <button class="text-gray-400 hover:text-gray-700 transition">
+                <i class="fa-regular fa-sun text-lg"></i>
+            </button>
+            <div class="w-8 h-8 rounded-full bg-[#EBF1FF] text-[#2F65FF] flex items-center justify-center font-bold text-xs border border-blue-100 cursor-pointer">
+                JW
+            </div>
+        </div>
+    </div>
+
+    <!-- Dynamic Content -->
+    <main>
+        @yield('content')
+    </main>
+
+    <!-- Bottom Navigation Bar -->
+   <!-- Bottom Navigation Bar -->
+    <div class="fixed bottom-0 left-0 right-0 mx-auto w-full max-w-md bg-white border-t border-[#E0E0E0] px-6 pt-2 pb-5 z-50 flex justify-between items-center shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)]">
+        
+        <!-- Dashboard -->
+        <a href="/admin/dashboard" class="flex flex-col items-center gap-1 {{ request()->is('admin/dashboard') ? 'text-[#2F65FF]' : 'text-[#777587] hover:text-gray-900' }}">
+            <div class="w-12 h-8 flex items-center justify-center {{ request()->is('admin/dashboard') ? 'bg-[#EBF1FF] rounded-[10px]' : '' }}">
+                <i class="fa-solid fa-border-all text-[18px]"></i>
+            </div>
+            <span class="text-[10px] font-bold">Dashboard</span>
+        </a>
+
+        <!-- Lockers -->
+        <a href="/admin/lockers" class="flex flex-col items-center gap-1 {{ request()->is('admin/lockers*') ? 'text-[#2F65FF]' : 'text-[#777587] hover:text-gray-900' }}">
+            <div class="w-12 h-8 flex items-center justify-center {{ request()->is('admin/lockers*') ? 'bg-[#EBF1FF] rounded-[10px]' : '' }}">
+                <i class="fa-solid fa-lock text-[18px]"></i>
+            </div>
+            <span class="text-[10px] font-bold">Lockers</span>
+        </a>
+
+        <!-- Users -->
+        <a href="/admin/users" class="flex flex-col items-center gap-1 {{ request()->is('admin/users*') ? 'text-[#2F65FF]' : 'text-[#777587] hover:text-gray-900' }}">
+            <div class="w-12 h-8 flex items-center justify-center {{ request()->is('admin/users*') ? 'bg-[#EBF1FF] rounded-[10px]' : '' }}">
+                <i class="fa-solid fa-user-group text-[18px]"></i>
+            </div>
+            <span class="text-[10px] font-bold">Users</span>
+        </a>
+
+        <!-- Reports -->
+        <a href="/admin/reports" class="flex flex-col items-center gap-1 {{ request()->is('admin/reports*') ? 'text-[#2F65FF]' : 'text-[#777587] hover:text-gray-900' }}">
+            <div class="w-12 h-8 flex items-center justify-center {{ request()->is('admin/reports*') ? 'bg-[#EBF1FF] rounded-[10px]' : '' }}">
+                <i class="fa-solid fa-circle-exclamation text-[18px]"></i>
+            </div>
+            <span class="text-[10px] font-bold">Reports</span>
+        </a>
+
+        <!-- Finance -->
+        <a href="/admin/finance" class="flex flex-col items-center gap-1 {{ request()->is('admin/finance*') ? 'text-[#2F65FF]' : 'text-[#777587] hover:text-gray-900' }}">
+            <div class="w-12 h-8 flex items-center justify-center {{ request()->is('admin/finance*') ? 'bg-[#EBF1FF] rounded-[10px]' : '' }}">
+                <i class="fa-solid fa-dollar-sign text-[18px]"></i>
+            </div>
+            <span class="text-[10px] font-bold">Finance</span>
+        </a>
+
+        <!-- Settings -->
+        <a href="/admin/settings" class="flex flex-col items-center gap-1 {{ request()->is('admin/settings*') ? 'text-[#2F65FF]' : 'text-[#777587] hover:text-gray-900' }}">
+            <div class="w-12 h-8 flex items-center justify-center {{ request()->is('admin/settings*') ? 'bg-[#EBF1FF] rounded-[10px]' : '' }}">
+                <i class="fa-solid fa-gear text-[18px]"></i>
+            </div>
+            <span class="text-[10px] font-bold">Settings</span>
+        </a>
+
+    </div>
+
+</body>
 </html>

@@ -4,8 +4,10 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\URegisterController;
 use App\Http\Controllers\GoogleAuthController;
 use App\Http\Controllers\ULoginController;
+use App\Http\Controllers\LockerController;
 
 
+//-----USER------
 // 1. PUBLIC ROUTES
 // Redirect the root URL
 Route::get('/', function () {
@@ -44,9 +46,7 @@ Route::get('/profile', function () {
 Route::post('/profile/update-image', [App\Http\Controllers\URegisterController::class, 'updateImage']);
 Route::post('/profile/update-info', [App\Http\Controllers\URegisterController::class, 'updateProfile']);
 
-Route::get('/lockers', function () {
-    return view('user.locker.index'); // Ini akan memanggil fail resources/views/user/locker/index.blade.php
-})->middleware('auth');
+Route::get('/lockers', [LockerController::class, 'index'])->middleware('auth');
 
 //Functio when user want to booking locker
 Route::get('/booking', function () {
@@ -57,3 +57,20 @@ Route::get('/booking', function () {
 Route::get('/checkout', function () {
     return view('user.billing.checkout');
 })->middleware('auth');
+
+
+//----ADMIN----
+//Admin Login
+Route::prefix('admin')->group(function () {
+    
+    //Route Dashboard Admin (URL: /admin/dashboard)
+    Route::get('/dashboard', function () {
+        return view('admin.dashboard'); //// Memanggil fail resources/views/admin/dashboard.blade.php
+    });
+
+    //Route Lockers Admin (URL: /admin/lockers)
+    Route::get('/lockers', function () {
+        return view('admin.lockers.index'); // Call fail resources/views/admin/lockers/index.blade.php
+    });
+
+});

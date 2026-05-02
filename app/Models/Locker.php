@@ -14,5 +14,6 @@ class Locker extends Model
         'status',
         'hourly_rate',
         'location',
+        'size',
     ];
 }

@@ -26,6 +26,11 @@ class ULoginController extends Controller
         if (Auth::attempt(['email' => $incomingFields['login_email'], 'password' => $incomingFields['login_password']])) {
             // If Success: Create new session and redirect to UI
             $request->session()->regenerate();
+
+            // Different route for admin
+            if (Auth::user()->role === 'admin') {
+                return redirect('/admin/dashboard'); // Bawa admin ke dashboard
+            }
             return redirect('/profile');
         }
 
