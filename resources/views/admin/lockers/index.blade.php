@@ -46,7 +46,8 @@
         </div>
 
         <!-- Locker List -->
-        <div class="space-y-3">
+        <div class="space-y-3 pb-6">
+            
             <!-- Item 1 -->
             <div class="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm flex items-center justify-between">
                 <div class="flex items-center gap-4">
@@ -62,9 +63,29 @@
                         <p class="text-[11px] text-gray-400">Level 1, Block A</p>
                     </div>
                 </div>
-                <button class="text-gray-400 hover:text-gray-900 px-2">
-                    <i class="fa-solid fa-ellipsis-vertical"></i>
-                </button>
+
+                <!-- 3-Dots Button & Dropdown Container -->
+                <div class="relative dropdown-container">
+                    <button onclick="toggleMenu('menu-A01')" class="text-gray-400 hover:text-gray-900 px-2 py-1 transition rounded-lg hover:bg-gray-50">
+                        <i class="fa-solid fa-ellipsis-vertical"></i>
+                    </button>
+
+                    <!-- Dropdown Menu -->
+                    <div id="menu-A01" class="dropdown-menu hidden absolute right-0 mt-2 w-48 bg-white rounded-xl shadow-[0_4px_20px_-4px_rgba(0,0,0,0.1)] border border-gray-100 z-40 py-2">
+                        <button class="w-full text-left px-4 py-2.5 text-[13px] font-medium text-gray-700 hover:bg-gray-50 flex items-center gap-3 transition">
+                            <i class="fa-solid fa-unlock text-gray-500 text-[14px] w-4 text-center"></i>
+                            Remote Unlock
+                        </button>
+                        <button class="w-full text-left px-4 py-2.5 text-[13px] font-medium text-gray-700 hover:bg-gray-50 flex items-center gap-3 transition">
+                            <i class="fa-solid fa-wrench text-gray-500 text-[14px] w-4 text-center"></i>
+                            Set Maintenance
+                        </button>
+                        <button class="w-full text-left px-4 py-2.5 text-[13px] font-medium text-red-500 hover:bg-red-50 flex items-center gap-3 transition mt-1 border-t border-gray-50 pt-3">
+                            <i class="fa-regular fa-trash-can text-red-500 text-[14px] w-4 text-center"></i>
+                            Remove Locker
+                        </button>
+                    </div>
+                </div>
             </div>
             
             <!-- Item 2 -->
@@ -82,20 +103,41 @@
                         <p class="text-[11px] text-gray-400">John D.</p>
                     </div>
                 </div>
-                <button class="text-gray-400 hover:text-gray-900 px-2">
-                    <i class="fa-solid fa-ellipsis-vertical"></i>
-                </button>
+
+                <!-- 3-Dots Button & Dropdown Container -->
+                <div class="relative dropdown-container">
+                    <button onclick="toggleMenu('menu-A02')" class="text-gray-400 hover:text-gray-900 px-2 py-1 transition rounded-lg hover:bg-gray-50">
+                        <i class="fa-solid fa-ellipsis-vertical"></i>
+                    </button>
+
+                    <!-- Dropdown Menu -->
+                    <div id="menu-A02" class="dropdown-menu hidden absolute right-0 mt-2 w-48 bg-white rounded-xl shadow-[0_4px_20px_-4px_rgba(0,0,0,0.1)] border border-gray-100 z-40 py-2">
+                        <button class="w-full text-left px-4 py-2.5 text-[13px] font-medium text-gray-700 hover:bg-gray-50 flex items-center gap-3 transition">
+                            <i class="fa-solid fa-unlock text-gray-500 text-[14px] w-4 text-center"></i>
+                            Remote Unlock
+                        </button>
+                        <button class="w-full text-left px-4 py-2.5 text-[13px] font-medium text-gray-700 hover:bg-gray-50 flex items-center gap-3 transition">
+                            <i class="fa-solid fa-wrench text-gray-500 text-[14px] w-4 text-center"></i>
+                            Set Maintenance
+                        </button>
+                        <button class="w-full text-left px-4 py-2.5 text-[13px] font-medium text-red-500 hover:bg-red-50 flex items-center gap-3 transition mt-1 border-t border-gray-50 pt-3">
+                            <i class="fa-regular fa-trash-can text-red-500 text-[14px] w-4 text-center"></i>
+                            Remove Locker
+                        </button>
+                    </div>
+                </div>
             </div>
+
         </div>
-    </div>
 
     <!-- PANGGIL FAIL MODAL DI SINI -->
     @include('admin.lockers.create')
 
 </div>
 
-<!-- SCRIPT UNTUK BUKA/TUTUP MODAL -->
+<!-- SCRIPT UNTUK MODAL & DROPDOWN MENU, This is JavaScript -->
 <script>
+    // --- Logik Modal ---
     function openModal() {
         document.getElementById('addLockerModal').classList.remove('hidden');
     }
@@ -103,5 +145,30 @@
     function closeModal() {
         document.getElementById('addLockerModal').classList.add('hidden');
     }
+
+    // --- Logik Dropdown 3 Dots ---
+    function toggleMenu(menuId) {
+        const menu = document.getElementById(menuId);
+        const isHidden = menu.classList.contains('hidden');
+        
+        // Tutup semua menu lain yang terbuka dahulu
+        document.querySelectorAll('.dropdown-menu').forEach(el => {
+            el.classList.add('hidden');
+        });
+
+        // Buka menu yang ditekan jika ia asalnya tertutup
+        if (isHidden) {
+            menu.classList.remove('hidden');
+        }
+    }
+
+    // Menutup menu jika klik di mana-mana kawasan luar
+    window.addEventListener('click', function(e) {
+        if (!e.target.closest('.dropdown-container')) {
+            document.querySelectorAll('.dropdown-menu').forEach(el => {
+                el.classList.add('hidden');
+            });
+        }
+    });
 </script>
 @endsection

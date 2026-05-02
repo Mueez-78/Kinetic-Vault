@@ -38,55 +38,43 @@
         @yield('content')
     </main>
 
-    <!-- Bottom Navigation Bar -->
-   <!-- Bottom Navigation Bar -->
-    <div class="fixed bottom-0 left-0 right-0 mx-auto w-full max-w-md bg-white border-t border-[#E0E0E0] px-6 pt-2 pb-5 z-50 flex justify-between items-center shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)]">
+   
+ <!-- Bottom Navigation Bar -->
+    <div class="fixed bottom-0 left-0 right-0 mx-auto w-full max-w-md bg-white border-t border-[#E0E0E0] px-3 pt-2 pb-6 z-50 flex justify-between items-center shadow-[0_-4px_20px_-5px_rgba(0,0,0,0.05)]">
         
         <!-- Dashboard -->
-        <a href="/admin/dashboard" class="flex flex-col items-center gap-1 {{ request()->is('admin/dashboard') ? 'text-[#2F65FF]' : 'text-[#777587] hover:text-gray-900' }}">
-            <div class="w-12 h-8 flex items-center justify-center {{ request()->is('admin/dashboard') ? 'bg-[#EBF1FF] rounded-[10px]' : '' }}">
-                <i class="fa-solid fa-border-all text-[18px]"></i>
-            </div>
+        <a href="/admin/dashboard" class="flex flex-col items-center justify-center gap-1 w-[64px] py-2 transition-all rounded-[16px] {{ request()->is('admin/dashboard') ? 'bg-[#2D64FF]/10 border border-[#2D64FF] text-[#2D64FF]' : 'bg-transparent border border-transparent text-[#777587] hover:text-[#2D64FF]' }}">
+            <i class="fa-solid fa-border-all text-[18px]"></i>
             <span class="text-[10px] font-bold">Dashboard</span>
         </a>
 
         <!-- Lockers -->
-        <a href="/admin/lockers" class="flex flex-col items-center gap-1 {{ request()->is('admin/lockers*') ? 'text-[#2F65FF]' : 'text-[#777587] hover:text-gray-900' }}">
-            <div class="w-12 h-8 flex items-center justify-center {{ request()->is('admin/lockers*') ? 'bg-[#EBF1FF] rounded-[10px]' : '' }}">
-                <i class="fa-solid fa-lock text-[18px]"></i>
-            </div>
+        <a href="/admin/lockers" class="flex flex-col items-center justify-center gap-1 w-[64px] py-2 transition-all rounded-[16px] {{ request()->is('admin/lockers*') ? 'bg-[#2D64FF]/10 border border-[#2D64FF] text-[#2D64FF]' : 'bg-transparent border border-transparent text-[#777587] hover:text-[#2D64FF]' }}">
+            <i class="fa-solid fa-lock text-[18px]"></i>
             <span class="text-[10px] font-bold">Lockers</span>
         </a>
 
         <!-- Users -->
-        <a href="/admin/users" class="flex flex-col items-center gap-1 {{ request()->is('admin/users*') ? 'text-[#2F65FF]' : 'text-[#777587] hover:text-gray-900' }}">
-            <div class="w-12 h-8 flex items-center justify-center {{ request()->is('admin/users*') ? 'bg-[#EBF1FF] rounded-[10px]' : '' }}">
-                <i class="fa-solid fa-user-group text-[18px]"></i>
-            </div>
+        <a href="/admin/users" class="flex flex-col items-center justify-center gap-1 w-[64px] py-2 transition-all rounded-[16px] {{ request()->is('admin/users*') ? 'bg-[#2D64FF]/10 border border-[#2D64FF] text-[#2D64FF]' : 'bg-transparent border border-transparent text-[#777587] hover:text-[#2D64FF]' }}">
+            <i class="fa-solid fa-user-group text-[18px]"></i>
             <span class="text-[10px] font-bold">Users</span>
         </a>
 
         <!-- Reports -->
-        <a href="/admin/reports" class="flex flex-col items-center gap-1 {{ request()->is('admin/reports*') ? 'text-[#2F65FF]' : 'text-[#777587] hover:text-gray-900' }}">
-            <div class="w-12 h-8 flex items-center justify-center {{ request()->is('admin/reports*') ? 'bg-[#EBF1FF] rounded-[10px]' : '' }}">
-                <i class="fa-solid fa-circle-exclamation text-[18px]"></i>
-            </div>
+        <a href="/admin/reports" class="flex flex-col items-center justify-center gap-1 w-[64px] py-2 transition-all rounded-[16px] {{ request()->is('admin/reports*') ? 'bg-[#2D64FF]/10 border border-[#2D64FF] text-[#2D64FF]' : 'bg-transparent border border-transparent text-[#777587] hover:text-[#2D64FF]' }}">
+            <i class="fa-solid fa-circle-exclamation text-[18px]"></i>
             <span class="text-[10px] font-bold">Reports</span>
         </a>
 
         <!-- Finance -->
-        <a href="/admin/finance" class="flex flex-col items-center gap-1 {{ request()->is('admin/finance*') ? 'text-[#2F65FF]' : 'text-[#777587] hover:text-gray-900' }}">
-            <div class="w-12 h-8 flex items-center justify-center {{ request()->is('admin/finance*') ? 'bg-[#EBF1FF] rounded-[10px]' : '' }}">
-                <i class="fa-solid fa-dollar-sign text-[18px]"></i>
-            </div>
+        <a href="/admin/finance" class="flex flex-col items-center justify-center gap-1 w-[64px] py-2 transition-all rounded-[16px] {{ request()->is('admin/finance*') ? 'bg-[#2D64FF]/10 border border-[#2D64FF] text-[#2D64FF]' : 'bg-transparent border border-transparent text-[#777587] hover:text-[#2D64FF]' }}">
+            <i class="fa-solid fa-dollar-sign text-[18px]"></i>
             <span class="text-[10px] font-bold">Finance</span>
         </a>
 
         <!-- Settings -->
-        <a href="/admin/settings" class="flex flex-col items-center gap-1 {{ request()->is('admin/settings*') ? 'text-[#2F65FF]' : 'text-[#777587] hover:text-gray-900' }}">
-            <div class="w-12 h-8 flex items-center justify-center {{ request()->is('admin/settings*') ? 'bg-[#EBF1FF] rounded-[10px]' : '' }}">
-                <i class="fa-solid fa-gear text-[18px]"></i>
-            </div>
+        <a href="/admin/settings" class="flex flex-col items-center justify-center gap-1 w-[64px] py-2 transition-all rounded-[16px] {{ request()->is('admin/settings*') ? 'bg-[#2D64FF]/10 border border-[#2D64FF] text-[#2D64FF]' : 'bg-transparent border border-transparent text-[#777587] hover:text-[#2D64FF]' }}">
+            <i class="fa-solid fa-gear text-[18px]"></i>
             <span class="text-[10px] font-bold">Settings</span>
         </a>
 
