@@ -35,7 +35,18 @@ Route::post('/logout', [ULoginController::class, 'logout'])->middleware('auth');
 
 // User Dashboard
 Route::get('/home', function () {
-    return view('user.home');
+    // 1. Ambil 3 loker yang berstatus 'Available'
+    $availableLockers = \App\Models\Locker::where('status', 'Available')->take(3)->get();
+    
+    // 2. Semak jika pengguna ada sewaan yang sedang 'Active'
+    $activeRental = \App\Models\Rental::with('locker')
+        ->where('user_id', auth()->id())
+        ->where('status', 'Active')
+        ->orderBy('created_at', 'desc')
+        ->first(); // Ambil yang paling terkini sahaja
+
+    // Hantar kedua-dua data ke view
+    return view('user.home', compact('availableLockers', 'activeRental'));
 })->middleware('auth');
 
 // User Profile Page
@@ -58,6 +69,8 @@ Route::get('/checkout', [LockerController::class, 'checkout'])->middleware('auth
 // Route for toyyibpay payment
 Route::post('/payment/process', [LockerController::class, 'processPayment'])->middleware('auth');
 
+// Laluan untuk My Rentals
+Route::get('/my-rentals', [App\Http\Controllers\RentalController::class, 'index']);
 
 //----ADMIN----
 //Admin Login

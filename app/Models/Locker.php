@@ -16,4 +16,10 @@ class Locker extends Model
         'location',
         'size',
     ];
+
+    // Hubungan: Satu Loker boleh ada banyak rekod sewaan
+public function rentals()
+{
+    return $this->hasMany(Rental::class);
+}
 }

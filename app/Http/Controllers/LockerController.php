@@ -221,7 +221,7 @@ class LockerController extends Controller
                 }
 
                 // 3. Redirect dengan mesej berjaya
-                return redirect('/lockers')->with('success', 'Pembayaran berjaya! Loker anda kini aktif.');
+                return redirect('/my-rentals')->with('success', 'Payment successful! Your locker is now active.');
             } 
             // Jika status_id selain 1 (contohnya 3), bermaksud bayaran GAGAL / BATAL (Failed)
             else {

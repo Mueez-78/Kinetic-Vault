@@ -34,10 +34,10 @@
     </a>
     
     <!-- My Rental -->
-    <a href="/rentals" class="flex flex-col items-center justify-center w-14 h-14 transition-all {{ request()->is('rentals') ? 'rounded-2xl bg-blue-50 text-[#2F65FF]' : 'text-gray-400 hover:text-gray-800' }}">
-        <i class="fa-regular fa-clock text-xl mb-1"></i>
-        <span class="text-[10px] {{ request()->is('rentals') ? 'font-bold' : 'font-medium tracking-wide' }}">My Rental</span>
-    </a>
+<a href="/my-rentals" class="flex flex-col items-center justify-center gap-1 {{ request()->is('my-rentals') ? 'text-[#2F65FF]' : 'text-gray-400 hover:text-gray-600' }}">
+    <i class="fa-regular fa-clock text-xl"></i>
+    <span class="text-[10px] font-medium">My Rental</span>
+</a>
 
     <!-- Alert -->
     <a href="/alert" class="flex flex-col items-center justify-center w-14 h-14 transition-all {{ request()->is('alert') ? 'rounded-2xl bg-blue-50 text-[#2F65FF]' : 'text-gray-400 hover:text-gray-800' }}">
