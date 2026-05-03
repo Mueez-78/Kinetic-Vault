@@ -61,86 +61,100 @@
         <!-- SUMMARY CARDS -->
         <div class="grid grid-cols-3 gap-3 mb-6">
             <div class="bg-white p-3.5 rounded-xl shadow-sm border border-gray-100 flex flex-col justify-center">
-                <span class="text-2xl font-bold text-gray-900 mb-0.5">6</span>
+                <span class="text-2xl font-bold text-gray-900 mb-0.5">{{ $totalAvailable }}</span>
                 <span class="text-[11px] text-[#2F65FF] font-medium">Available</span>
             </div>
             <div class="bg-red-50 p-3.5 rounded-xl shadow-sm border border-red-100 flex flex-col justify-center">
-                <span class="text-2xl font-bold text-red-500 mb-0.5">2</span>
-                <span class="text-[11px] text-[#2F65FF] font-medium">Available</span>
+                <span class="text-2xl font-bold text-red-500 mb-0.5">{{ $totalOccupied }}</span>
+                <span class="text-[11px] text-red-500 font-medium">Occupied</span>
             </div>
             <div class="bg-white p-3.5 rounded-xl shadow-sm border border-gray-100 flex flex-col justify-center">
-                <span class="text-2xl font-bold text-gray-900 mb-0.5">1</span>
-                <span class="text-[11px] text-[#2F65FF] font-medium">Maintenance</span>
+                <span class="text-2xl font-bold text-gray-900 mb-0.5">{{ $totalMaintenance }}</span>
+                <span class="text-[11px] text-gray-500 font-medium">Maintenance</span>
             </div>
         </div>
 
         <!-- LOCKER LIST TITLE -->
-        <p class="text-[13px] text-gray-500 mb-4 font-semibold px-1">9 Lockers Found</p>
+        <p class="text-[13px] text-gray-500 mb-4 font-semibold px-1">{{ $lockers->count() }} Lockers Found</p>
 
         <!-- LOCKER GRID -->
         <div class="grid grid-cols-2 gap-4">
             
-            <!-- CARD 1: OCCUPIED -->
-            <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-100 flex flex-col">
-                <div class="flex justify-between items-start mb-3">
-                    <div class="w-9 h-9 rounded-xl bg-teal-500 text-white flex items-center justify-center shadow-sm">
-                        <i class="fa-solid fa-lock text-sm"></i>
+            @forelse($lockers as $locker)
+                
+                @if($locker->status == 'Available')
+                <!-- CARD: AVAILABLE (Boleh di-klik ke /booking) -->
+                <a href="/booking?locker_id={{ $locker->locker_code }}" class="bg-white p-4 rounded-2xl shadow-sm border border-gray-100 flex flex-col hover:border-[#2F65FF] hover:shadow-md transition cursor-pointer">
+                    <div class="flex justify-between items-start mb-3">
+                        <div class="w-9 h-9 rounded-xl bg-[#2F65FF] text-white flex items-center justify-center shadow-sm">
+                            <i class="fa-solid fa-lock text-sm"></i>
+                        </div>
+                        <span class="text-gray-400 text-[10px] font-medium mt-1">Available</span>
                     </div>
-                    <span class="px-2.5 py-1 bg-gray-100 text-gray-600 text-[10px] font-bold rounded-full">Occupied</span>
-                </div>
-                <h3 class="font-bold text-gray-900 text-[15px]">#A-102</h3>
-                <div class="flex items-center gap-1.5 mt-1 mb-3">
-                    <i class="fa-solid fa-location-dot text-gray-300 text-[10px]"></i>
-                    <p class="text-[11px] text-gray-400 truncate">Level 1, Quill Mall</p>
-                </div>
-                <hr class="border-gray-100 mb-3 border-dashed">
-                <div class="flex justify-between items-center mt-auto">
-                    <span class="px-2.5 py-1 bg-gray-50 text-gray-600 text-[10px] font-bold rounded-md border border-gray-100">Medium</span>
-                    <p class="text-gray-900"><span class="font-bold text-[15px]">RM5</span><span class="text-[10px] text-gray-500 font-medium">/hr</span></p>
-                </div>
-            </div>
-
-            <!-- CARD 2: AVAILABLE (Boleh di-klik ke /booking) -->
-            <a href="/booking" class="bg-white p-4 rounded-2xl shadow-sm border border-gray-100 flex flex-col hover:border-[#2F65FF] hover:shadow-md transition cursor-pointer">
-                <div class="flex justify-between items-start mb-3">
-                    <div class="w-9 h-9 rounded-xl bg-[#2F65FF] text-white flex items-center justify-center shadow-sm">
-                        <i class="fa-solid fa-lock text-sm"></i>
+                    <h3 class="font-bold text-gray-900 text-[15px]">#{{ $locker->locker_code }}</h3>
+                    <div class="flex items-center gap-1.5 mt-1 mb-3">
+                        <i class="fa-solid fa-location-dot text-gray-300 text-[10px]"></i>
+                        <p class="text-[11px] text-gray-400 truncate">{{ $locker->location }}</p>
                     </div>
-                    <span class="text-gray-400 text-[10px] font-medium mt-1">Available</span>
-                </div>
-                <h3 class="font-bold text-gray-900 text-[15px]">#A-102</h3>
-                <div class="flex items-center gap-1.5 mt-1 mb-3">
-                    <i class="fa-solid fa-location-dot text-gray-300 text-[10px]"></i>
-                    <p class="text-[11px] text-gray-400 truncate">Level 3, IOI City Mall</p>
-                </div>
-                <hr class="border-gray-100 mb-3 border-dashed">
-                <div class="flex justify-between items-center mt-auto">
-                    <span class="px-2.5 py-1 bg-gray-50 text-gray-600 text-[10px] font-bold rounded-md border border-gray-100">Medium</span>
-                    <p class="text-gray-900"><span class="font-bold text-[15px]">RM5</span><span class="text-[10px] text-gray-500 font-medium">/hr</span></p>
-                </div>
-            </a>
-
-            <!-- CARD 3: MAINTENANCE -->
-            <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-100 flex flex-col opacity-80">
-                <div class="flex justify-between items-start mb-3">
-                    <div class="w-9 h-9 rounded-xl bg-red-400 text-white flex items-center justify-center shadow-sm">
-                        <i class="fa-solid fa-wrench text-sm"></i>
+                    <hr class="border-gray-100 mb-3 border-dashed">
+                    <div class="flex justify-between items-center mt-auto">
+                        <span class="px-2.5 py-1 bg-gray-50 text-gray-600 text-[10px] font-bold rounded-md border border-gray-100">{{ $locker->size }}</span>
+                        <p class="text-gray-900"><span class="font-bold text-[15px]">RM{{ number_format($locker->hourly_rate, 2) }}</span><span class="text-[10px] text-gray-500 font-medium">/hr</span></p>
                     </div>
-                    <span class="px-2.5 py-1 bg-red-50 text-red-500 text-[10px] font-bold rounded-full">Maintenance</span>
-                </div>
-                <h3 class="font-bold text-gray-900 text-[15px]">#C-112</h3>
-                <div class="flex items-center gap-1.5 mt-1 mb-3">
-                    <i class="fa-solid fa-location-dot text-gray-300 text-[10px]"></i>
-                    <p class="text-[11px] text-gray-400 truncate">Level 2, IOI City Mall</p>
-                </div>
-                <hr class="border-gray-100 mb-3 border-dashed">
-                <div class="flex justify-between items-center mt-auto">
-                    <span class="px-2.5 py-1 bg-gray-50 text-gray-600 text-[10px] font-bold rounded-md border border-gray-100">Large</span>
-                    <p class="text-gray-900"><span class="font-bold text-[15px]">RM7</span><span class="text-[10px] text-gray-500 font-medium">/hr</span></p>
-                </div>
-            </div>
+                </a>
 
-        </div>
-    </div>
-</div>
+                @elseif($locker->status == 'Occupied')
+                <!-- CARD: OCCUPIED (Tidak boleh diklik) -->
+                <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-100 flex flex-col opacity-80">
+                    <div class="flex justify-between items-start mb-3">
+                        <div class="w-9 h-9 rounded-xl bg-teal-500 text-white flex items-center justify-center shadow-sm">
+                            <i class="fa-solid fa-lock text-sm"></i>
+                        </div>
+                        <span class="px-2.5 py-1 bg-gray-100 text-gray-600 text-[10px] font-bold rounded-full">Occupied</span>
+                    </div>
+                    <h3 class="font-bold text-gray-900 text-[15px]">#{{ $locker->locker_code }}</h3>
+                    <div class="flex items-center gap-1.5 mt-1 mb-3">
+                        <i class="fa-solid fa-location-dot text-gray-300 text-[10px]"></i>
+                        <p class="text-[11px] text-gray-400 truncate">{{ $locker->location }}</p>
+                    </div>
+                    <hr class="border-gray-100 mb-3 border-dashed">
+                    <div class="flex justify-between items-center mt-auto">
+                        <span class="px-2.5 py-1 bg-gray-50 text-gray-600 text-[10px] font-bold rounded-md border border-gray-100">{{ $locker->size }}</span>
+                        <p class="text-gray-900"><span class="font-bold text-[15px]">RM{{ number_format($locker->hourly_rate, 2) }}</span><span class="text-[10px] text-gray-500 font-medium">/hr</span></p>
+                    </div>
+                </div>
+
+                @else
+                <!-- CARD: MAINTENANCE (Tidak boleh diklik) -->
+                <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-100 flex flex-col opacity-75">
+                    <div class="flex justify-between items-start mb-3">
+                        <div class="w-9 h-9 rounded-xl bg-red-400 text-white flex items-center justify-center shadow-sm">
+                            <i class="fa-solid fa-wrench text-sm"></i>
+                        </div>
+                        <span class="px-2.5 py-1 bg-red-50 text-red-500 text-[10px] font-bold rounded-full">Maintenance</span>
+                    </div>
+                    <h3 class="font-bold text-gray-900 text-[15px]">#{{ $locker->locker_code }}</h3>
+                    <div class="flex items-center gap-1.5 mt-1 mb-3">
+                        <i class="fa-solid fa-location-dot text-gray-300 text-[10px]"></i>
+                        <p class="text-[11px] text-gray-400 truncate">{{ $locker->location }}</p>
+                    </div>
+                    <hr class="border-gray-100 mb-3 border-dashed">
+                    <div class="flex justify-between items-center mt-auto">
+                        <span class="px-2.5 py-1 bg-gray-50 text-gray-600 text-[10px] font-bold rounded-md border border-gray-100">{{ $locker->size }}</span>
+                        <p class="text-gray-900"><span class="font-bold text-[15px]">RM{{ number_format($locker->hourly_rate, 2) }}</span><span class="text-[10px] text-gray-500 font-medium">/hr</span></p>
+                    </div>
+                </div>
+                @endif
+
+            @empty
+                <!-- Paparan jika tiada loker dijumpai -->
+                <div class="col-span-2 text-center py-10">
+                    <div class="w-12 h-12 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-3 text-gray-400">
+                        <i class="fa-solid fa-box-open text-xl"></i>
+                    </div>
+                    <p class="text-sm font-semibold text-gray-600">No lockers found in this location.</p>
+                </div>
+            @endforelse
+
+        </div></div>
 @endsection

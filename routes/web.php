@@ -49,14 +49,14 @@ Route::post('/profile/update-info', [App\Http\Controllers\URegisterController::c
 Route::get('/lockers', [LockerController::class, 'index'])->middleware('auth');
 
 //Functio when user want to booking locker
-Route::get('/booking', function () {
-    return view('user.locker.booking');
-})->middleware('auth');
+Route::get('/booking', [LockerController::class, 'booking'])->middleware('auth');
+// Laluan selepas pengguna balik dari ToyyibPay
+Route::get('/payment/return', [LockerController::class, 'paymentReturn'])->middleware('auth');
 
 //Funtion when user want to checkout
-Route::get('/checkout', function () {
-    return view('user.billing.checkout');
-})->middleware('auth');
+Route::get('/checkout', [LockerController::class, 'checkout'])->middleware('auth');
+// Route for toyyibpay payment
+Route::post('/payment/process', [LockerController::class, 'processPayment'])->middleware('auth');
 
 
 //----ADMIN----
@@ -68,9 +68,14 @@ Route::prefix('admin')->group(function () {
         return view('admin.dashboard'); //// Memanggil fail resources/views/admin/dashboard.blade.php
     });
 
-    //Route Lockers Admin (URL: /admin/lockers)
-    Route::get('/lockers', function () {
-        return view('admin.lockers.index'); // Call fail resources/views/admin/lockers/index.blade.php
-    });
+    //?
+   Route::get('/lockers', [LockerController::class, 'adminIndex']);
+
+    //Store Data Add Locker
+    Route::post('/lockers', [LockerController::class, 'store']);
+
+    // LALUAN BAHARU: Kemas kini status Maintenance & Padam Loker
+    Route::put('/lockers/{id}/maintenance', [LockerController::class, 'toggleMaintenance']);
+    Route::delete('/lockers/{id}', [LockerController::class, 'destroy']);
 
 });
