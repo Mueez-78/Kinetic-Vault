@@ -54,7 +54,7 @@
             </a>
 
             <!-- Action 3: Report Issue -->
-            <a href="#" class="bg-white p-3 rounded-2xl shadow-sm border border-gray-100 flex flex-col items-center justify-center hover:border-red-500 hover:shadow-md transition">
+            <a href="/report" class="bg-white p-3 rounded-2xl shadow-sm border border-gray-100 flex flex-col items-center justify-center hover:border-red-500 hover:shadow-md transition">
                 <div class="w-10 h-10 rounded-xl bg-red-500 text-white flex items-center justify-center mb-2 shadow-sm">
                     <i class="fa-solid fa-circle-exclamation"></i>
                 </div>
