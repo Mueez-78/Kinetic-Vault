@@ -79,3 +79,7 @@ Route::prefix('admin')->group(function () {
     Route::delete('/lockers/{id}', [LockerController::class, 'destroy']);
 
 });
+//untuk report page
+Route::get('/report', function () {
+    return view('user.helpdesk.report');
+})->middleware('auth');

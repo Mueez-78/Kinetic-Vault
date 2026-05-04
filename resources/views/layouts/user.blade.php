@@ -22,9 +22,9 @@
         <nav class="fixed bottom-0 w-full max-w-md bg-white border-t border-gray-100 flex justify-between px-3 py-2 z-50 shadow-[0_-10px_40px_rgba(0,0,0,0.03)]">
             
     <!-- Home -->
-    <a href="/home" class="flex flex-col items-center justify-center w-14 h-14 transition-all {{ request()->is('home') ? 'rounded-2xl bg-blue-50 text-[#2F65FF]' : 'text-gray-400 hover:text-gray-800' }}">
+    <a href="/home" class="flex flex-col items-center justify-center w-14 h-14 transition-all {{ request()->is('home', 'report') ? 'rounded-2xl bg-blue-50 text-[#2F65FF]' : 'text-gray-400 hover:text-gray-800' }}">
         <i class="fa-solid fa-house text-xl mb-1"></i>
-        <span class="text-[10px] {{ request()->is('home') ? 'font-bold' : 'font-medium tracking-wide' }}">Home</span>
+        <span class="text-[10px] {{ request()->is('home', 'report') ? 'font-bold' : 'font-medium tracking-wide' }}">Home</span>
     </a>
     
     <!-- Lockers -->

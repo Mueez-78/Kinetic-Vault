@@ -1,0 +1,131 @@
+@extends('layouts.user')
+
+@section('content')
+<!-- Import Font 'Inter' supaya seragam -->
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+</style>
+
+<div class="bg-[#F8FAFC] min-h-screen pb-24" style="font-family: 'Inter', sans-serif;">
+    
+    <!-- HEADER (Seragam dengan Home) -->
+    <div class="bg-white px-6 py-4 flex items-center border-b border-gray-100 shadow-sm">
+        <a href="/home" class="mr-4 text-gray-400 hover:text-gray-600 transition">
+            <i class="fa-solid fa-chevron-left text-lg"></i>
+        </a>
+        <h1 class="text-xl font-bold text-gray-900 tracking-tight">Report Issue</h1>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div class="p-6">
+        <form action="#" method="POST" enctype="multipart/form-data">
+            @csrf
+            
+            <h2 class="text-[13px] font-bold text-gray-900 mb-4 px-1">Select Issue Category</h2>
+            
+            <div class="space-y-3 mb-8" id="category-container">
+    
+    <!-- 1. Hardware Jam -->
+    <label onclick="selectCategory(this)" class="category-card flex items-center p-4 bg-white border border-gray-100 rounded-2xl cursor-pointer transition-all shadow-sm hover:border-[#2F65FF] hover:bg-blue-50/30">
+        <input type="radio" name="category" value="hardware" class="hidden">
+        <div class="icon-box w-12 h-12 bg-red-50 text-red-500 rounded-xl flex items-center justify-center mr-4">
+            <i class="fa-solid fa-microchip"></i>
+        </div>
+        <div class="flex-1">
+            <p class="font-bold text-gray-900 text-[14px]">Hardware Jam</p>
+            <p class="text-[11px] text-gray-500 font-medium">Locker door stuck or not responding</p>
+        </div>
+    </label>
+
+    <!-- 2. Payment Issue -->
+    <label onclick="selectCategory(this)" class="category-card flex items-center p-4 bg-white border border-gray-100 rounded-2xl cursor-pointer transition-all shadow-sm hover:border-[#2F65FF] hover:bg-blue-50/30">
+        <input type="radio" name="category" value="payment" class="hidden">
+        <div class="icon-box w-12 h-12 bg-blue-50 text-[#2F65FF] rounded-xl flex items-center justify-center mr-4">
+            <i class="fa-solid fa-credit-card"></i>
+        </div>
+        <div class="flex-1">
+            <p class="font-bold text-gray-900 text-[14px]">Payment Issue</p>
+            <p class="text-[11px] text-gray-500 font-medium">Payment deducted but locker not unlocked</p>
+        </div>
+    </label>
+
+    <!-- 3. Left Item Behind -->
+    <label onclick="selectCategory(this)" class="category-card flex items-center p-4 bg-white border border-gray-100 rounded-2xl cursor-pointer transition-all shadow-sm hover:border-[#2F65FF] hover:bg-blue-50/30">
+        <input type="radio" name="category" value="item_behind" class="hidden">
+        <div class="icon-box w-12 h-12 bg-emerald-50 text-emerald-500 rounded-xl flex items-center justify-center mr-4">
+            <i class="fa-solid fa-box-open"></i>
+        </div>
+        <div class="flex-1">
+            <p class="font-bold text-gray-900 text-[14px]">Left Item Behind</p>
+            <p class="text-[11px] text-gray-500 font-medium">Forgot an item inside the locker</p>
+        </div>
+    </label>
+
+    <!-- 4. Others Issue -->
+    <label onclick="selectCategory(this)" class="category-card flex items-center p-4 bg-white border border-gray-100 rounded-2xl cursor-pointer transition-all shadow-sm hover:border-[#2F65FF] hover:bg-blue-50/30">
+        <input type="radio" name="category" value="others" class="hidden">
+        <div class="icon-box w-12 h-12 bg-amber-50 text-amber-500 rounded-xl flex items-center justify-center mr-4">
+            <i class="fa-solid fa-ellipsis"></i>
+        </div>
+        <div class="flex-1">
+            <p class="font-bold text-gray-900 text-[14px]">Others Issue</p>
+            <p class="text-[11px] text-gray-500 font-medium">Any other problem not listed above</p>
+        </div>
+    </label>
+
+</div>
+
+            <!-- Description -->
+            <h2 class="text-[13px] font-bold text-gray-900 mb-2 px-1">Describe the Issue</h2>
+            <div class="mb-8">
+                <textarea 
+                    name="description" 
+                    rows="4" 
+                    class="w-full bg-white border border-gray-100 rounded-2xl p-4 text-[13px] focus:ring-2 focus:ring-[#2F65FF] focus:border-transparent shadow-sm outline-none placeholder-gray-400" 
+                    placeholder="Please provide details about the issue you're experiencing"></textarea>
+            </div>
+
+            <!-- Attach File -->
+            <h2 class="text-[13px] font-bold text-gray-900 mb-2 px-1">Attach File</h2>
+            <div class="mb-10">
+                <label class="w-full flex items-center justify-center border-2 border-dashed border-gray-200 bg-white rounded-2xl py-6 cursor-pointer hover:border-[#2F65FF] transition group">
+                    <input type="file" name="attachment" class="hidden">
+                    <div class="text-center">
+                        <i class="fa-solid fa-paperclip text-gray-400 group-hover:text-[#2F65FF] mb-2 text-lg"></i>
+                        <p class="text-[11px] text-gray-500 font-bold group-hover:text-[#2F65FF]">Attach File or Photo</p>
+                    </div>
+                </label>
+            </div>
+
+            <!-- Submit Button -->
+            <button type="submit" class="w-full bg-[#2F65FF] hover:bg-blue-700 text-white font-bold py-4 rounded-2xl flex items-center justify-center shadow-lg shadow-blue-200 transition active:scale-[0.98]">
+                <i class="fa-solid fa-paper-plane mr-2"></i> Submit Report
+            </button>
+        </form>
+    </div>
+</div>
+@endsection
+
+<script>
+function selectCategory(element) {
+    // 1. Cari semua kad kategori
+    const allCards = document.querySelectorAll('.category-card');
+    
+    allCards.forEach(card => {
+        // 2. Reset rupa kad balik ke asal (warna kelabu/putih)
+        // Kita cuma buang class "Active" sahaja, jangan buang class "Hover"
+        card.classList.remove('border-[#2F65FF]', 'bg-blue-50', 'shadow-md', 'ring-1', 'ring-[#2F65FF]');
+        card.classList.add('border-gray-100', 'bg-white');
+    });
+
+    // 3. Tambah rupa "Active" pada kad yang kita klik
+    element.classList.remove('border-gray-100', 'bg-white');
+    element.classList.add('border-[#2F65FF]', 'bg-blue-50', 'shadow-md', 'ring-1', 'ring-[#2F65FF]');
+    
+    // 4. Pastikan radio button di dalam label tu "checked"
+    const radio = element.querySelector('input[type="radio"]');
+    if(radio) {
+        radio.checked = true;
+    }
+}
+</script>
