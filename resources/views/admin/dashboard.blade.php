@@ -19,7 +19,7 @@
             <div>
                 <p class="text-[12px] font-semibold text-[#777587] mb-1">Total Lockers</p>
                 <div class="flex items-center gap-2">
-                    <span class="text-[24px] font-bold text-gray-900">28</span>
+                    <span class="text-[24px] font-bold text-gray-900">{{ $totalLockers }}</span>
                     <span class="px-2 py-0.5 bg-[#F4F7FF] text-[#2F65FF] text-[10px] font-bold rounded-full">+2</span>
                 </div>
             </div>
@@ -33,7 +33,7 @@
             <div>
                 <p class="text-[12px] font-semibold text-[#777587] mb-1">Active Rentals</p>
                 <div class="flex items-center gap-2">
-                    <span class="text-[24px] font-bold text-gray-900">15</span>
+                    <span class="text-[24px] font-bold text-gray-900">{{ $activeRentals }}</span>
                     <span class="px-2 py-0.5 bg-[#F4F7FF] text-[#2F65FF] text-[10px] font-bold rounded-full">+5</span>
                 </div>
             </div>
@@ -47,21 +47,22 @@
             <div>
                 <p class="text-[12px] font-semibold text-[#777587] mb-1">Today Revenue</p>
                 <div class="flex items-center gap-2">
-                    <span class="text-[24px] font-bold text-gray-900">$342</span>
+                    <span class="text-[24px] font-bold text-gray-900">RM{{ number_format($todayRevenue, 2) }}</span>
                     <span class="px-2 py-0.5 bg-[#F4F7FF] text-[#2F65FF] text-[10px] font-bold rounded-full">+18%</span>
                 </div>
             </div>
         </div>
-
-        <!-- Open Reports -->
+<!-- Open Reports -->
         <div class="bg-white p-4 rounded-[20px] border border-[#E0E0E0] shadow-[0_2px_10px_-4px_rgba(0,0,0,0.05)] flex flex-col justify-between h-[135px]">
             <div class="w-10 h-10 rounded-[12px] bg-[#FEF2F2] text-red-500 flex items-center justify-center">
                 <i class="fa-solid fa-circle-exclamation text-[15px]"></i>
             </div>
             <div>
                 <p class="text-[12px] font-semibold text-[#777587] mb-1">Open Reports</p>
+                
                 <div class="flex items-center gap-2">
-                    <span class="text-[24px] font-bold text-gray-900">3</span>
+                    <span class="text-[24px] font-bold text-gray-900">{{ $openReports }}</span>
+                    
                     <span class="px-2 py-0.5 bg-[#FEF2F2] text-red-500 text-[10px] font-bold rounded-full">-2</span>
                 </div>
             </div>
@@ -72,20 +73,23 @@
     <div class="mb-10">
         <div class="flex justify-between items-center mb-3">
             <h3 class="font-bold text-gray-900 text-[15px]">Locker Utilization</h3>
-            <span class="px-2.5 py-1 bg-[#F4F7FF] text-[#2F65FF] text-[11px] font-bold rounded-md">54%</span>
+            <!-- Tukar 54% -->
+            <span class="px-2.5 py-1 bg-[#F4F7FF] text-[#2F65FF] text-[11px] font-bold rounded-md">{{ $utilizationPercentage }}%</span>
         </div>
         
         <!-- Progress Bar Segmented -->
         <div class="flex h-[10px] w-full rounded-full overflow-hidden mb-3">
-            <div class="bg-[#2F65FF]" style="width: 54%"></div> <!-- Occupied -->
-            <div class="bg-[#EBF1FF]" style="width: 35%"></div> <!-- Available -->
-            <div class="bg-[#E0E0E0]" style="width: 11%"></div>  <!-- Maintenance -->
+            <!-- Tukar style width -->
+            <div class="bg-[#2F65FF]" style="width: {{ $utilizationPercentage }}%"></div> 
+            <div class="bg-[#EBF1FF]" style="width: {{ $availablePercentage }}%"></div> 
+            <div class="bg-[#E0E0E0]" style="width: {{ $maintenancePercentage }}%"></div>  
         </div>
         
         <div class="flex justify-between items-center text-[11px] font-semibold text-[#777587]">
-            <span class="flex items-center gap-1.5"><div class="w-1.5 h-1.5 rounded-full bg-[#2F65FF]"></div> 15 occupied</span>
-            <span class="flex items-center gap-1.5"><div class="w-1.5 h-1.5 rounded-full bg-[#EBF1FF]"></div> 10 available</span>
-            <span class="flex items-center gap-1.5"><div class="w-1.5 h-1.5 rounded-full bg-[#E0E0E0]"></div> 3 maintenance</span>
+            <!-- Tukar teks nombor statik -->
+            <span class="flex items-center gap-1.5"><div class="w-1.5 h-1.5 rounded-full bg-[#2F65FF]"></div> {{ $totalOccupied }} occupied</span>
+            <span class="flex items-center gap-1.5"><div class="w-1.5 h-1.5 rounded-full bg-[#EBF1FF]"></div> {{ $totalAvailable }} available</span>
+            <span class="flex items-center gap-1.5"><div class="w-1.5 h-1.5 rounded-full bg-[#E0E0E0]"></div> {{ $totalMaintenance }} maintenance</span>
         </div>
     </div>
 

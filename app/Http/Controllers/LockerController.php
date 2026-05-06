@@ -220,6 +220,12 @@ class LockerController extends Controller
                     $rental->update(['status' => 'Active']);
                 }
 
+                // 3. Tukar status Loker kepada Occupied
+                $lockerToUpdate = Locker::find($payment->locker_id);
+                if ($lockerToUpdate) {
+                    $lockerToUpdate->update(['status' => 'Occupied']);
+                }
+
                 // 3. Redirect dengan mesej berjaya
                 return redirect('/my-rentals')->with('success', 'Payment successful! Your locker is now active.');
             } 
@@ -238,4 +244,32 @@ class LockerController extends Controller
         // Jika rekod bil tidak wujud langsung
         return redirect('/lockers')->with('error', 'Rekod bayaran tidak dijumpai.');
     }
+
+    //Edit Locker (ADMIN)
+    public function update(Request $request, $id)
+    {
+        // data validation
+        $request->validate([
+            'locker_code' => 'required|string|max:255',
+            'size' => 'required|string',
+            'location' => 'required|string|max:255',
+            'hourly_rate' => 'required|numeric|min:0',
+        ]);
+
+        // Find locker in database
+        $locker = Locker::findOrFail($id);
+
+        // update data
+        $locker->update([
+            'locker_code' => $request->locker_code,
+            'size' => $request->size,
+            'location' => $request->location,
+            'hourly_rate' => $request->hourly_rate,
+        ]);
+
+        // Back to page with successful message
+        return redirect()->back()->with('success', 'Locker details updated successfully!');
+    }
+
+
 }

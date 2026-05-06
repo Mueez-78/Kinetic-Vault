@@ -5,6 +5,7 @@ use App\Http\Controllers\URegisterController;
 use App\Http\Controllers\GoogleAuthController;
 use App\Http\Controllers\ULoginController;
 use App\Http\Controllers\LockerController;
+use App\Http\Controllers\AdminController;
 
 
 //-----USER------
@@ -35,17 +36,37 @@ Route::post('/logout', [ULoginController::class, 'logout'])->middleware('auth');
 
 // User Dashboard
 Route::get('/home', function () {
-    // 1. Ambil 3 loker yang berstatus 'Available'
+    
+    // 1(AUTO-EXPIRE)
+    // Check and killed ended status
+    $expiredRentals = \App\Models\Rental::with('locker')
+        ->where('status', 'Active')
+        ->where('end_time', '<', now()) // Find (Expired)  time
+        ->get();
+
+    foreach($expiredRentals as $rental) {
+        /** @var \App\Models\Rental $rental */
+        // Change status to 'Completed'
+        $rental->update(['status' => 'Completed']);
+        
+        // Change status back to 'Available'
+        if ($rental->locker) {
+            $rental->locker->update(['status' => 'Available']);
+        }
+    }
+    // =========================================================
+
+    // 2. Take 3 locker status 'Available'
     $availableLockers = \App\Models\Locker::where('status', 'Available')->take(3)->get();
     
-    // 2. Semak jika pengguna ada sewaan yang sedang 'Active'
+    // 3. Check if the user has a rental that is STILL 'Active' (After being wiped)
     $activeRental = \App\Models\Rental::with('locker')
         ->where('user_id', auth()->id())
-        ->where('status', 'Active')
+        ->where('status', 'Active') 
         ->orderBy('created_at', 'desc')
-        ->first(); // Ambil yang paling terkini sahaja
+        ->first(); 
 
-    // Hantar kedua-dua data ke view
+    // Send both data to view page
     return view('user.home', compact('availableLockers', 'activeRental'));
 })->middleware('auth');
 
@@ -77,8 +98,12 @@ Route::get('/my-rentals', [App\Http\Controllers\RentalController::class, 'index'
 Route::prefix('admin')->group(function () {
     
     //Route Dashboard Admin (URL: /admin/dashboard)
-    Route::get('/dashboard', function () {
-        return view('admin.dashboard'); //// Memanggil fail resources/views/admin/dashboard.blade.php
+    Route::get('/dashboard', [AdminController::class, 'dashboard']);
+    
+
+    // Admin Settings Page
+    Route::get('/settings', function () {
+        return view('admin.settings.index');
     });
 
     //?
@@ -86,6 +111,9 @@ Route::prefix('admin')->group(function () {
 
     //Store Data Add Locker
     Route::post('/lockers', [LockerController::class, 'store']);
+
+    // Update Locker (Edit)
+    Route::put('/lockers/{id}', [LockerController::class, 'update']);
 
     // LALUAN BAHARU: Kemas kini status Maintenance & Padam Loker
     Route::put('/lockers/{id}/maintenance', [LockerController::class, 'toggleMaintenance']);
