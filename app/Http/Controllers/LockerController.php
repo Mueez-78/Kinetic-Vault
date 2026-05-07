@@ -271,5 +271,23 @@ class LockerController extends Controller
         return redirect()->back()->with('success', 'Locker details updated successfully!');
     }
 
+    public function finishRental($id)
+{
+    $rental = Rental::findOrFail($id);
+    
+    // Pastikan hanya owner sewaan ini yang boleh tamatkan
+    if($rental->user_id !== auth()->id()){
+        return back()->with('error', 'Unauthorized access.');
+    }
+
+    // 1. Kemaskini status sewaan
+    $rental->update(['status' => 'Completed']);
+
+    // 2. Kemaskini status loker jadi Available semula
+    $rental->locker->update(['status' => 'Available']);
+
+    return redirect('/home')->with('success', 'Thank you! Your locker is now available for others.');
+}
+
 
 }

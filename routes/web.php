@@ -37,38 +37,52 @@ Route::post('/logout', [ULoginController::class, 'logout'])->middleware('auth');
 // User Dashboard
 Route::get('/home', function () {
     
-    // 1(AUTO-EXPIRE)
-    // Check and killed ended status
+    // =========================================================
+    // 1. KOD TUKANG SAPU (AUTO-EXPIRE & PENALTI)
+    // Semak dan matikan sewaan yang dah tamat masa
+    // =========================================================
     $expiredRentals = \App\Models\Rental::with('locker')
         ->where('status', 'Active')
-        ->where('end_time', '<', now()) // Find (Expired)  time
+        ->where('end_time', '<', now()) 
         ->get();
 
     foreach($expiredRentals as $rental) {
         /** @var \App\Models\Rental $rental */
-        // Change status to 'Completed'
-        $rental->update(['status' => 'Completed']);
         
-        // Change status back to 'Available'
-        if ($rental->locker) {
-            $rental->locker->update(['status' => 'Available']);
+        // 1. Tukar status Rental kepada 'Overdue'
+        $rental->update(['status' => 'Overdue']);
+        
+        // 2. Semak jika denda untuk sewaan ni dah wujud (elak cipta denda banyak kali bila user refresh page)
+        $existingPenalty = \App\Models\Penalty::where('rental_id', $rental->id)->first();
+        
+        if(!$existingPenalty) {
+            // 3. Cipta rekod Denda (Penalty) baharu ke dalam database!
+            \App\Models\Penalty::create([
+                'user_id'          => $rental->user_id,
+                'rental_id'        => $rental->id,
+                'overstay_minutes' => 0, // Boleh dibiarkan 0 untuk denda tetap (flat rate)
+                'penalty_amount'   => 5.00, // Caj tetap denda RM5.00
+                'status'           => 'Pending',
+            ]);
         }
     }
     // =========================================================
 
-    // 2. Take 3 locker status 'Available'
+    // 2. Ambil 3 loker yang berstatus 'Available'
     $availableLockers = \App\Models\Locker::where('status', 'Available')->take(3)->get();
     
-    // 3. Check if the user has a rental that is STILL 'Active' (After being wiped)
+    // 3. Semak jika pengguna ada sewaan yang MASIH 'Active' ATAU 'Overdue'
     $activeRental = \App\Models\Rental::with('locker')
         ->where('user_id', auth()->id())
-        ->where('status', 'Active') 
+        ->whereIn('status', ['Active', 'Overdue']) 
         ->orderBy('created_at', 'desc')
         ->first(); 
 
-    // Send both data to view page
+    // Hantar kedua-dua data ke view
     return view('user.home', compact('availableLockers', 'activeRental'));
 })->middleware('auth');
+
+Route::post('/rental/{id}/finish', [LockerController::class, 'finishRental'])->middleware('auth');
 
 // User Profile Page
 Route::get('/profile', function () {
