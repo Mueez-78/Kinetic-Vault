@@ -82,20 +82,32 @@
             </div>
 
             <!-- ACTION BUTTONS -->
-            <div class="flex gap-3">
-                <button class="flex-1 py-3 bg-white border-2 border-gray-100 rounded-[14px] text-[13px] font-bold text-gray-800 flex justify-center items-center gap-2 hover:bg-gray-50 transition shadow-sm">
-                    <i class="fa-regular fa-clock text-gray-500"></i> Extend
-                </button>
-                <button class="flex-1 py-3 bg-[#2F65FF] rounded-[14px] text-[13px] font-bold text-white flex justify-center items-center gap-2 hover:bg-blue-700 transition shadow-sm opacity-50 cursor-not-allowed" title="Hardware integration pending">
-                    <i class="fa-solid fa-lock-open text-white"></i> Unlock
-                </button>
-            </div>
+           <div class="flex flex-col gap-3">
+    <div class="flex gap-3">
+        <a href="/extend" class="flex-1 py-3 bg-white border-2 border-gray-100 rounded-[14px] text-[13px] font-bold text-gray-800 flex justify-center items-center gap-2 hover:bg-gray-50 transition shadow-sm">
+            <i class="fa-regular fa-clock text-gray-500"></i> Extend
+        </a>
+        <button class="flex-1 py-3 bg-[#2F65FF] rounded-[14px] text-[13px] font-bold text-white flex justify-center items-center gap-2">
+            <i class="fa-solid fa-lock-open text-white"></i> Unlock
+        </button>
+    </div>
+
+    @php
+        $latestPayment = $rental->payments()->where('payment_status', 'Paid')->latest()->first();
+    @endphp
+
+    @if($latestPayment)
+        <a href="/receipt/{{ $latestPayment->id }}" class="text-center text-[11px] font-bold text-amber-600 hover:underline">
+            <i class="fa-solid fa-file-invoice-dollar mr-1"></i> View Latest Receipt
+        </a>
+    @endif
+</div>
 
         </div>
 
        
        @empty
-        <!-- Jika Tiada Loker Aktif -->
+        <!-- If non locker active -->
         <div class="bg-white p-8 rounded-[20px] shadow-sm border border-gray-100 text-center mt-10">
             <div class="w-16 h-16 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-4 text-gray-400">
                 <i class="fa-solid fa-box-open text-2xl"></i>
@@ -103,7 +115,7 @@
             <h3 class="font-bold text-gray-900 mb-2">No Rentals Yet</h3>
             <p class="text-xs text-gray-500 mb-5">You have no rental yet. Let's rent one now!</p>
             
-            <!-- Butang ni akan bawa pengguna pergi pilih loker -->
+            <!-- select lcoker -->
             <a href="/lockers" class="inline-block px-6 py-3 bg-[#2F65FF] text-white text-sm font-bold rounded-xl shadow-sm hover:bg-blue-700 transition">Find a Locker</a>
         </div>
         @endforelse

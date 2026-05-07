@@ -6,6 +6,11 @@ use Illuminate\Database\Eloquent\Model;
 
 class Rental extends Model
 {
+
+    public function payments()
+{
+    return $this->hasMany(Payment::class);
+}
     protected $guarded = [];
 
     // Hubungan: Satu sewaan dimiliki oleh satu Loker

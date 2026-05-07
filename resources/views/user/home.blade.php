@@ -125,7 +125,7 @@
                 <span class="text-[10px] font-bold text-center text-gray-700 leading-tight">Book<br>Locker</span>
             </a>
 
-            <a href="#" class="bg-white p-3 rounded-2xl shadow-sm border border-gray-100 flex flex-col items-center justify-center hover:border-emerald-500 hover:shadow-md transition">
+            <a href="/extend" class="bg-white p-3 rounded-2xl shadow-sm border border-gray-100 flex flex-col items-center justify-center hover:border-emerald-500 hover:shadow-md transition">
                 <div class="w-10 h-10 rounded-xl bg-emerald-500 text-white flex items-center justify-center mb-2 shadow-sm">
                     <i class="fa-regular fa-clock"></i>
                 </div>
@@ -139,7 +139,7 @@
                 <span class="text-[10px] font-bold text-center text-gray-700 leading-tight">Report<br>Issue</span>
             </a>
 
-            <a href="#" class="bg-white p-3 rounded-2xl shadow-sm border border-gray-100 flex flex-col items-center justify-center hover:border-amber-500 hover:shadow-md transition">
+            <a href="/my-rentals" class="bg-white p-3 rounded-2xl shadow-sm border border-gray-100 flex flex-col items-center justify-center hover:border-amber-500 hover:shadow-md transition">
                 <div class="w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center mb-2 shadow-sm">
                     <i class="fa-solid fa-receipt"></i>
                 </div>

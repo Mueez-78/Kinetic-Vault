@@ -7,12 +7,15 @@ use App\Models\Locker;
 use Illuminate\Support\Facades\Http; //For Toyyibpay
 use App\Models\Rental;
 use App\Models\Payment;
+use App\Models\Penalty;
+use App\Models\Receipt;
+use Illuminate\Support\Str;
 
 class LockerController extends Controller
 {
     public function index(Request $request)
     {
-        // Mulakan query kosong
+        // Start empty query
         $query = Locker::query();
 
         // 1. Jika pengguna menaip di ruangan Search (mencari Location)
@@ -227,7 +230,7 @@ class LockerController extends Controller
                 }
 
                 // 3. Redirect dengan mesej berjaya
-                return redirect('/my-rentals')->with('success', 'Payment successful! Your locker is now active.');
+                return redirect('/receipt/' . $payment->id)->with('success', 'Payment successful!');
             } 
             // Jika status_id selain 1 (contohnya 3), bermaksud bayaran GAGAL / BATAL (Failed)
             else {
@@ -287,6 +290,247 @@ class LockerController extends Controller
     $rental->locker->update(['status' => 'Available']);
 
     return redirect('/home')->with('success', 'Thank you! Your locker is now available for others.');
+}
+
+/// ==========================================
+    // FUNGSI 1: HANTAR KE TOYYIBPAY (DENDA)
+    // ==========================================
+    public function processPenalty(Request $request)
+    {
+        $rental_id = $request->rental_id;
+
+        // 1. Cari rekod denda yang belum dibayar
+        $penalty = Penalty::where('rental_id', $rental_id)
+                          ->where('status', 'Pending')
+                          ->first();
+
+        // 2. BACKUP KUKUH: Jika bil denda tiada dalam database, kita terus CIPTA SEKARANG!
+        if (!$penalty) {
+            $rental = Rental::find($rental_id);
+            
+            // Pastikan loker tersebut memang patut didenda (Overdue)
+            if ($rental && $rental->status == 'Overdue') {
+                $penalty = Penalty::create([
+                    'user_id'          => $rental->user_id,
+                    'rental_id'        => $rental->id,
+                    'overstay_minutes' => 0,
+                    'penalty_amount'   => 5.00,
+                    'status'           => 'Pending',
+                ]);
+            } else {
+                return redirect('/home')->with('error', 'Loker tidak lebih masa atau rekod tidak dijumpai.');
+            }
+        }
+
+        // 3. Maklumat ToyyibPay (GUNA NAMA .ENV AWAK YANG SEBENAR)
+        $userSecretKey = env('TOYYIBPAY_SECRET'); 
+        $categoryCode = env('TOYYIBPAY_CATEGORY'); 
+
+        $billAmount = $penalty->penalty_amount * 100; // Darab 100 untuk tukar ke sen
+        
+        $billReturnUrl = url('/penalty/return?penalty_id=' . $penalty->id);
+
+        // 4. Panggil API ToyyibPay
+        $response = Http::asForm()->post(env('TOYYIBPAY_URI') . 'index.php/api/createBill', [
+            'userSecretKey' => $userSecretKey,
+            'categoryCode' => $categoryCode,
+            'billName' => 'Locker Penalty',
+            'billDescription' => 'Penalty payment for overdue locker',
+            'billPriceSetting' => 1,
+            'billPayorInfo' => 1,
+            'billAmount' => $billAmount,
+            'billReturnUrl' => $billReturnUrl,
+            'billExternalReferenceNo' => 'PENALTY-' . $penalty->id,
+            'billTo' => auth()->user()->username ?? auth()->user()->name,
+            'billEmail' => auth()->user()->email ?? 'user@example.com',
+            'billPhone' => '0123456789',
+            'billSplitPayment' => 0,
+            'billPaymentChannel' => '0',
+            'billChargeToCustomer' => 1,
+        ]);
+
+        $result = $response->json();
+
+        // 5. Bawa pengguna ke halaman bayaran ToyyibPay
+        if (isset($result[0]['BillCode'])) {
+            $billCode = $result[0]['BillCode'];
+            // Guna env uri awak yang betul
+            return redirect(env('TOYYIBPAY_URI') . $billCode);
+        }
+
+        // Jika Gagal (Ini punca ia patah balik tadi!)
+        return back()->with('error', 'Gagal berhubung dengan ToyyibPay. Sila semak fail .env anda.');
+    }
+
+    // ==========================================
+    // FUNGSI 2: SELEPAS BALIK DARI TOYYIBPAY
+    // ==========================================
+    public function penaltyReturn(Request $request)
+    {
+        $penalty_id = $request->penalty_id;
+        $status_id = $request->status_id; // Status 1 = Berjaya, 3 = Gagal
+
+        if ($status_id == 1) { // Pembayaran Berjaya
+            $penalty = Penalty::find($penalty_id);
+            
+            if ($penalty) {
+                // 1. Tukar status denda ke 'Paid'
+                $penalty->update(['status' => 'Paid']);
+
+                // 2. Tukar status Rental kembali kepada 'Active' 
+                //    dan tambah masa 15 MINIT supaya mereka boleh ambil barang!
+                $rental = $penalty->rental;
+                $rental->update([
+                    'status' => 'Active',
+                    'end_time' => now()->addMinutes(15) 
+                ]);
+
+                // Di dalam if ($penalty) selepas update status Paid
+                return redirect('/home')->with('success', 'Denda berjaya dibayar!'); 
+                
+            }
+        }
+
+        // Jika pembayaran gagal atau dibatalkan
+        return redirect('/home')->with('error', 'Pembayaran denda gagal atau dibatalkan. Loker anda masih dikunci.');
+    }
+
+    // ==========================================
+    // FUNGSI EXTEND 1: PAPAR HALAMAN PILIH MASA
+    // ==========================================
+    public function extendPage()
+    {
+        // Cari sewaan yang sedang aktif sahaja
+        $activeRental = Rental::with('locker')
+            ->where('user_id', auth()->id())
+            ->where('status', 'Active')
+            ->first();
+
+        if (!$activeRental) {
+            return redirect('/home')->with('error', 'Anda tiada loker aktif untuk dilanjutkan masa. Sila bayar denda jika loker anda telah tamat masa.');
+        }
+
+        return view('user.rentals.extend', compact('activeRental'));
+    }
+
+    // ==========================================
+    // FUNGSI EXTEND 2: HANTAR KE TOYYIBPAY
+    // ==========================================
+    public function processExtend(Request $request)
+    {
+        $request->validate([
+            'rental_id' => 'required',
+            'extend_hours' => 'required|numeric|min:1'
+        ]);
+
+        $rental = Rental::with('locker')->findOrFail($request->rental_id);
+        $extendHours = (int) $request->extend_hours;
+        
+        // Kira jumlah perlu dibayar (Kadar Jam x Jumlah Jam Tambahan)
+        $totalPrice = $rental->locker->hourly_rate * $extendHours;
+
+        // Cipta rekod Payment baharu untuk sambungan ini
+        $payment = new Payment();
+        $payment->rental_id = $rental->id;
+        $payment->user_id = auth()->id();
+        $payment->locker_id = $rental->locker_id;
+        $payment->amount = $totalPrice;
+        $payment->payment_status = 'Pending';
+        $payment->save();
+
+        // Panggil API ToyyibPay
+        $userSecretKey = env('TOYYIBPAY_SECRET'); 
+        $categoryCode = env('TOYYIBPAY_CATEGORY'); 
+        $billAmount = $totalPrice * 100; // Tukar ke sen
+        
+        // Hantar payment_id dan jumlah jam tambahan ke return URL
+        $billReturnUrl = url('/extend/return?payment_id=' . $payment->id . '&hours=' . $extendHours);
+
+        $response = Http::asForm()->post(env('TOYYIBPAY_URI') . 'index.php/api/createBill', [
+            'userSecretKey' => $userSecretKey,
+            'categoryCode' => $categoryCode,
+            'billName' => 'Extend Locker #' . $rental->locker->locker_code,
+            'billDescription' => 'Extend time for ' . $extendHours . ' hours',
+            'billPriceSetting' => 1,
+            'billPayorInfo' => 1,
+            'billAmount' => $billAmount,
+            'billReturnUrl' => $billReturnUrl,
+            'billExternalReferenceNo' => 'EXT-' . $payment->id,
+            'billTo' => auth()->user()->username ?? auth()->user()->name,
+            'billEmail' => auth()->user()->email ?? 'user@example.com',
+            'billPhone' => '0123456789',
+            'billChargeToCustomer' => 1,
+        ]);
+
+        $result = $response->json();
+
+        if (isset($result[0]['BillCode'])) {
+            $billCode = $result[0]['BillCode'];
+            $payment->update(['bill_code' => $billCode]);
+            return redirect(env('TOYYIBPAY_URI') . $billCode);
+        }
+
+        return back()->with('error', 'Gagal berhubung dengan ToyyibPay.');
+    }
+
+    // ==========================================
+    // FUNGSI EXTEND 3: BALIK DARI TOYYIBPAY
+    // ==========================================
+    public function extendReturn(Request $request)
+    {
+        $status_id = $request->status_id; 
+        $payment_id = $request->payment_id;
+        $extend_hours = (int) $request->hours;
+        $transaction_id = $request->transaction_id;
+
+        $payment = Payment::find($payment_id);
+
+        if ($payment && $status_id == 1) { // Jika berjaya dibayar
+            // 1. Kemas kini status bayaran
+            $payment->update([
+                'payment_status' => 'Paid',
+                'transaction_id' => $transaction_id,
+                'paid_at' => now(),
+            ]);
+
+            // 2. Tambah masa pada end_time yang sedia ada!
+            $rental = Rental::find($payment->rental_id);
+            if ($rental) {
+                // Parse masa sedia ada dan tambahkan jam
+                $currentEndTime = \Carbon\Carbon::parse($rental->end_time);
+                $newEndTime = $currentEndTime->addHours($extend_hours);
+                
+                $rental->update(['end_time' => $newEndTime]);
+            }
+
+            return redirect('/receipt/' . $payment->id)->with('success', 'Time extend success!');
+        }
+
+        // If cancel or fail
+        if ($payment) {
+            $payment->update(['payment_status' => 'Failed']);
+        }
+        return redirect('/home')->with('error', 'Payment failed. Time not continued.');
+    }
+
+    //Receipt
+    public function showReceipt($payment_id)
+{
+    // 1. take payment data with rent info, Locker and User
+    $payment = Payment::with(['rental.locker', 'user'])->findOrFail($payment_id);
+
+    // 2. Make sure payment is 'Paid'
+    if ($payment->payment_status !== 'Paid') {
+        return redirect('/home')->with('error', 'Resit belum tersedia untuk bayaran ini.');
+    }
+
+    // 3. Check if receipt record exist, if not, create new one
+    $receipt = Receipt::firstOrCreate(
+        ['payment_id' => $payment->id],
+        ['receipt_number' => 'KV-' . strtoupper(Str::random(6)) . '-' . str_pad($payment->id, 3, '0', STR_PAD_LEFT)]
+    );
+
+    return view('user.billing.receipt', compact('payment', 'receipt'));
 }
 
 

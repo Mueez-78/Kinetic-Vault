@@ -38,37 +38,38 @@ Route::post('/logout', [ULoginController::class, 'logout'])->middleware('auth');
 Route::get('/home', function () {
     
     // =========================================================
-    // 1. KOD TUKANG SAPU (AUTO-EXPIRE & PENALTI)
-    // Semak dan matikan sewaan yang dah tamat masa
+    // 1. KOD TUKANG SAPU (AUTO-EXPIRE & PENALTI) YANG LEBIH BIJAK
     // =========================================================
+    // Cari sewaan yang dah tamat masa, tak kira status dia Active ATAU Overdue
     $expiredRentals = \App\Models\Rental::with('locker')
-        ->where('status', 'Active')
+        ->whereIn('status', ['Active', 'Overdue']) // <--- KITA UBAH DI SINI
         ->where('end_time', '<', now()) 
         ->get();
 
     foreach($expiredRentals as $rental) {
-        /** @var \App\Models\Rental $rental */
+       /** @var \App\Models\Rental $rental */ //avoid warning for "upadate"
         
-        // 1. Tukar status Rental kepada 'Overdue'
-        $rental->update(['status' => 'Overdue']);
+        // 1. change rent sttus to 'Overdue' (if not change yet)
+        if ($rental->status != 'Overdue') {
+            $rental->update(['status' => 'Overdue']);
+        }
         
-        // 2. Semak jika denda untuk sewaan ni dah wujud (elak cipta denda banyak kali bila user refresh page)
+        // 2. check if penalty bill already exist
         $existingPenalty = \App\Models\Penalty::where('rental_id', $rental->id)->first();
         
+        // 3. if not exist yet, create new bil
         if(!$existingPenalty) {
-            // 3. Cipta rekod Denda (Penalty) baharu ke dalam database!
             \App\Models\Penalty::create([
                 'user_id'          => $rental->user_id,
                 'rental_id'        => $rental->id,
-                'overstay_minutes' => 0, // Boleh dibiarkan 0 untuk denda tetap (flat rate)
-                'penalty_amount'   => 5.00, // Caj tetap denda RM5.00
+                'overstay_minutes' => 0, 
+                'penalty_amount'   => 5.00, // penalty charge RM5.00
                 'status'           => 'Pending',
             ]);
         }
     }
-    // =========================================================
 
-    // 2. Ambil 3 loker yang berstatus 'Available'
+    // 2. take 3 locker status 'Available'
     $availableLockers = \App\Models\Locker::where('status', 'Available')->take(3)->get();
     
     // 3. Semak jika pengguna ada sewaan yang MASIH 'Active' ATAU 'Overdue'
@@ -78,7 +79,7 @@ Route::get('/home', function () {
         ->orderBy('created_at', 'desc')
         ->first(); 
 
-    // Hantar kedua-dua data ke view
+    // send both to view
     return view('user.home', compact('availableLockers', 'activeRental'));
 })->middleware('auth');
 
@@ -99,13 +100,28 @@ Route::get('/booking', [LockerController::class, 'booking'])->middleware('auth')
 // Laluan selepas pengguna balik dari ToyyibPay
 Route::get('/payment/return', [LockerController::class, 'paymentReturn'])->middleware('auth');
 
+//Penalty
+// route for penlty payment (Hantar ke ToyyibPay)
+Route::get('/penalty/process', [LockerController::class, 'processPenalty'])->middleware('auth');
+
+// route after user back from toyyibpay (penalty)
+Route::get('/penalty/return', [LockerController::class, 'penaltyReturn'])->middleware('auth');
+
 //Funtion when user want to checkout
 Route::get('/checkout', [LockerController::class, 'checkout'])->middleware('auth');
 // Route for toyyibpay payment
 Route::post('/payment/process', [LockerController::class, 'processPayment'])->middleware('auth');
 
+//Route for Extend Time
+Route::get('/extend', [LockerController::class, 'extendPage'])->middleware('auth');
+Route::post('/extend/process', [LockerController::class, 'processExtend'])->middleware('auth');
+Route::get('/extend/return', [LockerController::class, 'extendReturn'])->middleware('auth');
+
 // Laluan untuk My Rentals
 Route::get('/my-rentals', [App\Http\Controllers\RentalController::class, 'index']);
+
+//receipt
+Route::get('/receipt/{payment_id}', [LockerController::class, 'showReceipt'])->middleware('auth');
 
 //----ADMIN----
 //Admin Login

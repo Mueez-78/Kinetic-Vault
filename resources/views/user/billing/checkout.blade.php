@@ -8,9 +8,9 @@
 
 <div class="min-h-screen bg-[#F8FAFC] pb-10" style="font-family: 'Inter', sans-serif;">
     
-    <!-- HEADER (Background Putih Penuh) -->
+    <!-- HEADER (Background Fully White) -->
     <div class="bg-white px-6 py-4 flex items-center gap-4 border-b border-gray-100 shadow-sm">
-        <!-- Update butang Back supaya ia ingat loker mana yang dipilih -->
+        <!-- Update Back button so it can remember which loker selected -->
         <a href="/booking?locker_id={{ $locker->locker_code }}" class="text-gray-900 hover:text-[#2F65FF] transition text-lg">
             <i class="fa-solid fa-chevron-left"></i>
         </a> 
@@ -31,9 +31,9 @@
                 </div>
                 <!-- Details -->
                 <div>
-                    <!-- ID Loker Dinamik -->
+                    <!-- Dynamic Locker ID -->
                     <h3 class="font-bold text-gray-900 text-[15px]">Locker #{{ $locker->locker_code }}</h3>
-                    <!-- Masa Dinamik -->
+                    <!-- Dynamic time -->
                     <p class="text-[13px] text-gray-500 mt-0.5">Duration: {{ $duration }} {{ $duration > 1 ? 'hours' : 'hour' }}</p>
                 </div>
             </div>
@@ -42,7 +42,7 @@
 
             <div class="flex justify-between items-center">
                 <span class="text-gray-500 text-[13px] font-medium">Total Amount</span>
-                <!-- Harga Dinamik (Tukar $ ke RM) -->
+                <!-- Dynamic price  -->
                 <span class="font-bold text-[#2F65FF] text-2xl tracking-tight">RM{{ number_format($totalPrice, 2) }}</span>
             </div>
         </div>
@@ -54,7 +54,7 @@
             <!-- METHOD 1: Touch 'n Go -->
             <div id="method-tng" onclick="selectPayment('tng')" class="bg-white p-4 rounded-2xl border border-gray-200 flex items-center justify-between shadow-sm cursor-pointer transition-all">
                 <div class="flex items-center gap-3.5">
-                    <!-- TNG Logo (Gambar Sebenar) -->
+                    <!-- TNG Logo -->
                     <div class="w-10 h-10 flex items-center justify-center overflow-hidden shadow-sm rounded-xl bg-white border border-gray-100">
                         <img src="{{ asset('images/tng.png') }}" alt="Touch 'n Go" class="w-full h-full object-cover">
                     </div>
@@ -70,7 +70,7 @@
             <!-- METHOD 2: ToyyibPay (Default Selected) -->
             <div id="method-card" onclick="selectPayment('card')" class="bg-[#F4F7FF] p-4 rounded-2xl border border-[#2F65FF] flex items-center justify-between shadow-sm cursor-pointer transition-all">
                 <div class="flex items-center gap-3.5">
-                    <!-- Card Icon (Hitam mengikut gambar) -->
+                    <!-- Card Icon -->
                     <div class="w-10 h-10 bg-gray-900 text-white rounded-xl flex items-center justify-center shadow-sm">
                         <i class="fa-regular fa-credit-card text-sm"></i>
                     </div>
@@ -84,7 +84,7 @@
             </div>
         </div>
 
-        <!-- FORM FIELDS (Bungkus dalam div ID supaya boleh disembunyikan) -->
+        <!-- FORM FIELDS (Wrap in div ID so that can hidden) -->
         <div id="card-details-form" class="space-y-4 mb-8 transition-opacity duration-300">
             
             <!-- Card Number -->
@@ -133,7 +133,7 @@
     </div>
 
 </div>
-<!-- SCRIPT UNTUK TOGGLE PAYMENT METHOD -->
+<!-- SCRIPT FOR TOGGLE PAYMENT METHOD -->
 <script>
     function selectPayment(method) {
         const tngCard = document.getElementById('method-tng');
