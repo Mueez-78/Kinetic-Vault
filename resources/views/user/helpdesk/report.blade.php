@@ -18,9 +18,18 @@
 
     <!-- MAIN CONTENT -->
     <div class="p-6">
-        <form action="#" method="POST" enctype="multipart/form-data">
+        <form action="{{ route('reports.store') }}" method="POST" enctype="multipart/form-data">
             @csrf
             
+            @if ($errors->any())
+    <div class="mb-4 p-4 bg-red-50 rounded-2xl">
+        <ul class="list-disc list-inside text-xs text-red-600">
+            @foreach ($errors->all() as $error)
+                <li>{{ $error }}</li>
+            @endforeach
+        </ul>
+    </div>
+@endif
             <h2 class="text-[13px] font-bold text-gray-900 mb-4 px-1">Select Issue Category</h2>
             
             <div class="space-y-3 mb-8" id="category-container">

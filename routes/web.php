@@ -153,7 +153,24 @@ Route::prefix('admin')->group(function () {
     Route::delete('/lockers/{id}', [LockerController::class, 'destroy']);
 
 });
-//untuk report page
+// ==========================================
+// HELPDESK / ISSUE REPORT ROUTES
+// ==========================================
+use App\Http\Controllers\IssueReportController;
+
+// 1. Route untuk User (hantar report & tengok page)
 Route::get('/report', function () {
     return view('user.helpdesk.report');
 })->middleware('auth');
+
+Route::post('/submit-report', [IssueReportController::class, 'store'])->name('reports.store');
+
+// 2. Route untuk Admin (Uruskan report)
+// Admin tengok senarai report
+Route::get('/admin/reports', [IssueReportController::class, 'adminIndex'])->name('admin.reports.index');
+
+// Admin tengok butiran report (TAMBAH DI SINI)
+Route::get('/admin/reports/{id}', [IssueReportController::class, 'show'])->name('admin.reports.show');
+
+// Admin update status report
+Route::post('/admin/reports/{id}/update', [IssueReportController::class, 'updateStatus'])->name('admin.reports.update');
