@@ -22,7 +22,8 @@
         <!-- TAB MENU (Active / History) -->
         <div class="flex bg-gray-100 p-1 rounded-2xl mb-6 shadow-sm border border-gray-200">
             <button class="flex-1 py-2.5 bg-white rounded-xl text-sm font-bold text-gray-900 shadow-sm">Active</button>
-            <button class="flex-1 py-2.5 text-sm font-semibold text-gray-500 hover:text-gray-900 transition">History</button>
+            
+            <a href="/history" class="flex-1 py-2.5 text-sm font-semibold text-gray-500 hover:text-gray-900 transition flex items-center justify-center">History</a>
         </div>
 
         <!-- MULA GELUNG (LOOP) DATA SEWAAN -->
@@ -67,7 +68,7 @@
                 <!-- End Time -->
                 <div class="flex flex-col">
                     <span class="text-[10px] text-gray-500 font-semibold mb-1 text-center">End</span>
-                    <!-- Format Masa: 2:30 PM -->
+                    <!-- fORMAT tIME: 2:30 PM -->
                     <span class="text-[13px] font-bold text-gray-900">{{ \Carbon\Carbon::parse($rental->end_time)->format('h:i A') }}</span>
                 </div>
 

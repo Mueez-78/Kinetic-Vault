@@ -117,8 +117,11 @@ Route::get('/extend', [LockerController::class, 'extendPage'])->middleware('auth
 Route::post('/extend/process', [LockerController::class, 'processExtend'])->middleware('auth');
 Route::get('/extend/return', [LockerController::class, 'extendReturn'])->middleware('auth');
 
-// Laluan untuk My Rentals
+// Route for My Rentals
 Route::get('/my-rentals', [App\Http\Controllers\RentalController::class, 'index']);
+
+// Route for Payment History
+Route::get('/history', [App\Http\Controllers\LockerController::class, 'paymentHistory'])->middleware('auth');
 
 //receipt
 Route::get('/receipt/{payment_id}', [LockerController::class, 'showReceipt'])->middleware('auth');

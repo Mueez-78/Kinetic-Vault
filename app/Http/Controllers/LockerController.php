@@ -533,5 +533,27 @@ class LockerController extends Controller
     return view('user.billing.receipt', compact('payment', 'receipt'));
 }
 
+// ==========================================
+    // FUNCTION PAYMENT HISTORY
+    // ==========================================
+    public function paymentHistory()
+    {
+        $userId = auth()->id();
+
+        // 1. Kira jumlah keseluruhan yang telah dibelanjakan (Status = Paid)
+        $totalSpent = Payment::where('user_id', $userId)
+                             ->where('payment_status', 'Paid')
+                             ->sum('amount');
+
+        // 2. Ambil senarai sejarah bayaran berserta data Loker
+        $payments = Payment::with('rental.locker')
+                           ->where('user_id', $userId)
+                           ->where('payment_status', 'Paid')
+                           ->orderBy('paid_at', 'desc') // Susun dari tarikh terbaru
+                           ->get();
+
+        return view('user.billing.history', compact('totalSpent', 'payments'));
+    }
+
 
 }
