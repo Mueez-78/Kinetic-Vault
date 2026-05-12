@@ -20,11 +20,20 @@
     <div class="p-6">
         
         <!-- TAB MENU (Active / History) -->
-        <div class="flex bg-gray-100 p-1 rounded-2xl mb-6 shadow-sm border border-gray-200">
-            <button class="flex-1 py-2.5 bg-white rounded-xl text-sm font-bold text-gray-900 shadow-sm">Active</button>
-            
-            <a href="/history" class="flex-1 py-2.5 text-sm font-semibold text-gray-500 hover:text-gray-900 transition flex items-center justify-center">History</a>
+        <div class="p-6">
+
+    @if(session('error'))
+        <div class="mb-6 p-4 bg-red-50 border border-red-100 rounded-[14px] flex items-center gap-3 shadow-sm">
+            <i class="fa-solid fa-circle-xmark text-red-500"></i>
+            <p class="text-[13px] font-medium text-red-600">{{ session('error') }}</p>
         </div>
+    @endif
+
+    <div class="flex bg-gray-100 p-1 rounded-2xl mb-6 shadow-sm border border-gray-200">
+        <button class="flex-1 py-2.5 bg-white rounded-xl text-sm font-bold text-gray-900 shadow-sm">Active</button>
+        
+        <a href="/history" class="flex-1 py-2.5 text-sm font-semibold text-gray-500 hover:text-gray-900 transition flex items-center justify-center">History</a>
+    </div>
 
         <!-- MULA GELUNG (LOOP) DATA SEWAAN -->
         @forelse($activeRentals as $rental)

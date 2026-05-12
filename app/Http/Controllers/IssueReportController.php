@@ -25,8 +25,16 @@ class IssueReportController extends Controller
             $path = $request->file('attachment')->store('reports', 'public');
         }
 
+        // --- TAMBAHAN BARU: Cari loker yang user sedang sewa sekarang ---
+        $activeRental = \App\Models\Rental::where('user_id', auth()->id())
+                                          ->whereIn('status', ['Active', 'Overdue'])
+                                          ->first();
+                                          
+        $lockerId = $activeRental ? $activeRental->locker_id : null;
+
         IssueReport::create([
             'user_id' => auth()->id(),
+            'locker_id' => $lockerId,
             'category' => $request->category,
             'description' => $request->description,
             'attachment_path' => $path,
@@ -41,7 +49,7 @@ class IssueReportController extends Controller
     // Paparkan dashboard admin (ikut status)
     public function adminIndex(Request $request)
     {
-        $status = $request->get('status', 'pending');
+        $status = $request->input('status', 'pending');
 
         $reports = IssueReport::where('status', $status)
             ->with('user')

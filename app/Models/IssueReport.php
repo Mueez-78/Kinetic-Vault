@@ -13,6 +13,7 @@ class IssueReport extends Model
     // Membenarkan data diisi ke dalam column ini
     protected $fillable = [
         'user_id',
+        'locker_id',
         'category',
         'description',
         'attachment_path',

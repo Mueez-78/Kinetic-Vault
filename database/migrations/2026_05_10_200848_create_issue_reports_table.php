@@ -16,6 +16,8 @@ return new class extends Migration
             
             // 1. Siapa yang buat report?
             $table->foreignId('user_id')->constrained()->onDelete('cascade');
+
+            $table->foreignId('locker_id')->nullable()->constrained()->onDelete('set null');
             
             // 2. Kategori masalah (Physical Damage, Payment Issue, dll)
             $table->string('category'); 

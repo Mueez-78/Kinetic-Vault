@@ -6,6 +6,9 @@ use App\Http\Controllers\GoogleAuthController;
 use App\Http\Controllers\ULoginController;
 use App\Http\Controllers\LockerController;
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\IssueReportController;
+use App\Models\Payment;
+
 
 
 //-----USER------
@@ -126,6 +129,20 @@ Route::get('/history', [App\Http\Controllers\LockerController::class, 'paymentHi
 //receipt
 Route::get('/receipt/{payment_id}', [LockerController::class, 'showReceipt'])->middleware('auth');
 
+Route::get('/report', function () {
+    // Semak jika user ini mempunyai sewaan loker yang MASIH BERJALAN (Active atau Overdue)
+    $hasActiveRental = \App\Models\Rental::where('user_id', auth()->id())
+                                         ->whereIn('status', ['Active', 'Overdue'])
+                                         ->exists();
+
+    // Hantar status ini ke page report
+    return view('user.helpdesk.report', compact('hasActiveRental'));
+})->middleware('auth')->name('reports.index');
+
+// Laluan POST untuk menghantar borang aduan (Pastikan ada name 'reports.store')
+Route::post('/report', [App\Http\Controllers\IssueReportController::class, 'store'])->name('reports.store')->middleware('auth');
+
+
 //----ADMIN----
 //Admin Login
 Route::prefix('admin')->group(function () {
@@ -154,23 +171,20 @@ Route::prefix('admin')->group(function () {
 
 });
 // ==========================================
-// HELPDESK / ISSUE REPORT ROUTES
+// HELPDESK / ISSUE REPORT ROUTES (ADMIN)
 // ==========================================
-use App\Http\Controllers\IssueReportController;
-
-// 1. Route untuk User (hantar report & tengok page)
-Route::get('/report', function () {
-    return view('user.helpdesk.report');
-})->middleware('auth');
-
-Route::post('/submit-report', [IssueReportController::class, 'store'])->name('reports.store');
+// Nota: Route untuk User (GET /report dan POST /report) sudah ada di bahagian atas tadi.
 
 // 2. Route untuk Admin (Uruskan report)
-// Admin tengok senarai report
-Route::get('/admin/reports', [IssueReportController::class, 'adminIndex'])->name('admin.reports.index');
+Route::prefix('admin')->group(function () {
+    
+    // Admin tengok senarai report
+    Route::get('/reports', [IssueReportController::class, 'adminIndex'])->name('admin.reports.index');
 
-// Admin tengok butiran report (TAMBAH DI SINI)
-Route::get('/admin/reports/{id}', [IssueReportController::class, 'show'])->name('admin.reports.show');
+    // Admin tengok butiran report
+    Route::get('/reports/{id}', [IssueReportController::class, 'show'])->name('admin.reports.show');
 
-// Admin update status report
-Route::post('/admin/reports/{id}/update', [IssueReportController::class, 'updateStatus'])->name('admin.reports.update');
+    // Admin update status report
+    Route::post('/reports/{id}/update', [IssueReportController::class, 'updateStatus'])->name('admin.reports.update');
+    
+});
