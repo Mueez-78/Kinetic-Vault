@@ -32,6 +32,7 @@ class User extends Authenticatable
         'google_id',
         'phone_number',
         'profile_image',
+        'status',
     ];
 
     /**
@@ -56,4 +57,14 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+
+    /**
+     * Hubungan: Seorang User boleh mempunyai banyak rekod sewaan (Rentals).
+     */
+    public function rentals()
+    {
+        return $this->hasMany(Rental::class);
+    }
+
+    
 }

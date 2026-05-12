@@ -555,5 +555,40 @@ class LockerController extends Controller
         return view('user.billing.history', compact('totalSpent', 'payments'));
     }
 
+    public function applyVoucher(Request $request)
+    {
+        $request->validate(['code' => 'required|string']);
+
+        $voucher = \App\Models\Voucher::where('code', $request->code)->first();
+
+        // 1. Semak kalau kod wujud
+        if (!$voucher) {
+            return back()->with('error', 'Kod baucar tidak sah.');
+        }
+
+        // 2. Semak kalau masih valid (Guna fungsi dalam Model tadi)
+        if (!$voucher->isValid()) {
+            return back()->with('error', 'Baucar ini telah tamat tempoh atau kuota telah habis.');
+        }
+
+        // 3. Simpan diskaun dalam session supaya kita boleh tolak harga nanti
+        session()->put('applied_voucher', [
+            'code' => $voucher->code,
+            'discount' => $voucher->discount_amount
+        ]);
+
+        return back()->with('success', 'Voucher successfully used!');
+    }
+
+    // Fungsi untuk membuang baucar
+    public function removeVoucher()
+    {
+        // Padam maklumat baucar dari memori (session)
+        session()->forget('applied_voucher');
+
+        // Kembalikan pengguna ke halaman tempahan dengan mesej
+        return back()->with('success', 'Voucher has been successfully removed.');
+    }
+
 
 }

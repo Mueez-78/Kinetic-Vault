@@ -39,5 +39,96 @@ class AdminController extends Controller
             'totalOccupied', 'totalAvailable', 'totalMaintenance',
             'utilizationPercentage', 'availablePercentage', 'maintenancePercentage'
         ));
+
+    }
+
+    // FUNCTION USER MANAGEMENT (ADMIN)
+    public function manageUsers()
+{
+    $users = \App\Models\User::where('role', 'user')->withCount('rentals')->latest()->get();
+    
+    $totalUsers = $users->count();
+    $activeUsers = $users->where('status', 'active')->count();
+    $suspendedUsers = $users->where('status', 'suspended')->count();
+
+    return view('admin.users.index', compact('users', 'totalUsers', 'activeUsers', 'suspendedUsers'));
+}
+
+public function showUser($id)
+{
+    $user = \App\Models\User::with(['rentals.locker'])->findOrFail($id);
+    return view('admin.users.show', compact('user'));
+}
+
+public function suspendUser($id)
+{
+    $user = \App\Models\User::findOrFail($id);
+    $user->status = ($user->status === 'active') ? 'suspended' : 'active';
+    $user->save();
+
+    return back()->with('success', 'Status pengguna dikemaskini.');
+}
+
+    
+    // FINANCE FUNCTION (ADMIN)
+    public function finance()
+    {
+        // 1. Kira Jumlah Pendapatan (Total Revenue) dari pembayaran yang BERJAYA
+        // Sila tukar 'amount' jika kolum harga awak bernama lain dalam database
+        $totalRevenue = Payment::where('payment_status', 'Paid')->sum('amount');
+        
+        // 2. Kira Pendapatan dari Penalti (Jika ada jadual Penalty)
+        // Kita anggap penalti yang dah dibayar mempunyai status 'Paid'
+        $penaltyRevenue = \App\Models\Penalty::where('status', 'Paid')->sum('penalty_amount');
+        
+        // 3. Kira Pendapatan Sewaan (Total tolak Penalti)
+        $rentalRevenue = $totalRevenue - $penaltyRevenue;
+
+        // 4. Dapatkan 10 Transaksi Terkini berserta maklumat User
+        $recentTransactions = Payment::with(['user'])
+                                                 ->orderBy('created_at', 'desc')
+                                                 ->take(10)
+                                                 ->get();
+
+        return view('admin.finance.index', compact(
+            'totalRevenue', 
+            'rentalRevenue', 
+            'penaltyRevenue', 
+            'recentTransactions'
+        ));
+    }
+
+    // FUNGSI PENGURUSAN BAUCAR (ADMIN)
+    // ==========================================
+    public function manageVouchers()
+    {
+        $vouchers = \App\Models\Voucher::latest()->get();
+        return view('admin.vouchers.index', compact('vouchers'));
+    }
+
+    public function storeVoucher(Request $request)
+    {
+        $request->validate([
+            'code' => 'required|string|unique:vouchers,code|max:20',
+            'discount_amount' => 'required|numeric|min:0.5',
+            'usage_limit' => 'required|integer|min:1',
+            'expires_at' => 'required|date|after:today',
+        ]);
+
+        \App\Models\Voucher::create([
+            'code' => strtoupper($request->code), // Pastikan kod sentiasa huruf besar
+            'discount_amount' => $request->discount_amount,
+            'usage_limit' => $request->usage_limit,
+            'used_count' => 0,
+            'expires_at' => $request->expires_at,
+        ]);
+
+        return back()->with('success', 'New voucher successfully created!');
+    }
+
+    public function destroyVoucher($id)
+    {
+        \App\Models\Voucher::findOrFail($id)->delete();
+        return back()->with('success', 'Voucher has been deleted.');
     }
 }

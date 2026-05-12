@@ -142,6 +142,10 @@ Route::get('/report', function () {
 // Laluan POST untuk menghantar borang aduan (Pastikan ada name 'reports.store')
 Route::post('/report', [App\Http\Controllers\IssueReportController::class, 'store'])->name('reports.store')->middleware('auth');
 
+// Laluan untuk Voucher di bahagian User
+Route::post('/booking/apply-voucher', [App\Http\Controllers\LockerController::class, 'applyVoucher'])->name('voucher.apply')->middleware('auth');
+Route::post('/booking/remove-voucher', [App\Http\Controllers\LockerController::class, 'removeVoucher'])->name('voucher.remove')->middleware('auth');
+
 
 //----ADMIN----
 //Admin Login
@@ -186,5 +190,22 @@ Route::prefix('admin')->group(function () {
 
     // Admin update status report
     Route::post('/reports/{id}/update', [IssueReportController::class, 'updateStatus'])->name('admin.reports.update');
+
+    // Route Admin User Management
+    Route::get('/users', [App\Http\Controllers\AdminController::class, 'manageUsers'])->name('admin.users.index');
+
+    //Finance route
+    Route::get('/finance', [App\Http\Controllers\AdminController::class, 'finance'])->name('admin.finance.index');
+
+    // User Management
+    Route::get('/users', [AdminController::class, 'manageUsers'])->name('admin.users.index');
+    Route::get('/users/{id}', [AdminController::class, 'showUser'])->name('admin.users.show');
+    Route::post('/users/{id}/suspend', [AdminController::class, 'suspendUser'])->name('admin.users.suspend');
+
+    // PENGURUSAN BAUCAR (VOUCHERS)
+    Route::get('/vouchers', [App\Http\Controllers\AdminController::class, 'manageVouchers'])->name('admin.vouchers.index');
+    Route::post('/vouchers', [App\Http\Controllers\AdminController::class, 'storeVoucher'])->name('admin.vouchers.store');
+    Route::delete('/vouchers/{id}', [App\Http\Controllers\AdminController::class, 'destroyVoucher'])->name('admin.vouchers.destroy');
     
 });
+

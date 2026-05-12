@@ -22,6 +22,7 @@ return new class extends Migration
             $table->string('phone_number')->nullable();
             $table->string('profile_image')->nullable();
             $table->string('role')->default('user');
+            $table->string('status')->default('active');
             $table->rememberToken();
             $table->timestamps();
         });
