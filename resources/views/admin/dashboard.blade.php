@@ -152,26 +152,35 @@
     </div>
 
     <!-- Recent Activity -->
-    <div>
-        <h3 class="font-bold text-gray-900 text-[15px] mb-4">Recent Activity</h3>
-        <div class="bg-white rounded-[20px] border border-[#E0E0E0] shadow-[0_2px_10px_-4px_rgba(0,0,0,0.03)] overflow-hidden">
-            <!-- Activity 1 -->
-            <div class="p-4 border-b border-[#E0E0E0] flex justify-between items-center">
-                <p class="text-[13px] text-gray-900 font-medium">Locker #A12 rented by John D.</p>
-                <span class="text-[11px] text-[#777587] font-medium">2 mins ago</span>
+    <div class="flex justify-between items-center mb-4">
+    <h3 class="font-bold text-gray-900 text-[16px]">Recent Activity</h3>
+    <a href="{{ route('admin.audit-logs.index') }}" class="text-[13px] font-semibold text-[#2F65FF] hover:underline">View All</a>
+</div>
+
+<div class="bg-white rounded-[16px] border border-gray-100 shadow-sm overflow-hidden mb-6">
+    <div class="divide-y divide-gray-100">
+        @forelse($recentActivities as $activity)
+            <div class="p-4 hover:bg-gray-50 transition">
+                <div class="flex justify-between items-start mb-1">
+                    <p class="text-[13px] font-bold text-gray-900 truncate pr-4">
+                        {{ $activity->description }}
+                    </p>
+                    <span class="text-[10px] text-gray-400 whitespace-nowrap">
+                        {{ $activity->created_at->diffForHumans() }}
+                    </span>
+                </div>
+                <div class="flex items-center gap-2 text-[11px] font-medium text-gray-500 mt-1">
+                    <i class="fa-regular fa-user"></i>
+                    <span>{{ $activity->user ? $activity->user->name : 'System / Guest' }}</span>
+                </div>
             </div>
-            <!-- Activity 2 -->
-            <div class="p-4 border-b border-[#E0E0E0] flex justify-between items-center">
-                <p class="text-[13px] text-gray-900 font-medium">Payment received: $28.80</p>
-                <span class="text-[11px] text-[#777587] font-medium">5 mins ago</span>
+        @empty
+            <div class="p-5 text-center text-[12px] text-gray-500 font-medium">
+                No recent activity recorded yet.
             </div>
-            <!-- Activity 3 -->
-            <div class="p-4 flex justify-between items-center">
-                <p class="text-[13px] text-gray-900 font-medium">Locker #B05 unlocked remotely</p>
-                <span class="text-[11px] text-[#777587] font-medium">12 mins ago</span>
-            </div>
-        </div>
+        @endforelse
     </div>
+</div>
 
 </div>
 @endsection

@@ -216,6 +216,8 @@ class LockerController extends Controller
                     'transaction_id' => $transaction_id,
                     'paid_at' => now(),
                 ]);
+                \App\Models\AuditLog::record('Payment', 'Successful new booking payment for Locker #' . $payment->rental->locker->locker_code);
+                // ------------------------------
 
                 // 2. Aktifkan loker dalam jadual Rentals
                 $rental = Rental::find($payment->rental_id);
@@ -377,6 +379,8 @@ class LockerController extends Controller
                 // 1. Tukar status denda ke 'Paid'
                 $penalty->update(['status' => 'Paid']);
 
+                \App\Models\AuditLog::record('Payment', 'Successful penalty payment for Locker #' . $penalty->rental->locker->locker_code);
+
                 // 2. Tukar status Rental kembali kepada 'Active' 
                 //    dan tambah masa 15 MINIT supaya mereka boleh ambil barang!
                 $rental = $penalty->rental;
@@ -492,6 +496,7 @@ class LockerController extends Controller
                 'transaction_id' => $transaction_id,
                 'paid_at' => now(),
             ]);
+            \App\Models\AuditLog::record('Payment', 'Successful time extension payment for Locker #' . $payment->rental->locker->locker_code);
 
             // 2. Tambah masa pada end_time yang sedia ada!
             $rental = Rental::find($payment->rental_id);
@@ -576,6 +581,8 @@ class LockerController extends Controller
             'code' => $voucher->code,
             'discount' => $voucher->discount_amount
         ]);
+
+        \App\Models\AuditLog::record('Rental', 'Have redeemed voucher: ' . $voucher->code);
 
         return back()->with('success', 'Voucher successfully used!');
     }

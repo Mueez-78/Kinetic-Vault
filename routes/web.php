@@ -206,6 +206,9 @@ Route::prefix('admin')->group(function () {
     Route::get('/vouchers', [App\Http\Controllers\AdminController::class, 'manageVouchers'])->name('admin.vouchers.index');
     Route::post('/vouchers', [App\Http\Controllers\AdminController::class, 'storeVoucher'])->name('admin.vouchers.store');
     Route::delete('/vouchers/{id}', [App\Http\Controllers\AdminController::class, 'destroyVoucher'])->name('admin.vouchers.destroy');
+
+    // AUDIT LOGS (SEJARAH AKTIVITI)
+    Route::get('/audit-logs', [App\Http\Controllers\AdminController::class, 'auditLogs'])->name('admin.audit-logs.index');
     
 });
 

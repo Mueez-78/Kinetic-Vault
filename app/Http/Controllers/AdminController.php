@@ -33,13 +33,18 @@ class AdminController extends Controller
         $availablePercentage = $totalLockers > 0 ? round(($totalAvailable / $totalLockers) * 100) : 0;
         $maintenancePercentage = $totalLockers > 0 ? round(($totalMaintenance / $totalLockers) * 100) : 0;
 
-        // 4. Hantar semua data ini ke fail view
+        // --- TAMBAH KOD INI UNTUK RECENT ACTIVITY ---
+        // 4. Tarik 4 log audit terkini untuk paparan dashboard
+        $recentActivities = \App\Models\AuditLog::with('user')->latest()->take(4)->get();
+        // ---------------------------------------------
+
+        // 5. Hantar semua data ini ke fail view (pastikan recentActivities dimasukkan ke dalam compact)
         return view('admin.dashboard', compact(
             'totalLockers', 'activeRentals', 'todayRevenue', 'openReports',
             'totalOccupied', 'totalAvailable', 'totalMaintenance',
-            'utilizationPercentage', 'availablePercentage', 'maintenancePercentage'
+            'utilizationPercentage', 'availablePercentage', 'maintenancePercentage',
+            'recentActivities'
         ));
-
     }
 
     // FUNCTION USER MANAGEMENT (ADMIN)
@@ -60,14 +65,14 @@ public function showUser($id)
     return view('admin.users.show', compact('user'));
 }
 
-public function suspendUser($id)
+/*public function suspendUser($id)
 {
     $user = \App\Models\User::findOrFail($id);
     $user->status = ($user->status === 'active') ? 'suspended' : 'active';
     $user->save();
 
     return back()->with('success', 'Status pengguna dikemaskini.');
-}
+}*/
 
     
     // FINANCE FUNCTION (ADMIN)
@@ -123,6 +128,8 @@ public function suspendUser($id)
             'expires_at' => $request->expires_at,
         ]);
 
+        \App\Models\AuditLog::record('Admin Action', 'Creating a new voucher code: ' . strtoupper($request->code));
+
         return back()->with('success', 'New voucher successfully created!');
     }
 
@@ -130,5 +137,28 @@ public function suspendUser($id)
     {
         \App\Models\Voucher::findOrFail($id)->delete();
         return back()->with('success', 'Voucher has been deleted.');
+    }
+
+    // AUDIT LOGS FUNCTION (ADMIN)
+    public function auditLogs()
+    {
+        // Tarik semua log berserta maklumat user (jika ada), susun dari yang paling baru
+        $logs = \App\Models\AuditLog::with('user')->latest()->get();
+        
+        return view('admin.audit-logs.index', compact('logs'));
+    }
+
+    public function suspendUser($id)
+    {
+        $user = \App\Models\User::findOrFail($id);
+        $user->status = $user->status === 'suspended' ? 'active' : 'suspended';
+        $user->save();
+
+        // --- TAMBAH KOD INI ---
+       $action = $user->status === 'suspended' ? 'Suspended' : 'Reactivated';
+        \App\Models\AuditLog::record('Admin Action', "$action account: " . $user->email);
+        // -----------------------
+
+        return back()->with('success', 'User status has been successfully updated.');
     }
 }
