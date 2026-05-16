@@ -6,6 +6,7 @@ use App\Models\IssueReport;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
+
 class IssueReportController extends Controller
 {
     // --- UNTUK USER ---
@@ -21,27 +22,39 @@ class IssueReportController extends Controller
 
         $path = null;
         if ($request->hasFile('attachment')) {
-            // Simpan gambar dalam folder storage/app/public/reports
+            // Save the uploaded image in the storage/app/public/reports folder
             $path = $request->file('attachment')->store('reports', 'public');
         }
 
-        // --- TAMBAHAN BARU: Cari loker yang user sedang sewa sekarang ---
+        // Find the locker that the user is currently renting
         $activeRental = \App\Models\Rental::where('user_id', auth()->id())
                                           ->whereIn('status', ['Active', 'Overdue'])
                                           ->first();
                                           
         $lockerId = $activeRental ? $activeRental->locker_id : null;
 
+        // Create the issue report record in the database
         IssueReport::create([
             'user_id' => auth()->id(),
             'locker_id' => $lockerId,
             'category' => $request->category,
             'description' => $request->description,
             'attachment_path' => $path,
-            'status' => 'pending', // Secara automatik jadi pending
+            'status' => 'pending', // Automatically set status to pending
         ]);
 
-        return redirect()->back()->with('success', 'Aduan anda telah berjaya dihantar!');
+        // --- NEW ADDITION: Send notification to Admin ---
+        // Assuming user_id 1 is the main Admin account
+        \App\Models\Notification::create([
+            'user_id' => 1, 
+            'title' => 'New Issue Report',
+            'message' => 'A new issue report has been submitted by user: ' . auth()->user()->name,
+            'type' => 'Report',
+            'is_read' => 0 // 0 means unread status
+        ]);
+        // ------------------------------------------------
+
+        return redirect()->back()->with('success', 'Your report has been successfully submitted!');
     }
 
     // --- UNTUK ADMIN ---
@@ -66,7 +79,7 @@ class IssueReportController extends Controller
         return view('admin.reports.index', compact('reports', 'counts', 'status'));
     }
 
-    // ==========================================
+    
     // TAMBAH FUNGSI SHOW DI SINI
     // ==========================================
     // Paparkan details / butiran report secara spesifik

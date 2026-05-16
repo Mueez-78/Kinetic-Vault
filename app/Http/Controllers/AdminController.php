@@ -12,38 +12,46 @@ class AdminController extends Controller
 {
     public function dashboard()
     {
-        // 1. Kira jumlah untuk 4 Kotak Utama
+        // 1. Calculate totals for the 4 Main Cards
         $totalLockers = Locker::count();
         $activeRentals = Rental::where('status', 'Active')->count();
         
-        // Kira jumlah pendapatan hari ini
+        // Calculate today's revenue
         $todayRevenue = Payment::where('payment_status', 'Paid')
                                ->whereDate('created_at', Carbon::today())
                                ->sum('amount');
                                
-        $openReports = 0; // Set 0 dulu
+        // --- UPDATED CODE: Count dynamic reports from database ---
+        // Count reports that are still pending
+        $openReports = \App\Models\IssueReport::where('status', 'pending')->count();
+        // ---------------------------------------------------------
 
-        // 2. Kira untuk Bar Utilisation
+        // 2. Calculate for Utilization Bar
         $totalOccupied = Locker::where('status', 'Occupied')->count();
         $totalAvailable = Locker::where('status', 'Available')->count();
         $totalMaintenance = Locker::where('status', 'Maintenance')->count();
 
-        // 3. Kira peratusan (Pastikan tak bahagi dengan 0)
+        // 3. Calculate percentages (Ensure no division by zero)
         $utilizationPercentage = $totalLockers > 0 ? round(($totalOccupied / $totalLockers) * 100) : 0;
         $availablePercentage = $totalLockers > 0 ? round(($totalAvailable / $totalLockers) * 100) : 0;
         $maintenancePercentage = $totalLockers > 0 ? round(($totalMaintenance / $totalLockers) * 100) : 0;
 
-        // --- TAMBAH KOD INI UNTUK RECENT ACTIVITY ---
-        // 4. Tarik 4 log audit terkini untuk paparan dashboard
+        // 4. Fetch the 4 latest audit logs for the dashboard view
         $recentActivities = \App\Models\AuditLog::with('user')->latest()->take(4)->get();
-        // ---------------------------------------------
 
-        // 5. Hantar semua data ini ke fail view (pastikan recentActivities dimasukkan ke dalam compact)
+        // --- NEW ADDITION: Fetch unread notifications for Admin ---
+        // Get all unread notifications assigned to the currently logged-in Admin
+        $unreadNotis = \App\Models\Notification::where('user_id', auth()->id())
+                                               ->where('is_read', 0)
+                                               ->get();
+        // -----------------------------------------------------------
+
+        // 5. Send all this data to the view file
         return view('admin.dashboard', compact(
             'totalLockers', 'activeRentals', 'todayRevenue', 'openReports',
             'totalOccupied', 'totalAvailable', 'totalMaintenance',
             'utilizationPercentage', 'availablePercentage', 'maintenancePercentage',
-            'recentActivities'
+            'recentActivities', 'unreadNotis' // Make sure 'unreadNotis' is here!
         ));
     }
 

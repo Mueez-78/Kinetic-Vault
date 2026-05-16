@@ -143,7 +143,7 @@
                 <div class="w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center mb-2 shadow-sm">
                     <i class="fa-solid fa-receipt"></i>
                 </div>
-                <span class="text-[10px] font-bold text-center text-gray-700 leading-tight">Receipt</span>
+                <span class="text-[10px] font-bold text-center text-gray-700 leading-tight">Finance</span>
             </a>
         </div>
 

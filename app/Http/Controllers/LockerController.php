@@ -181,6 +181,7 @@ class LockerController extends Controller
         ]);
 
         $bill = $response->json();
+       //dd($bill);
 
         // 5. Semak jika bil berjaya dicipta
         if (isset($bill[0]['BillCode'])) {
@@ -231,7 +232,12 @@ class LockerController extends Controller
                     $lockerToUpdate->update(['status' => 'Occupied']);
                 }
 
-                // 3. Redirect dengan mesej berjaya
+                // --- TAMBAH KOD E-MEL DI SINI ---
+                // 4. Hantar e-mel resit kepada pengguna
+                \Illuminate\Support\Facades\Mail::to($payment->user->email)->send(new \App\Mail\ReceiptMail($payment));
+                // --------------------------------
+
+                // 5. Redirect dengan mesej berjaya
                 return redirect('/receipt/' . $payment->id)->with('success', 'Payment successful!');
             } 
             // Jika status_id selain 1 (contohnya 3), bermaksud bayaran GAGAL / BATAL (Failed)
@@ -526,7 +532,7 @@ class LockerController extends Controller
 
     // 2. Make sure payment is 'Paid'
     if ($payment->payment_status !== 'Paid') {
-        return redirect('/home')->with('error', 'Resit belum tersedia untuk bayaran ini.');
+        return redirect('/home')->with('error', 'A receipt is not available yet for this payment..');
     }
 
     // 3. Check if receipt record exist, if not, create new one

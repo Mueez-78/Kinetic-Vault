@@ -49,7 +49,7 @@
                     <div class="flex justify-between items-center">
                         <span class="text-[13px] text-gray-400">Duration</span>
                         <span class="text-[13px] font-medium text-gray-900">
-                            {{ \Carbon\Carbon::parse($payment->rental->end_time)->diffInHours(\Carbon\Carbon::parse($payment->rental->start_time)) }} Hours
+                            {{ \Carbon\Carbon::parse($payment->rental->start_time)->diffInHours(\Carbon\Carbon::parse($payment->rental->end_time)) }} Hours
                         </span>
                     </div>
                 </div>
