@@ -129,6 +129,11 @@ Route::get('/history', [App\Http\Controllers\LockerController::class, 'paymentHi
 //receipt
 Route::get('/receipt/{payment_id}', [LockerController::class, 'showReceipt'])->middleware('auth');
 
+// NOTIFICATION & ALERTS (USER)
+// ==========================================
+Route::get('/alerts', [App\Http\Controllers\UserController::class, 'alerts'])->name('user.alerts')->middleware('auth');
+Route::post('/notifications/mark-all-read', [App\Http\Controllers\UserController::class, 'markAllRead'])->name('notifications.markAllRead')->middleware('auth');
+
 Route::get('/report', function () {
     // Semak jika user ini mempunyai sewaan loker yang MASIH BERJALAN (Active atau Overdue)
     $hasActiveRental = \App\Models\Rental::where('user_id', auth()->id())

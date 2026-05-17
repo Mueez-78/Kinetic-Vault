@@ -73,14 +73,6 @@ public function showUser($id)
     return view('admin.users.show', compact('user'));
 }
 
-/*public function suspendUser($id)
-{
-    $user = \App\Models\User::findOrFail($id);
-    $user->status = ($user->status === 'active') ? 'suspended' : 'active';
-    $user->save();
-
-    return back()->with('success', 'Status pengguna dikemaskini.');
-}*/
 
     
     // FINANCE FUNCTION (ADMIN)

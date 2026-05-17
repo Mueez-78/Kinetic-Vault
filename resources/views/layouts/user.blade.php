@@ -40,7 +40,7 @@
 </a>
 
     <!-- Alert -->
-    <a href="/alert" class="flex flex-col items-center justify-center w-14 h-14 transition-all {{ request()->is('alert') ? 'rounded-2xl bg-blue-50 text-[#2F65FF]' : 'text-gray-400 hover:text-gray-800' }}">
+    <a href="/alerts" class="flex flex-col items-center justify-center w-14 h-14 transition-all {{ request()->is('alert') ? 'rounded-2xl bg-blue-50 text-[#2F65FF]' : 'text-gray-400 hover:text-gray-800' }}">
         <i class="fa-regular fa-bell text-xl mb-1"></i>
         <span class="text-[10px] {{ request()->is('alert') ? 'font-bold' : 'font-medium tracking-wide' }}">Alert</span>
     </a>

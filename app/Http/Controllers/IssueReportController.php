@@ -6,12 +6,11 @@ use App\Models\IssueReport;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
-
 class IssueReportController extends Controller
 {
-    // --- UNTUK USER ---
+    // --- FOR USER ---
 
-    // Simpan report baru dari user
+    // Save a new report from the user
     public function store(Request $request)
     {
         $request->validate([
@@ -57,9 +56,9 @@ class IssueReportController extends Controller
         return redirect()->back()->with('success', 'Your report has been successfully submitted!');
     }
 
-    // --- UNTUK ADMIN ---
+    // --- FOR ADMIN ---
 
-    // Paparkan dashboard admin (ikut status)
+    // Display admin dashboard (filtered by status)
     public function adminIndex(Request $request)
     {
         $status = $request->input('status', 'pending');
@@ -69,7 +68,7 @@ class IssueReportController extends Controller
             ->latest()
             ->get();
 
-        // Kira jumlah untuk dipaparkan pada tab (Pending, In Progress, Resolved)
+        // Calculate the totals to be displayed on the tabs (Pending, In Progress, Resolved)
         $counts = [
             'pending' => IssueReport::where('status', 'pending')->count(),
             'in_progress' => IssueReport::where('status', 'in_progress')->count(),
@@ -80,32 +79,44 @@ class IssueReportController extends Controller
     }
 
     
-    // TAMBAH FUNGSI SHOW DI SINI
     // ==========================================
-    // Paparkan details / butiran report secara spesifik
+    // Display specific report details
     public function show($id)
     {
-        // Ambil data report beserta maklumat user
+        // Fetch report data along with user information
         $report = IssueReport::with('user')->findOrFail($id);
         
         return view('admin.reports.show', compact('report'));
     }
 
-    // Admin kemaskini status atau balas report
+    // Admin updates status or replies to the report
     public function updateStatus(Request $request, $id)
     {
         $report = IssueReport::findOrFail($id);
 
         $report->update([
-            'status' => $request->status, // 'in_progress' atau 'resolved'
+            'status' => $request->status, // 'in_progress' or 'resolved'
             'admin_reply' => $request->admin_reply
         ]);
 
-        // Kalau status ditukar kepada resolved, mungkin kita nak redirect balik ke senarai report
+        // --- ADDED NOTIFICATION CODE HERE ---
+        // Fire a notification to the user if admin resolves the issue or sends a reply
+        if ($request->status == 'resolved' || !empty($request->admin_reply)) {
+            \App\Models\Notification::create([
+                'user_id' => $report->user_id, // Target the specific user who made the report
+                'title' => 'Admin Reply',
+                'message' => 'Your issue report for category "' . $report->category . '" has been updated. Status: ' . ucfirst($request->status) . '.',
+                'type' => 'Reply',
+                'is_read' => 0
+            ]);
+        }
+        // ------------------------------------
+
+        // If the status is changed to resolved, redirect back to the resolved report list
         if ($request->status == 'resolved') {
-            return redirect()->route('admin.reports.index', ['status' => 'resolved'])->with('success', 'Aduan telah diselesaikan.');
+            return redirect()->route('admin.reports.index', ['status' => 'resolved'])->with('success', 'Issue has been resolved and user notified.');
         }
 
-        return redirect()->back()->with('success', 'Status aduan telah dikemaskini.');
+        return redirect()->back()->with('success', 'Report status has been successfully updated.');
     }
 }
