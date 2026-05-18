@@ -18,6 +18,18 @@
         
         @if($hasActiveRental)
             
+            @if (session('success'))
+                <div class="mb-5 p-4 bg-emerald-50 border border-emerald-100 rounded-2xl flex items-start shadow-sm">
+                    <div class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-500 flex items-center justify-center flex-shrink-0 mr-3 mt-0.5">
+                        <i class="fa-solid fa-check"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-[13px] font-bold text-emerald-800">Success!</h3>
+                        <p class="text-[12px] font-medium text-emerald-600 mt-0.5">{{ session('success') }}</p>
+                    </div>
+                </div>
+            @endif
+
             <form action="{{ route('reports.store') }}" method="POST" enctype="multipart/form-data">
                 @csrf
                 
@@ -90,9 +102,11 @@
 
                 <h2 class="text-[13px] font-bold text-gray-900 mb-2 px-1">Attach File</h2>
                 <div class="mb-10">
-                    <label class="w-full flex items-center justify-center border-2 border-dashed border-gray-200 bg-white rounded-2xl py-6 cursor-pointer hover:border-[#2F65FF] transition group">
-                        <input type="file" name="attachment" class="hidden">
-                        <div class="text-center">
+                    <label id="file-upload-label" class="w-full flex items-center justify-center border-2 border-dashed border-gray-200 bg-white rounded-2xl py-6 cursor-pointer hover:border-[#2F65FF] transition group">
+                        
+                        <input type="file" name="attachment" class="hidden" onchange="showFileName(this)">
+                        
+                        <div class="text-center" id="file-upload-content">
                             <i class="fa-solid fa-paperclip text-gray-400 group-hover:text-[#2F65FF] mb-2 text-lg"></i>
                             <p class="text-[11px] text-gray-500 font-bold group-hover:text-[#2F65FF]">Attach File or Photo</p>
                         </div>
@@ -142,6 +156,26 @@ function selectCategory(element) {
     const radio = element.querySelector('input[type="radio"]');
     if(radio) {
         radio.checked = true;
+    }
+}
+
+function showFileName(input) {
+    const contentDiv = document.getElementById('file-upload-content');
+    const label = document.getElementById('file-upload-label');
+    
+    // Semak jika pengguna ada pilih fail
+    if (input.files && input.files[0]) {
+        const fileName = input.files[0].name;
+        
+        // Tukar teks ikon dan paparkan nama fail yang dipilih
+        contentDiv.innerHTML = `
+            <i class="fa-solid fa-file-circle-check text-emerald-500 mb-2 text-2xl"></i>
+            <p class="text-[12px] text-emerald-600 font-bold break-all px-4">${fileName}</p>
+        `;
+        
+        // Tukar warna border kotak supaya nampak dah berjaya
+        label.classList.remove('border-gray-200');
+        label.classList.add('border-emerald-400', 'bg-emerald-50/30');
     }
 }
 </script>

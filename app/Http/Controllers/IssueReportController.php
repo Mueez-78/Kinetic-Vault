@@ -99,13 +99,22 @@ class IssueReportController extends Controller
             'admin_reply' => $request->admin_reply
         ]);
 
-        // --- ADDED NOTIFICATION CODE HERE ---
+        // --- UPDATED NOTIFICATION CODE ---
         // Fire a notification to the user if admin resolves the issue or sends a reply
         if ($request->status == 'resolved' || !empty($request->admin_reply)) {
+            
+            // 1. Create the base message (showing category and status)
+            $notificationMessage = 'Your issue report for category "' . $report->category . '" has been updated. Status: ' . ucfirst($request->status) . '.';
+            
+            // 2. If the admin entered a reply text, append it to the base message
+            if (!empty($request->admin_reply)) {
+                $notificationMessage .= ' Admin message: "' . $request->admin_reply . '"';
+            }
+
             \App\Models\Notification::create([
                 'user_id' => $report->user_id, // Target the specific user who made the report
                 'title' => 'Admin Reply',
-                'message' => 'Your issue report for category "' . $report->category . '" has been updated. Status: ' . ucfirst($request->status) . '.',
+                'message' => $notificationMessage, // Insert the combined message
                 'type' => 'Reply',
                 'is_read' => 0
             ]);

@@ -2,7 +2,7 @@
 
 @section('content')
 <style>
-    /* Import font Inter sahaja memandangkan Space Grotesk tidak digunakan di sini */
+    /* Import Inter font only as Space Grotesk is not used here */
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 </style>
 
@@ -16,6 +16,7 @@
         <div class="border-t border-gray-200 mb-6"></div>
 
         <div class="flex justify-between items-center mb-6">
+            
             @if($unreadCount > 0)
                 <div class="bg-[#2F65FF] text-white px-4 py-1 rounded-[20px] text-[13px] font-semibold">
                     {{ $unreadCount }} New
@@ -26,14 +27,28 @@
                 </div>
             @endif
 
-            @if($unreadCount > 0)
-                <form action="{{ route('notifications.markAllRead') }}" method="POST">
-                    @csrf
-                    <button type="submit" class="text-[#2F65FF] text-[14px] font-semibold hover:underline">
-                        Mark all read
-                    </button>
-                </form>
-            @endif
+            <div class="flex items-center gap-4">
+                
+                @if($unreadCount > 0)
+                    <form action="{{ route('notifications.markAllRead') }}" method="POST">
+                        @csrf
+                        <button type="submit" class="text-[#2F65FF] text-[14px] font-semibold hover:underline">
+                            Mark all read
+                        </button>
+                    </form>
+                @endif
+                
+                @if($notifications->count() > 0)
+                    <form action="{{ route('notifications.clearAll') }}" method="POST" onsubmit="return confirm('Are you sure you want to delete all notifications?');">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="text-red-500 text-[14px] font-semibold hover:underline flex items-center gap-1.5">
+                            <i class="fa-regular fa-trash-can"></i> Clear
+                        </button>
+                    </form>
+                @endif
+
+            </div>
         </div>
 
         <div class="space-y-4">

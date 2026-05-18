@@ -13,14 +13,23 @@ public function alerts()
 {
     // Fetch all notifications for the logged-in user, ordered by latest
     $notifications = Notification::where('user_id', auth()->id())
-                                 ->latest()
-                                 ->get();
+                                     ->orderBy('created_at', 'desc')
+                                     ->take(10) 
+                                     ->get();
 
     // Count how many notifications are still unread (is_read = 0)
     $unreadCount = $notifications->where('is_read', 0)->count();
 
     return view('user.notification.index', compact('notifications', 'unreadCount'));
 }
+
+public function clearAll()
+    {
+        //Delete all notifications belonging to this user from the database
+        Notification::where('user_id', auth()->id())->delete();
+
+        return back()->with('success', 'All notifications have been cleared.');
+    }
 
 // Update all unread notifications to read status
 public function markAllRead()
