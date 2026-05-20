@@ -651,10 +651,10 @@ class LockerController extends Controller
             $locker->door_action = 'OPEN';
             $locker->save();
             
-            return back()->with('success', 'Berjaya! Loker sedang dibuka. Sila tarik pintu loker anda sekarang.');
+            return back()->with('success', 'Success! The locker is being opened. Please pull your locker door now..');
         }
 
-        return back()->with('error', 'Gagal membuka loker. Pastikan sewaan anda masih aktif.');
+        return back()->with('error', 'Failed to open the locker. Make sure your rental is still active.');
     }
 
 
