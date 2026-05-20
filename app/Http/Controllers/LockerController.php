@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Locker;
-use Illuminate\Support\Facades\Http; //For Toyyibpay
+use Illuminate\Support\Facades\Http; // For ToyyibPay
 use App\Models\Rental;
 use App\Models\Payment;
 use App\Models\Penalty;
@@ -18,51 +18,51 @@ class LockerController extends Controller
         // Start empty query
         $query = Locker::query();
 
-        // 1. Jika pengguna menaip di ruangan Search (mencari Location)
+        // 1. If the user types in the Search box (searching for Location)
         if ($request->filled('search')) {
             $searchTerm = $request->search;
-            // Cari di mana location menyerupai perkataan yang ditaip
+            // Find where the location matches the typed word
             $query->where('location', 'LIKE', '%' . $searchTerm . '%');
         }
 
-        // 2. Jika pengguna klik pada butang saiz (Filter)
+        // 2. If the user clicks on the size button (Filter)
         if ($request->filled('size') && $request->size != 'All') {
-            // Cari loker yang saiznya sama persis
+            // Find lockers with the exact same size
             $query->where('size', $request->size);
         }
 
-        // Dapatkan semua loker yang menepati syarat di atas
+        // Get all lockers that meet the above conditions
         $lockers = $query->get();
 
-        // Kira jumlah untuk Summary Cards
+        // Calculate the total for Summary Cards
         $totalAvailable = Locker::where('status', 'Available')->count();
         $totalMaintenance = Locker::where('status', 'Maintenance')->count();
-        $totalOccupied = Locker::where('status', 'Occupied')->count(); // Jika ada
+        $totalOccupied = Locker::where('status', 'Occupied')->count(); // If any
 
-        // Hantar data ke fail index.blade.php
+        // Send data to index.blade.php file
         return view('user.locker.index', compact('lockers', 'totalAvailable', 'totalMaintenance', 'totalOccupied'));
     }
 
-    // Fungsi untuk memaparkan senarai loker di Dashboard Admin
+    // Function to display the locker list on the Admin Dashboard
     public function adminIndex()
     {
-        // Ambil semua data loker dari database, susun dari yang terbaru
+        // Get all locker data from the database, ordered by the latest
         $lockers = Locker::latest()->get(); 
 
-        // Kira jumlah untuk Summary Cards Admin
+        // Calculate totals for Admin Summary Cards
         $totalLockers = Locker::count();
         $totalAvailable = Locker::where('status', 'Available')->count();
         $totalOccupied = Locker::where('status', 'Occupied')->count();
         $totalMaintenance = Locker::where('status', 'Maintenance')->count();
 
-        // Hantar data-data ini ke fail admin/lockers/index.blade.php
+        // Send this data to the admin/lockers/index.blade.php file
         return view('admin.lockers.index', compact('lockers', 'totalLockers', 'totalAvailable', 'totalOccupied', 'totalMaintenance'));
     }
 
-    // Fungsi untuk simpan loker baru dari Admin
+    // Function to save a new locker from Admin
     public function store(Request $request)
     {
-        // 1. Semak (Validate) data yang dimasukkan
+        // 1. Validate the submitted data
         $validated = $request->validate([
             'locker_code' => 'required|unique:lockers,locker_code', 
             'size'        => 'required',
@@ -70,26 +70,26 @@ class LockerController extends Controller
             'hourly_rate' => 'required|numeric',
         ]);
 
-        // 2. Simpan ke dalam database menggunakan Model
+        // 2. Save to the database using the Model
         Locker::create([
             'locker_code' => $validated['locker_code'],
             'size'        => $validated['size'],
             'location'    => $validated['location'],
             'hourly_rate' => $validated['hourly_rate'],
-            'status'      => 'Available', // Set lalai kepada Available
+            'status'      => 'Available', // Set default to Available
         ]);
 
-        // 3. Kembali ke halaman admin loker dengan mesej
+        // 3. Return to the admin locker page with a success message
         return redirect('/admin/lockers')->with('success', 'New locker added successfully!');
     }
 
-    // Fungsi untuk menukar status Maintenance
+    // Function to toggle Maintenance status
     public function toggleMaintenance($id)
     {
         $locker = Locker::findOrFail($id);
         
-        // Semak: Jika loker sedang Maintenance, tukar kembali ke Available. 
-        // Jika tidak, tukar statusnya kepada Maintenance.
+        // Check: If the locker is under Maintenance, change back to Available. 
+        // Otherwise, change its status to Maintenance.
         if ($locker->status === 'Maintenance') {
             $locker->status = 'Available';
             $message = 'Locker status changed to Available.';
@@ -103,7 +103,7 @@ class LockerController extends Controller
         return redirect()->back()->with('success', $message);
     }
 
-    // Fungsi untuk padam loker dari database
+    // Function to delete a locker from the database
     public function destroy($id)
     {
         $locker = Locker::findOrFail($id);
@@ -112,49 +112,49 @@ class LockerController extends Controller
         return redirect()->back()->with('success', 'Locker removed successfully!');
     }
 
-    // Fungsi untuk paparkan halaman Booking pengguna
+    // Function to display the User Booking page
     public function booking(Request $request)
     {
-        // Tangkap 'locker_id' dari URL (cth: /booking?locker_id=A01)
-        // dan cari loker tersebut dalam pangkalan data
+        // Capture 'locker_id' from the URL (e.g., /booking?locker_id=A01)
+        // and find the locker in the database
         $locker = Locker::where('locker_code', $request->locker_id)->firstOrFail();
         
-        // Hantar data loker yang dijumpai ke halaman booking
+        // Send the found locker data to the booking page
         return view('user.locker.booking', compact('locker'));
     }
 
-    // Fungsi untuk memaparkan halaman Checkout
+    // Function to display the Checkout page
     public function checkout(Request $request)
     {
-        // Cari loker berdasarkan locker_id yang dihantar
+        // Find the locker based on the submitted locker_id
         $locker = Locker::where('locker_code', $request->locker_id)->firstOrFail();
         
-        // Tangkap masa dan jumlah harga dari borang
-        $duration = (int) $request->duration; //ADD int for laravel in process payment
+        // Capture the duration and total price from the form
+        $duration = (int) $request->duration; // ADD int for laravel in process payment
         $totalPrice = $request->total_price;
 
-        // Hantar ketiga-tiga data ini ke paparan checkout
+        // Send all three data points to the checkout view
         return view('user.billing.checkout', compact('locker', 'duration', 'totalPrice'));
     }
 
-    // Fungsi untuk simpan database & panggil ToyyibPay
+    // Function to save to database & call ToyyibPay
     public function processPayment(Request $request)
     {
-        // 1. Dapatkan maklumat loker
+        // 1. Get locker information
         $locker = Locker::where('locker_code', $request->locker_id)->firstOrFail();
         $duration = $request->duration;
         $totalPrice = $request->total_price;
 
-        // 2. Simpan rekod Rental (Status: Pending)
+        // 2. Save Rental record (Status: Pending)
         $rental = new Rental();
         $rental->user_id = auth()->id();
         $rental->locker_id = $locker->id;
         $rental->status = 'Pending';
         $rental->start_time = now();
-        $rental->end_time = now()->addHours((int)$duration);//Add int also for avoid laravel error
+        $rental->end_time = now()->addHours((int)$duration); // Add int also to avoid laravel error
         $rental->save();
 
-        // 3. Simpan rekod Payment (Status: Pending)
+        // 3. Save Payment record (Status: Pending)
         $payment = new Payment();
         $payment->rental_id = $rental->id;
         $payment->user_id = auth()->id();
@@ -163,7 +163,7 @@ class LockerController extends Controller
         $payment->payment_status = 'Pending';
         $payment->save();
 
-        // 4. Panggil API ToyyibPay untuk hasilkan Bil
+        // 4. Call ToyyibPay API to generate a Bill
         $response = Http::asForm()->post(env('TOYYIBPAY_URI') . 'index.php/api/createBill', [
             'userSecretKey' => env('TOYYIBPAY_SECRET'),
             'categoryCode' => env('TOYYIBPAY_CATEGORY'),
@@ -171,32 +171,31 @@ class LockerController extends Controller
             'billDescription' => 'Rental for ' . $duration . ' hours',
             'billPriceSetting' => 1,
             'billPayorInfo' => 1,
-            'billAmount' => $totalPrice * 100, // ToyyibPay baca dalam unit sen (RM2 = 200 sen)
-            'billReturnUrl' => url('/payment/return'), // URL lepas pengguna siap bayar (kita hantar balik ke senarai loker dulu)
-            'billCallbackUrl' => url('/api/payment/callback'), // URL untuk ToyyibPay hantar notis "Berjaya"
-            'billExternalReferenceNo' => $payment->id, // Rujukan ID Payment kita
+            'billAmount' => $totalPrice * 100, // ToyyibPay reads in cents (RM2 = 200 cents)
+            'billReturnUrl' => url('/payment/return'), // URL after user completes payment (redirect back to locker list first)
+            'billCallbackUrl' => url('/api/payment/callback'), // URL for ToyyibPay to send "Success" notice
+            'billExternalReferenceNo' => $payment->id, // Our Payment ID reference
             'billTo' => auth()->user()->name,
             'billEmail' => auth()->user()->email,
-            'billPhone' => '0123456789', // Boleh tukar ambil nombor telefon user dalam database kalau ada
+            'billPhone' => '0123456789', // Can be changed to get user's phone number from DB if available
         ]);
 
         $bill = $response->json();
-       //dd($bill);
+        // dd($bill);
 
-        // 5. Semak jika bil berjaya dicipta
+        // 5. Check if the bill was successfully created
         if (isset($bill[0]['BillCode'])) {
             $billCode = $bill[0]['BillCode'];
 
-            // Kemaskini bill_code dalam database Payment kita
+            // Update bill_code in our Payment database
             $payment->update(['bill_code' => $billCode]);
 
-            // Bawa pengguna (Redirect) ke skrin bayaran ToyyibPay Sandbox
+            // Redirect user to the ToyyibPay Sandbox payment screen
             return redirect(env('TOYYIBPAY_URI') . $billCode);
         }
 
-        return back()->with('error', 'Gagal berhubung dengan sistem pembayaran.');
+        return back()->with('error', 'Failed to connect to the payment system.');
     }
-
 
     // Process payment data after the user is redirected back from ToyyibPay
     public function paymentReturn(Request $request)
@@ -233,7 +232,7 @@ class LockerController extends Controller
                 if ($lockerToUpdate) {
                     $lockerToUpdate->update([
                         'status' => 'Occupied',
-                        'door_action' => 'OPEN' //  IOT TRIGGER: Tells ESP32 to unlock the locker unit
+                        'door_action' => 'OPEN' // IOT TRIGGER: Tells ESP32 to unlock the locker unit
                     ]);
                 }
 
@@ -270,10 +269,10 @@ class LockerController extends Controller
         return redirect('/lockers')->with('error', 'Payment record not found.');
     }
 
-    //Edit Locker (ADMIN)
+    // Edit Locker (ADMIN)
     public function update(Request $request, $id)
     {
-        // data validation
+        // Data validation
         $request->validate([
             'locker_code' => 'required|string|max:255',
             'size' => 'required|string',
@@ -284,7 +283,7 @@ class LockerController extends Controller
         // Find locker in database
         $locker = Locker::findOrFail($id);
 
-        // update data
+        // Update data
         $locker->update([
             'locker_code' => $request->locker_code,
             'size' => $request->size,
@@ -297,40 +296,40 @@ class LockerController extends Controller
     }
 
     public function finishRental($id)
-{
-    $rental = Rental::findOrFail($id);
-    
-    // Pastikan hanya owner sewaan ini yang boleh tamatkan
-    if($rental->user_id !== auth()->id()){
-        return back()->with('error', 'Unauthorized access.');
+    {
+        $rental = Rental::findOrFail($id);
+        
+        // Ensure only the owner of this rental can finish it
+        if($rental->user_id !== auth()->id()){
+            return back()->with('error', 'Unauthorized access.');
+        }
+
+        // 1. Update rental status
+        $rental->update(['status' => 'Completed']);
+
+        // 2. Update locker status back to Available
+        $rental->locker->update(['status' => 'Available']);
+
+        return redirect('/home')->with('success', 'Thank you! Your locker is now available for others.');
     }
 
-    // 1. Kemaskini status sewaan
-    $rental->update(['status' => 'Completed']);
-
-    // 2. Kemaskini status loker jadi Available semula
-    $rental->locker->update(['status' => 'Available']);
-
-    return redirect('/home')->with('success', 'Thank you! Your locker is now available for others.');
-}
-
-/// ==========================================
-    // FUNGSI 1: HANTAR KE TOYYIBPAY (DENDA)
+    // ==========================================
+    // FUNCTION 1: SEND TO TOYYIBPAY (PENALTY)
     // ==========================================
     public function processPenalty(Request $request)
     {
         $rental_id = $request->rental_id;
 
-        // 1. Cari rekod denda yang belum dibayar
+        // 1. Find unpaid penalty records
         $penalty = Penalty::where('rental_id', $rental_id)
                           ->where('status', 'Pending')
                           ->first();
 
-        // 2. BACKUP KUKUH: Jika bil denda tiada dalam database, kita terus CIPTA SEKARANG!
+        // 2. STRONG BACKUP: If penalty bill is not in the database, CREATE IT NOW!
         if (!$penalty) {
             $rental = Rental::find($rental_id);
             
-            // Pastikan loker tersebut memang patut didenda (Overdue)
+            // Ensure the locker should actually be penalized (Overdue)
             if ($rental && $rental->status == 'Overdue') {
                 $penalty = Penalty::create([
                     'user_id'          => $rental->user_id,
@@ -340,19 +339,19 @@ class LockerController extends Controller
                     'status'           => 'Pending',
                 ]);
             } else {
-                return redirect('/home')->with('error', 'Loker tidak lebih masa atau rekod tidak dijumpai.');
+                return redirect('/home')->with('error', 'Locker is not overdue or record not found.');
             }
         }
 
-        // 3. Maklumat ToyyibPay (GUNA NAMA .ENV AWAK YANG SEBENAR)
+        // 3. ToyyibPay Info (USE YOUR ACTUAL .ENV NAMES)
         $userSecretKey = env('TOYYIBPAY_SECRET'); 
         $categoryCode = env('TOYYIBPAY_CATEGORY'); 
 
-        $billAmount = $penalty->penalty_amount * 100; // Darab 100 untuk tukar ke sen
+        $billAmount = $penalty->penalty_amount * 100; // Multiply by 100 to convert to cents
         
         $billReturnUrl = url('/penalty/return?penalty_id=' . $penalty->id);
 
-        // 4. Panggil API ToyyibPay
+        // 4. Call ToyyibPay API
         $response = Http::asForm()->post(env('TOYYIBPAY_URI') . 'index.php/api/createBill', [
             'userSecretKey' => $userSecretKey,
             'categoryCode' => $categoryCode,
@@ -373,21 +372,21 @@ class LockerController extends Controller
 
         $result = $response->json();
 
-        // 5. Bawa pengguna ke halaman bayaran ToyyibPay
+        // 5. Redirect user to the ToyyibPay payment page
         if (isset($result[0]['BillCode'])) {
             $billCode = $result[0]['BillCode'];
-            // Guna env uri awak yang betul
+            // Use your correct env URI
             return redirect(env('TOYYIBPAY_URI') . $billCode);
         }
 
-        // Jika Gagal (Ini punca ia patah balik tadi!)
-        return back()->with('error', 'Gagal berhubung dengan ToyyibPay. Sila semak fail .env anda.');
+        // If Failed (This is why it bounced back earlier!)
+        return back()->with('error', 'Failed to connect to ToyyibPay. Please check your .env file.');
     }
 
     // ==========================================
-    // FUNGSI 2: SELEPAS BALIK DARI TOYYIBPAY
+    // FUNCTION 2: AFTER RETURNING FROM TOYYIBPAY
     // ==========================================
-   // Process actions after user returns from settling an overstay penalty fine
+    // Process actions after user returns from settling an overstay penalty fine
     public function penaltyReturn(Request $request)
     {
         $penalty_id = $request->penalty_id;
@@ -411,7 +410,7 @@ class LockerController extends Controller
                         'end_time' => now()->addMinutes(15) 
                     ]);
                     
-                    //  IOT TRIGGER: Tell the ESP32 microcontroller to open the door immediately upon penalty clearance
+                    // IOT TRIGGER: Tell the ESP32 microcontroller to open the door immediately upon penalty clearance
                     $rental->locker->update(['door_action' => 'OPEN']);
                 }
 
@@ -435,25 +434,25 @@ class LockerController extends Controller
     }
 
     // ==========================================
-    // FUNGSI EXTEND 1: PAPAR HALAMAN PILIH MASA
+    // EXTEND FUNCTION 1: DISPLAY TIME SELECTION PAGE
     // ==========================================
     public function extendPage()
     {
-        // Cari sewaan yang sedang aktif sahaja
+        // Find only currently active rentals
         $activeRental = Rental::with('locker')
             ->where('user_id', auth()->id())
             ->where('status', 'Active')
             ->first();
 
         if (!$activeRental) {
-            return redirect('/home')->with('error', 'Anda tiada loker aktif untuk dilanjutkan masa. Sila bayar denda jika loker anda telah tamat masa.');
+            return redirect('/home')->with('error', 'You have no active locker to extend. Please pay the penalty if your locker time has expired.');
         }
 
         return view('user.rentals.extend', compact('activeRental'));
     }
 
     // ==========================================
-    // FUNGSI EXTEND 2: HANTAR KE TOYYIBPAY
+    // EXTEND FUNCTION 2: SEND TO TOYYIBPAY
     // ==========================================
     public function processExtend(Request $request)
     {
@@ -465,10 +464,10 @@ class LockerController extends Controller
         $rental = Rental::with('locker')->findOrFail($request->rental_id);
         $extendHours = (int) $request->extend_hours;
         
-        // Kira jumlah perlu dibayar (Kadar Jam x Jumlah Jam Tambahan)
+        // Calculate the amount to pay (Hourly Rate x Additional Hours)
         $totalPrice = $rental->locker->hourly_rate * $extendHours;
 
-        // Cipta rekod Payment baharu untuk sambungan ini
+        // Create a new Payment record for this extension
         $payment = new Payment();
         $payment->rental_id = $rental->id;
         $payment->user_id = auth()->id();
@@ -477,12 +476,12 @@ class LockerController extends Controller
         $payment->payment_status = 'Pending';
         $payment->save();
 
-        // Panggil API ToyyibPay
+        // Call ToyyibPay API
         $userSecretKey = env('TOYYIBPAY_SECRET'); 
         $categoryCode = env('TOYYIBPAY_CATEGORY'); 
-        $billAmount = $totalPrice * 100; // Tukar ke sen
+        $billAmount = $totalPrice * 100; // Convert to cents
         
-        // Hantar payment_id dan jumlah jam tambahan ke return URL
+        // Send payment_id and additional hours to the return URL
         $billReturnUrl = url('/extend/return?payment_id=' . $payment->id . '&hours=' . $extendHours);
 
         $response = Http::asForm()->post(env('TOYYIBPAY_URI') . 'index.php/api/createBill', [
@@ -509,11 +508,11 @@ class LockerController extends Controller
             return redirect(env('TOYYIBPAY_URI') . $billCode);
         }
 
-        return back()->with('error', 'Gagal berhubung dengan ToyyibPay.');
+        return back()->with('error', 'Failed to connect to ToyyibPay.');
     }
 
     // ==========================================
-    // FUNGSI EXTEND 3: BALIK DARI TOYYIBPAY
+    // EXTEND FUNCTION 3: RETURN FROM TOYYIBPAY
     // ==========================================
     public function extendReturn(Request $request)
     {
@@ -524,8 +523,8 @@ class LockerController extends Controller
 
         $payment = Payment::find($payment_id);
 
-        if ($payment && $status_id == 1) { // Jika berjaya dibayar
-            // 1. Kemas kini status bayaran
+        if ($payment && $status_id == 1) { // If successfully paid
+            // 1. Update payment status
             $payment->update([
                 'payment_status' => 'Paid',
                 'transaction_id' => $transaction_id,
@@ -533,63 +532,63 @@ class LockerController extends Controller
             ]);
             \App\Models\AuditLog::record('Payment', 'Successful time extension payment for Locker #' . $payment->rental->locker->locker_code);
 
-            // 2. Tambah masa pada end_time yang sedia ada!
+            // 2. Add time to the existing end_time!
             $rental = Rental::find($payment->rental_id);
             if ($rental) {
-                // Parse masa sedia ada dan tambahkan jam
+                // Parse the existing time and add hours
                 $currentEndTime = \Carbon\Carbon::parse($rental->end_time);
                 $newEndTime = $currentEndTime->addHours($extend_hours);
                 
                 $rental->update(['end_time' => $newEndTime]);
             }
 
-            return redirect('/receipt/' . $payment->id)->with('success', 'Time extend success!');
+            return redirect('/receipt/' . $payment->id)->with('success', 'Time extended successfully!');
         }
 
         // If cancel or fail
         if ($payment) {
             $payment->update(['payment_status' => 'Failed']);
         }
-        return redirect('/home')->with('error', 'Payment failed. Time not continued.');
+        return redirect('/home')->with('error', 'Payment failed. Time was not extended.');
     }
 
-    //Receipt
+    // Receipt
     public function showReceipt($payment_id)
-{
-    // 1. take payment data with rent info, Locker and User
-    $payment = Payment::with(['rental.locker', 'user'])->findOrFail($payment_id);
+    {
+        // 1. Take payment data with rent info, Locker and User
+        $payment = Payment::with(['rental.locker', 'user'])->findOrFail($payment_id);
 
-    // 2. Make sure payment is 'Paid'
-    if ($payment->payment_status !== 'Paid') {
-        return redirect('/home')->with('error', 'A receipt is not available yet for this payment..');
+        // 2. Make sure payment is 'Paid'
+        if ($payment->payment_status !== 'Paid') {
+            return redirect('/home')->with('error', 'A receipt is not available yet for this payment.');
+        }
+
+        // 3. Check if receipt record exists, if not, create new one
+        $receipt = Receipt::firstOrCreate(
+            ['payment_id' => $payment->id],
+            ['receipt_number' => 'KV-' . strtoupper(Str::random(6)) . '-' . str_pad($payment->id, 3, '0', STR_PAD_LEFT)]
+        );
+
+        return view('user.billing.receipt', compact('payment', 'receipt'));
     }
 
-    // 3. Check if receipt record exist, if not, create new one
-    $receipt = Receipt::firstOrCreate(
-        ['payment_id' => $payment->id],
-        ['receipt_number' => 'KV-' . strtoupper(Str::random(6)) . '-' . str_pad($payment->id, 3, '0', STR_PAD_LEFT)]
-    );
-
-    return view('user.billing.receipt', compact('payment', 'receipt'));
-}
-
-// ==========================================
+    // ==========================================
     // FUNCTION PAYMENT HISTORY
     // ==========================================
     public function paymentHistory()
     {
         $userId = auth()->id();
 
-        // 1. Kira jumlah keseluruhan yang telah dibelanjakan (Status = Paid)
+        // 1. Calculate the total amount spent (Status = Paid)
         $totalSpent = Payment::where('user_id', $userId)
                              ->where('payment_status', 'Paid')
                              ->sum('amount');
 
-        // 2. Ambil senarai sejarah bayaran berserta data Loker
+        // 2. Get the payment history list along with Locker data
         $payments = Payment::with('rental.locker')
                            ->where('user_id', $userId)
                            ->where('payment_status', 'Paid')
-                           ->orderBy('paid_at', 'desc') // Susun dari tarikh terbaru
+                           ->orderBy('paid_at', 'desc') // Sort by the latest date
                            ->get();
 
         return view('user.billing.history', compact('totalSpent', 'payments'));
@@ -601,17 +600,17 @@ class LockerController extends Controller
 
         $voucher = \App\Models\Voucher::where('code', $request->code)->first();
 
-        // 1. Semak kalau kod wujud
+        // 1. Check if the code exists
         if (!$voucher) {
-            return back()->with('error', 'Kod baucar tidak sah.');
+            return back()->with('error', 'Invalid voucher code.');
         }
 
-        // 2. Semak kalau masih valid (Guna fungsi dalam Model tadi)
+        // 2. Check if still valid (Using the function in the Model earlier)
         if (!$voucher->isValid()) {
-            return back()->with('error', 'Baucar ini telah tamat tempoh atau kuota telah habis.');
+            return back()->with('error', 'This voucher has expired or the quota has run out.');
         }
 
-        // 3. Simpan diskaun dalam session supaya kita boleh tolak harga nanti
+        // 3. Save the discount in the session so we can deduct the price later
         session()->put('applied_voucher', [
             'code' => $voucher->code,
             'discount' => $voucher->discount_amount
@@ -619,43 +618,40 @@ class LockerController extends Controller
 
         \App\Models\AuditLog::record('Rental', 'Have redeemed voucher: ' . $voucher->code);
 
-        return back()->with('success', 'Voucher successfully used!');
+        return back()->with('success', 'Voucher successfully applied!');
     }
 
-    // Fungsi untuk membuang baucar
+    // Function to remove voucher
     public function removeVoucher()
     {
-        // Padam maklumat baucar dari memori (session)
+        // Delete voucher information from memory (session)
         session()->forget('applied_voucher');
 
-        // Kembalikan pengguna ke halaman tempahan dengan mesej
+        // Return the user to the booking page with a message
         return back()->with('success', 'Voucher has been successfully removed.');
     }
 
-    // ==========================================
     // MANUAL UNLOCK FUNCTION (FROM DASHBOARD)
-    // ==========================================
     public function unlockLocker($id)
     {
-        // Cari sewaan aktif milik pengguna
+        // Find the active rental belonging to the user
         $rental = Rental::with('locker')
                         ->where('id', $id)
                         ->where('user_id', auth()->id())
                         ->firstOrFail();
 
-        // Pastikan status sewaan masih aktif
+        // Ensure the rental status is still active
         if ($rental->status === 'Active') {
             
-            // ⚡ IOT TRIGGER (DIRECT ASSIGNMENT): Paksa database simpan status OPEN
+            // IOT TRIGGER (DIRECT ASSIGNMENT): Force the database to save the OPEN status
             $locker = $rental->locker;
             $locker->door_action = 'OPEN';
             $locker->save();
             
-            return back()->with('success', 'Success! The locker is being opened. Please pull your locker door now..');
+            return back()->with('success', 'Success! The locker is being opened. Please pull your locker door now.');
         }
 
         return back()->with('error', 'Failed to open the locker. Make sure your rental is still active.');
     }
-
 
 }
