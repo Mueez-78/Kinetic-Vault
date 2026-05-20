@@ -12,8 +12,9 @@
             <p class="text-gray-500 text-[11px] font-bold uppercase tracking-wider mb-0.5">Welcome Back</p>
             <h1 class="text-xl font-bold text-gray-900 tracking-tight">{{ auth()->user()->username ?? auth()->user()->name }}</h1> 
         </div>
+        
         <div class="flex items-center gap-4">
-            <button class="text-gray-400 hover:text-gray-600 transition">
+            <button class="text-gray-400 hover:text-gray-600 transition" title="Toggle Theme">
                 <i class="fa-regular fa-sun text-lg"></i>
             </button>
             
@@ -180,7 +181,66 @@
     </div>
 </div>
 
+<div class="fixed bottom-24 left-1/2 -translate-x-1/2 w-full max-w-md px-5 flex justify-end z-40 pointer-events-none">
+    <button onclick="openHelpdeskModal()" class="w-14 h-14 bg-[#2F65FF] text-white rounded-full flex items-center justify-center shadow-[0_8px_20px_rgba(47,101,255,0.4)] hover:bg-blue-700 hover:scale-105 transition-all border-2 border-white pointer-events-auto" title="Need Help?">
+        <i class="fa-solid fa-headset text-2xl"></i>
+    </button>
+</div>
+
+<div id="helpdeskModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-gray-900/40 backdrop-blur-sm transition-opacity">
+    <div class="bg-white w-full max-w-sm rounded-[24px] shadow-2xl overflow-hidden transform scale-100 transition-transform">
+        
+        <div class="bg-[#2F65FF] p-6 text-center relative">
+            <button onclick="closeHelpdeskModal()" class="absolute top-4 right-4 w-8 h-8 flex items-center justify-center rounded-full bg-white/20 text-white hover:bg-white/30 transition" title="Close Modal">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            
+            <div class="w-16 h-16 bg-white rounded-full flex items-center justify-center mx-auto mb-3 shadow-md">
+                <i class="fa-solid fa-headset text-3xl text-[#2F65FF]"></i>
+            </div>
+            <h3 class="text-xl font-bold text-white tracking-tight">Need Help?</h3>
+            <p class="text-blue-100 text-xs mt-1 font-medium">Choose a method to contact admin</p>
+        </div>
+
+        <div class="p-6 flex flex-col gap-3">
+            
+            <a href="https://wa.me/60137877998?text=Hi%20Admin,%20I%20need%20assistance%20regarding%20Kinetic-Vault." target="_blank" class="w-full flex items-center gap-4 p-4 rounded-2xl bg-emerald-50 border border-emerald-100 hover:bg-emerald-100 transition group">
+                <div class="w-10 h-10 rounded-full bg-emerald-500 text-white flex items-center justify-center shadow-sm group-hover:scale-110 transition">
+                    <i class="fa-brands fa-whatsapp text-xl"></i>
+                </div>
+                <div>
+                    <h4 class="font-bold text-emerald-900 text-[14px]">WhatsApp Admin</h4>
+                    <p class="text-[11px] text-emerald-600 font-medium">Fastest response time</p>
+                </div>
+            </a>
+
+            <a href="tel:+60137877998" class="w-full flex items-center gap-4 p-4 rounded-2xl bg-blue-50 border border-blue-100 hover:bg-blue-100 transition group">
+                <div class="w-10 h-10 rounded-full bg-[#2F65FF] text-white flex items-center justify-center shadow-sm group-hover:scale-110 transition">
+                    <i class="fa-solid fa-phone text-lg"></i>
+                </div>
+                <div>
+                    <h4 class="font-bold text-blue-900 text-[14px]">Call Support</h4>
+                    <p class="text-[11px] text-blue-600 font-medium">+60 13-787 7998</p>
+                </div>
+            </a>
+
+            <a href="/report" class="w-full flex items-center gap-4 p-4 rounded-2xl bg-gray-50 border border-gray-100 hover:bg-gray-100 transition group">
+                <div class="w-10 h-10 rounded-full bg-gray-600 text-white flex items-center justify-center shadow-sm group-hover:scale-110 transition">
+                    <i class="fa-solid fa-triangle-exclamation text-lg"></i>
+                </div>
+                <div>
+                    <h4 class="font-bold text-gray-800 text-[14px]">Report an Issue</h4>
+                    <p class="text-[11px] text-gray-500 font-medium">Submit a ticket via system</p>
+                </div>
+            </a>
+
+        </div>
+    </div>
+</div>
+
 <script>
+
+    // COUNTDOWN TIMER LOGIC
     function updateHomeTimer() {
         const timerContainer = document.getElementById('home-countdown');
         if (!timerContainer) return;
@@ -210,6 +270,24 @@
     if (document.getElementById('home-countdown')) {
         setInterval(updateHomeTimer, 1000);
         updateHomeTimer();
+    }
+
+    // ==========================================
+    // HELPDESK MODAL CONTROLLER
+    // ==========================================
+    
+    /**
+     * Opens the helpdesk modal by removing the 'hidden' Tailwind class.
+     */
+    function openHelpdeskModal() {
+        document.getElementById('helpdeskModal').classList.remove('hidden');
+    }
+
+    /**
+     * Closes the helpdesk modal by adding the 'hidden' Tailwind class.
+     */
+    function closeHelpdeskModal() {
+        document.getElementById('helpdeskModal').classList.add('hidden');
     }
 </script>
 @endsection
