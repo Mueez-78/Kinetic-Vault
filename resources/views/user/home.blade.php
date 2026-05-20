@@ -100,9 +100,12 @@
                 </div>
 
                 <div class="flex gap-3">
-                    <button class="flex-1 py-3 bg-[#2F65FF] rounded-[14px] text-[13px] font-bold text-white flex justify-center items-center gap-2 hover:bg-blue-700 transition shadow-sm">
-                        <i class="fa-solid fa-lock-open"></i> Unlock
-                    </button>
+                    <form action="/rental/{{ $activeRental->id }}/unlock" method="POST" class="flex-1">
+                        @csrf
+                        <button type="submit" class="w-full py-3 bg-[#2F65FF] rounded-[14px] text-[13px] font-bold text-white flex justify-center items-center gap-2 hover:bg-blue-700 transition shadow-sm">
+                            <i class="fa-solid fa-lock-open"></i> Unlock
+                        </button>
+                    </form>
                     
                     <form action="/rental/{{ $activeRental->id }}/finish" method="POST" class="flex-1">
                         @csrf

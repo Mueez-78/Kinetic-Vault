@@ -197,63 +197,77 @@ class LockerController extends Controller
         return back()->with('error', 'Gagal berhubung dengan sistem pembayaran.');
     }
 
-    // Fungsi untuk memproses data selepas pengguna balik dari ToyyibPay
+
+    // Process payment data after the user is redirected back from ToyyibPay
     public function paymentReturn(Request $request)
     {
-        // ToyyibPay akan hantar parameter ini pada URL (Contoh: ?status_id=1&billcode=...)
+        // ToyyibPay returns these parameters in the URL (e.g., ?status_id=1&billcode=...)
         $status_id = $request->status_id; 
         $billcode = $request->billcode;
         $transaction_id = $request->transaction_id;
 
-        // Cari rekod bayaran dalam database berdasarkan bill_code
+        // Fetch the corresponding payment record from the database using bill_code
         $payment = Payment::where('bill_code', $billcode)->first();
 
         if ($payment) {
-            // status_id == 1 bermaksud bayaran BERJAYA (Success)
+            // status_id == 1 indicates the payment was SUCCESSFUL
             if ($status_id == 1) { 
-                // 1. Kemas kini database Payment: PAID
+                // 1. Update the payment record to PAID
                 $payment->update([
                     'payment_status' => 'Paid',
                     'transaction_id' => $transaction_id,
                     'paid_at' => now(),
                 ]);
+                
+                // Record action to Audit Logs
                 \App\Models\AuditLog::record('Payment', 'Successful new booking payment for Locker #' . $payment->rental->locker->locker_code);
-                // ------------------------------
 
-                // 2. Aktifkan loker dalam jadual Rentals
+                // 2. Activate the locker record inside the rentals table
                 $rental = Rental::find($payment->rental_id);
                 if ($rental) {
                     $rental->update(['status' => 'Active']);
                 }
 
-                // 3. Tukar status Loker kepada Occupied
+                // 3. Change the physical locker status to Occupied
                 $lockerToUpdate = Locker::find($payment->locker_id);
                 if ($lockerToUpdate) {
-                    $lockerToUpdate->update(['status' => 'Occupied']);
+                    $lockerToUpdate->update([
+                        'status' => 'Occupied',
+                        'door_action' => 'OPEN' //  IOT TRIGGER: Tells ESP32 to unlock the locker unit
+                    ]);
                 }
 
-                // --- TAMBAH KOD E-MEL DI SINI ---
-                // 4. Hantar e-mel resit kepada pengguna
-                \Illuminate\Support\Facades\Mail::to($payment->user->email)->send(new \App\Mail\ReceiptMail($payment));
-                // --------------------------------
+                // --- NEW IN-APP NOTIFICATION ALERT SYSTEM ---
+                // 4. Generate an in-app alert for the user's notification feed
+                \App\Models\Notification::create([
+                    'user_id' => $payment->user_id,
+                    'title' => 'Payment Successful',
+                    'message' => 'Your payment of RM' . number_format($payment->amount, 2) . ' for Locker #' . $payment->rental->locker->locker_code . ' was successful.',
+                    'type' => 'Payment',
+                    'is_read' => 0
+                ]);
+                // ---------------------------------------------
 
-                // 5. Redirect dengan mesej berjaya
+                // 5. Send the receipt email to the user
+                \Illuminate\Support\Facades\Mail::to($payment->user->email)->send(new \App\Mail\ReceiptMail($payment));
+
+                // 6. Redirect the user to their digital receipt view
                 return redirect('/receipt/' . $payment->id)->with('success', 'Payment successful!');
             } 
-            // Jika status_id selain 1 (contohnya 3), bermaksud bayaran GAGAL / BATAL (Failed)
+            // If status_id is anything other than 1, the payment FAILED or was CANCELLED
             else {
-                // 1. Kemas kini database Payment: FAILED
+                // Update the payment record to FAILED
                 $payment->update([
                     'payment_status' => 'Failed'
                 ]);
 
-                // 2. Redirect dengan mesej ralat
-                return redirect('/lockers')->with('error', 'Pembayaran gagal atau dibatalkan.');
+                // Redirect back to the locker view with an error message
+                return redirect('/lockers')->with('error', 'Payment failed or was cancelled.');
             }
         }
 
-        // Jika rekod bil tidak wujud langsung
-        return redirect('/lockers')->with('error', 'Rekod bayaran tidak dijumpai.');
+        // Redirect if the payment record cannot be matched
+        return redirect('/lockers')->with('error', 'Payment record not found.');
     }
 
     //Edit Locker (ADMIN)
@@ -373,36 +387,51 @@ class LockerController extends Controller
     // ==========================================
     // FUNGSI 2: SELEPAS BALIK DARI TOYYIBPAY
     // ==========================================
+   // Process actions after user returns from settling an overstay penalty fine
     public function penaltyReturn(Request $request)
     {
         $penalty_id = $request->penalty_id;
-        $status_id = $request->status_id; // Status 1 = Berjaya, 3 = Gagal
+        $status_id = $request->status_id; // Status 1 = Success, 3 = Failed
 
-        if ($status_id == 1) { // Pembayaran Berjaya
+        if ($status_id == 1) { // Payment Successful
             $penalty = Penalty::find($penalty_id);
             
             if ($penalty) {
-                // 1. Tukar status denda ke 'Paid'
+                // 1. Update penalty status to Paid
                 $penalty->update(['status' => 'Paid']);
 
+                // Log the payment activity
                 \App\Models\AuditLog::record('Payment', 'Successful penalty payment for Locker #' . $penalty->rental->locker->locker_code);
 
-                // 2. Tukar status Rental kembali kepada 'Active' 
-                //    dan tambah masa 15 MINIT supaya mereka boleh ambil barang!
+                // 2. Reactivate the rental and extend time by 15 minutes for item retrieval
                 $rental = $penalty->rental;
-                $rental->update([
-                    'status' => 'Active',
-                    'end_time' => now()->addMinutes(15) 
-                ]);
+                if ($rental) {
+                    $rental->update([
+                        'status' => 'Active',
+                        'end_time' => now()->addMinutes(15) 
+                    ]);
+                    
+                    //  IOT TRIGGER: Tell the ESP32 microcontroller to open the door immediately upon penalty clearance
+                    $rental->locker->update(['door_action' => 'OPEN']);
+                }
 
-                // Di dalam if ($penalty) selepas update status Paid
-                return redirect('/home')->with('success', 'Denda berjaya dibayar!'); 
-                
+                // --- NEW IN-APP NOTIFICATION ALERT SYSTEM ---
+                // 3. Generate an alert in the user's notification feed
+                \App\Models\Notification::create([
+                    'user_id' => $penalty->user_id,
+                    'title' => 'Penalty Cleared',
+                    'message' => 'Your penalty payment of RM' . number_format($penalty->penalty_amount, 2) . ' for Locker #' . $rental->locker->locker_code . ' was successful. Locker unlocked for 15 minutes.',
+                    'type' => 'Penalty',
+                    'is_read' => 0
+                ]);
+                // ---------------------------------------------
+
+                return redirect('/home')->with('success', 'Penalty cleared successfully! Your locker has been unlocked.'); 
             }
         }
 
-        // Jika pembayaran gagal atau dibatalkan
-        return redirect('/home')->with('error', 'Pembayaran denda gagal atau dibatalkan. Loker anda masih dikunci.');
+        // If payment failed or was cancelled
+        return redirect('/home')->with('error', 'Penalty payment failed or was cancelled. Your locker remains securely locked.');
     }
 
     // ==========================================
@@ -601,6 +630,31 @@ class LockerController extends Controller
 
         // Kembalikan pengguna ke halaman tempahan dengan mesej
         return back()->with('success', 'Voucher has been successfully removed.');
+    }
+
+    // ==========================================
+    // MANUAL UNLOCK FUNCTION (FROM DASHBOARD)
+    // ==========================================
+    public function unlockLocker($id)
+    {
+        // Cari sewaan aktif milik pengguna
+        $rental = Rental::with('locker')
+                        ->where('id', $id)
+                        ->where('user_id', auth()->id())
+                        ->firstOrFail();
+
+        // Pastikan status sewaan masih aktif
+        if ($rental->status === 'Active') {
+            
+            // ⚡ IOT TRIGGER (DIRECT ASSIGNMENT): Paksa database simpan status OPEN
+            $locker = $rental->locker;
+            $locker->door_action = 'OPEN';
+            $locker->save();
+            
+            return back()->with('success', 'Berjaya! Loker sedang dibuka. Sila tarik pintu loker anda sekarang.');
+        }
+
+        return back()->with('error', 'Gagal membuka loker. Pastikan sewaan anda masih aktif.');
     }
 
 

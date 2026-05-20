@@ -97,9 +97,12 @@
         <a href="/extend" class="flex-1 py-3 bg-white border-2 border-gray-100 rounded-[14px] text-[13px] font-bold text-gray-800 flex justify-center items-center gap-2 hover:bg-gray-50 transition shadow-sm">
             <i class="fa-regular fa-clock text-gray-500"></i> Extend
         </a>
-        <button class="flex-1 py-3 bg-[#2F65FF] rounded-[14px] text-[13px] font-bold text-white flex justify-center items-center gap-2">
-            <i class="fa-solid fa-lock-open text-white"></i> Unlock
-        </button>
+        <form action="/rental/{{ $rental->id }}/unlock" method="POST" class="flex-1">
+            @csrf
+            <button type="submit" class="w-full py-3 bg-[#2F65FF] rounded-[14px] text-[13px] font-bold text-white flex justify-center items-center gap-2 hover:bg-blue-700 transition shadow-sm">
+                <i class="fa-solid fa-lock-open text-white"></i> Unlock
+            </button>
+        </form>
     </div>
 
     @php

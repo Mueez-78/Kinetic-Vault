@@ -115,6 +115,9 @@ Route::get('/checkout', [LockerController::class, 'checkout'])->middleware('auth
 // Route for toyyibpay payment
 Route::post('/payment/process', [LockerController::class, 'processPayment'])->middleware('auth');
 
+// Route for manual dashboard unlock
+Route::post('/rental/{id}/unlock', [LockerController::class, 'unlockLocker'])->middleware('auth');
+
 //Route for Extend Time
 Route::get('/extend', [LockerController::class, 'extendPage'])->middleware('auth');
 Route::post('/extend/process', [LockerController::class, 'processExtend'])->middleware('auth');
@@ -135,7 +138,7 @@ Route::get('/alerts', [App\Http\Controllers\UserController::class, 'alerts'])->n
 Route::post('/notifications/mark-all-read', [App\Http\Controllers\UserController::class, 'markAllRead'])->name('notifications.markAllRead')->middleware('auth');
 Route::delete('/notifications/clear', [App\Http\Controllers\UserController::class, 'clearAll'])->name('notifications.clearAll')->middleware('auth');
 Route::get('/report', function () {
-    // Semak jika user ini mempunyai sewaan loker yang MASIH BERJALAN (Active atau Overdue)
+    // Check if this user has a locker rental that is STILL ONGOING (Active or Overdue)
     $hasActiveRental = \App\Models\Rental::where('user_id', auth()->id())
                                          ->whereIn('status', ['Active', 'Overdue'])
                                          ->exists();
@@ -144,7 +147,7 @@ Route::get('/report', function () {
     return view('user.helpdesk.report', compact('hasActiveRental'));
 })->middleware('auth')->name('reports.index');
 
-// Laluan POST untuk menghantar borang aduan (Pastikan ada name 'reports.store')
+// POST route to send complaint form (Make sure there is a name 'reports.store')
 Route::post('/report', [App\Http\Controllers\IssueReportController::class, 'store'])->name('reports.store')->middleware('auth');
 
 // Laluan untuk Voucher di bahagian User
