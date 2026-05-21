@@ -66,5 +66,21 @@ class User extends Authenticatable
         return $this->hasMany(Rental::class);
     }
 
+    /**
+     * Hubungan: Seorang User boleh mempunyai banyak rekod Notifikasi.
+     */
+    public function notifications()
+    {
+        return $this->hasMany(Notification::class);
+    }
+
+    /**
+     * Hubungan spesifik: Mengira notifikasi yang belum dibaca sahaja (is_read = 0).
+     */
+    public function unreadNotifications()
+    {
+        return $this->hasMany(Notification::class)->where('is_read', 0);
+    }
+
     
 }

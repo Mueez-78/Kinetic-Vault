@@ -62,7 +62,22 @@
 
         <!-- Reports -->
         <a href="/admin/reports" class="flex flex-col items-center justify-center gap-1 w-[64px] py-2 transition-all rounded-[16px] {{ request()->is('admin/reports*') ? 'bg-[#2D64FF]/10 border border-[#2D64FF] text-[#2D64FF]' : 'bg-transparent border border-transparent text-[#777587] hover:text-[#2D64FF]' }}">
-            <i class="fa-solid fa-circle-exclamation text-[18px]"></i>
+            
+            <div class="relative flex items-center justify-center">
+                <i class="fa-solid fa-circle-exclamation text-[18px]"></i>
+                
+                @php 
+                    // Count how many issue reports have a 'pending' status
+                    $pendingCount = \App\Models\IssueReport::where('status', 'pending')->count();
+                @endphp
+
+                @if($pendingCount > 0)
+                <span class="absolute -top-2 -right-3.5 bg-[#FF4747] text-white text-[9px] font-bold px-1.5 py-0.5 rounded-full border border-white shadow-sm flex items-center justify-center min-w-[16px] h-[16px] leading-none z-10">
+                    {{ $pendingCount > 99 ? '99+' : $pendingCount }}
+                </span>
+                @endif
+            </div>
+            
             <span class="text-[10px] font-bold">Reports</span>
         </a>
 
