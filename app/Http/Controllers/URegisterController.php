@@ -52,18 +52,24 @@ class URegisterController extends Controller
     }
 
     public function updateProfile(Request $request)
-    {
-        $user = auth()->user();
+{
+    $user = auth()->user();
 
-        $incomingFields = $request->validate([
-            'username' => ['required', 'min:3', 'max:30', Rule::unique('users', 'username')->ignore($user->id)],
-            'phone_number' => ['nullable', 'string', 'max:20'],
-        ]);
+    // 1. Sahkan data (Validasi)
+    $incomingFields = $request->validate([
+        'username' => ['required', 'min:3', 'max:30', Rule::unique('users', 'username')->ignore($user->id)],
+        'name' => ['required', 'min:3', 'max:50'], // Tambah validasi untuk Full Name
+        'phone_number' => ['nullable', 'string', 'max:20'],
+    ]);
 
-        // Simpan ke database
-        $user->update($incomingFields);
+    // 2. Simpan ke database (Update kedua-dua Username dan Full Name)
+    $user->update([
+        'username' => $incomingFields['username'],
+        'name'     => $incomingFields['name'],
+        'phone_number' => $incomingFields['phone_number'],
+    ]);
 
-        return back()->with('success', 'Profile updated successfully!');
-    }
+    return back()->with('success', 'Profile updated successfully!');
+}
     
 }

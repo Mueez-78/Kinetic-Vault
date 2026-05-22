@@ -1,12 +1,11 @@
 @extends('layouts.user')
 
+@section('page_title', 'Profile')
+
 @section('content')
 <div class="p-6">
     
-    <h1 class="text-2xl font-bold text-gray-900 mb-4">Profile</h1>
-    <hr class="border-gray-200 mb-6">
-
-    <div class="border border-gray-100 rounded-xl p-4 flex items-center gap-4 bg-white mb-6 shadow-md relative">
+    <div class="border border-gray-100 rounded-xl p-4 flex items-center gap-4 bg-white mb-6 shadow-sm relative mt-2">
         <form action="/profile/update-image" method="POST" enctype="multipart/form-data" id="profileImageForm">
             @csrf
             <label class="cursor-pointer relative block">
@@ -14,7 +13,7 @@
                     @if(auth()->user()->profile_image)
                         <img src="{{ asset('storage/' . auth()->user()->profile_image) }}" alt="Profile" class="w-full h-full object-cover">
                     @else
-                        {{ strtoupper(substr(auth()->user()->name, 0, 2)) }}
+                        {{ strtoupper(substr(auth()->user()->name ?? auth()->user()->username ?? 'US', 0, 2)) }}
                     @endif
                 </div>
                 
@@ -81,9 +80,14 @@
             <form action="/profile/update-info" method="POST" class="bg-transparent pt-4 space-y-4 mb-6">
                 @csrf
                 <div>
-                    <label class="block text-xs font-bold text-gray-900 mb-1">Username</label>
-                    <input type="text" name="username" value="{{ auth()->user()->username ?? auth()->user()->name }}" class="w-full px-4 py-3 bg-white border border-gray-100 text-sm rounded-xl shadow-sm outline-none text-gray-600 focus:border-[#2F65FF]">
-                </div>
+    <label class="block text-xs font-bold text-gray-900 mb-1">Full Name</label>
+    <input type="text" name="name" value="{{ auth()->user()->name }}" class="w-full px-4 py-3 bg-white border border-gray-100 text-sm rounded-xl shadow-sm outline-none text-gray-600 focus:border-[#2F65FF]">
+</div>
+
+<div>
+    <label class="block text-xs font-bold text-gray-900 mb-1">Username</label>
+    <input type="text" name="username" value="{{ auth()->user()->username }}" class="w-full px-4 py-3 bg-white border border-gray-100 text-sm rounded-xl shadow-sm outline-none text-gray-600 focus:border-[#2F65FF]">
+</div>
                 <div>
                     <label class="block text-xs font-bold text-gray-900 mb-1">Phone Number</label>
                     <input type="text" name="phone_number" value="{{ auth()->user()->phone_number }}" placeholder="+601..." class="w-full px-4 py-3 bg-white border border-gray-100 text-sm rounded-xl shadow-sm outline-none text-gray-600 focus:border-[#2F65FF]">
@@ -180,20 +184,15 @@
         const btn = document.getElementById('notificationToggleBtn');
         const statusText = document.getElementById('notificationStatusText');
         
-        // If currently enabled (blue) -> switch to disabled (gray)
         if (btn.classList.contains('bg-[#2F65FF]')) {
             btn.classList.remove('bg-[#2F65FF]', 'justify-end');
             btn.classList.add('bg-gray-200', 'justify-start');
-            
             statusText.innerText = "Currently Disabled";
             statusText.classList.remove('text-[#2F65FF]');
             statusText.classList.add('text-gray-400');
-        } 
-        // If currently disabled (gray) -> switch to enabled (blue)
-        else {
+        } else {
             btn.classList.remove('bg-gray-200', 'justify-start');
             btn.classList.add('bg-[#2F65FF]', 'justify-end');
-            
             statusText.innerText = "Currently Enabled";
             statusText.classList.remove('text-gray-400');
             statusText.classList.add('text-[#2F65FF]');
@@ -203,38 +202,31 @@
     // ==========================================
     // DARK MODE TOGGLE LOGIC (SMOOTH UI)
     // ==========================================
-    // Newly added functional logic based on Notification Toggle
     function toggleDarkMode() {
         const btn = document.getElementById('darkModeToggleBtn');
         const statusText = document.getElementById('darkModeStatusText');
         
-        // If currently active (blue) -> switch to inactive (gray)
         if (btn.classList.contains('bg-[#2F65FF]')) {
             btn.classList.remove('bg-[#2F65FF]', 'justify-end');
             btn.classList.add('bg-gray-200', 'justify-start');
-            
             statusText.innerText = "Currently Disabled";
             statusText.classList.remove('text-[#2F65FF]');
             statusText.classList.add('text-gray-400');
-        } 
-        // If currently inactive (gray) -> switch to active (blue)
-        else {
+        } else {
             btn.classList.remove('bg-gray-200', 'justify-start');
             btn.classList.add('bg-[#2F65FF]', 'justify-end');
-            
             statusText.innerText = "Currently Enabled";
             statusText.classList.remove('text-gray-400');
             statusText.classList.add('text-[#2F65FF]');
         }
     }
 
-    // CHANGE PROFILE ACCORDION LOGIC (Updated Smoothly)
+    // CHANGE PROFILE ACCORDION LOGIC
     function toggleProfileForm() {
         const wrapper = document.getElementById('profileFormWrapper');
         const icon = document.getElementById('profileAccordionIcon');
         const header = document.getElementById('profileAccordionHeader');
 
-        // (grid-rows-[0fr])
         if (wrapper.classList.contains('grid-rows-[0fr]')) {
             wrapper.classList.remove('grid-rows-[0fr]', 'opacity-0');
             wrapper.classList.add('grid-rows-[1fr]', 'opacity-100');
@@ -242,7 +234,6 @@
             icon.classList.add('fa-chevron-down', 'text-[#2F65FF]');
             header.classList.remove('shadow-sm');
         } else {
-            // Tutup form
             wrapper.classList.remove('grid-rows-[1fr]', 'opacity-100');
             wrapper.classList.add('grid-rows-[0fr]', 'opacity-0');
             icon.classList.remove('fa-chevron-down', 'text-[#2F65FF]');

@@ -7,13 +7,26 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
         body { font-family: 'Plus Jakarta Sans', sans-serif; }
     </style>
 </head>
 <body class="bg-gray-900 min-h-screen flex justify-center">
 
-    <div class="w-full max-w-md bg-[#F8F9FE] min-h-screen relative shadow-2xl overflow-x-hidden pb-24">
+    <div class="w-full max-w-md bg-[#F8FAFC] min-h-screen relative shadow-2xl overflow-x-hidden pb-24">
+
+        <header class="bg-white px-6 h-[72px] flex justify-between items-center border-b border-gray-100 shadow-sm sticky top-0 z-40">
+            <div class="flex flex-col justify-center">
+                @hasSection('page_subtitle')
+                    <p class="text-gray-500 text-[10px] font-bold uppercase tracking-wider mb-0.5">@yield('page_subtitle')</p>
+                @endif
+                <h1 class="text-[22px] font-bold text-gray-900 tracking-tight leading-none">@yield('page_title')</h1>
+            </div>
+            
+            <div class="flex items-center gap-3">
+                @yield('header_actions')
+            </div>
+        </header>
 
         <main>
             @yield('content')
@@ -39,14 +52,11 @@
             <a href="/alerts" class="flex flex-col items-center justify-center w-16 h-14 transition-all {{ request()->is('alerts', 'alert') ? 'bg-[#2D64FF]/10 border border-[#7B95BD] rounded-[5px] text-[#2D64FF]' : 'text-gray-400 hover:text-gray-800 border border-transparent' }}">
                 <div class="relative mb-1">
                     <i class="fa-regular fa-bell text-[18px]"></i>
-                    
                     @php 
-                        // Check if the user is authenticated, then count unread notifications
                         $unreadCount = auth()->check() ? auth()->user()->unreadNotifications()->count() : 0;
                     @endphp
-
                     @if($unreadCount > 0)
-                    <span class="absolute -top-1.5 -right-2 bg-red-500 text-white text-[9px] font-bold px-1.5 py-0.5 rounded-full border border-white shadow-sm flex items-center justify-center min-w-[16px] h-[16px] leading-none">
+                    <span class="absolute -top-1.5 -right-2 bg-[#FF4747] text-white text-[9px] font-bold px-1.5 py-0.5 rounded-full border border-white shadow-sm flex items-center justify-center min-w-[16px] h-[16px] leading-none z-10">
                         {{ $unreadCount > 99 ? '99+' : $unreadCount }}
                     </span>
                     @endif
