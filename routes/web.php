@@ -8,6 +8,7 @@ use App\Http\Controllers\LockerController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\IssueReportController;
 use App\Models\Payment;
+use App\Http\Controllers\Admin\SettingsController;
 
 
 
@@ -35,8 +36,7 @@ Route::get('/auth/google/redirect', [GoogleAuthController::class, 'redirect']);
 Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback']);
 // 3. PROTECTED ROUTES (Authenticated Users Only)
 // Logout action
-Route::post('/logout', [ULoginController::class, 'logout'])->middleware('auth');
-
+Route::post('/logout', [ULoginController::class, 'logout'])->name('logout')->middleware('auth');
 // User Dashboard
 Route::get('/home', function () {
     
@@ -164,9 +164,9 @@ Route::prefix('admin')->group(function () {
     
 
     // Admin Settings Page
-    Route::get('/settings', function () {
+    /*Route::get('/settings', function () {
         return view('admin.settings.index');
-    });
+    });*/
 
     //?
    Route::get('/lockers', [LockerController::class, 'adminIndex']);
@@ -217,6 +217,10 @@ Route::prefix('admin')->group(function () {
 
     // AUDIT LOGS (SEJARAH AKTIVITI)
     Route::get('/audit-logs', [App\Http\Controllers\AdminController::class, 'auditLogs'])->name('admin.audit-logs.index');
+
+    
+    Route::get('/settings', [SettingsController::class, 'index'])->name('admin.settings');
+    Route::post('/settings/update', [SettingsController::class, 'update'])->name('admin.settings.update');
     
 });
 

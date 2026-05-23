@@ -10,7 +10,7 @@ use Carbon\Carbon;
 
 class AdminController extends Controller
 {
-    public function dashboard()
+   public function dashboard()
     {
         // 1. Calculate totals for the 4 Main Cards
         $totalLockers = Locker::count();
@@ -21,37 +21,60 @@ class AdminController extends Controller
                                ->whereDate('created_at', Carbon::today())
                                ->sum('amount');
                                
-        // --- UPDATED CODE: Count dynamic reports from database ---
         // Count reports that are still pending
         $openReports = \App\Models\IssueReport::where('status', 'pending')->count();
-        // ---------------------------------------------------------
 
         // 2. Calculate for Utilization Bar
         $totalOccupied = Locker::where('status', 'Occupied')->count();
         $totalAvailable = Locker::where('status', 'Available')->count();
         $totalMaintenance = Locker::where('status', 'Maintenance')->count();
 
-        // 3. Calculate percentages (Ensure no division by zero)
+        // 3. Calculate percentages
         $utilizationPercentage = $totalLockers > 0 ? round(($totalOccupied / $totalLockers) * 100) : 0;
         $availablePercentage = $totalLockers > 0 ? round(($totalAvailable / $totalLockers) * 100) : 0;
         $maintenancePercentage = $totalLockers > 0 ? round(($totalMaintenance / $totalLockers) * 100) : 0;
 
-        // 4. Fetch the 4 latest audit logs for the dashboard view
+        // 4. Fetch the 4 latest audit logs
         $recentActivities = \App\Models\AuditLog::with('user')->latest()->take(4)->get();
-
-        // --- NEW ADDITION: Fetch unread notifications for Admin ---
-        // Get all unread notifications assigned to the currently logged-in Admin
+        
         $unreadNotis = \App\Models\Notification::where('user_id', auth()->id())
                                                ->where('is_read', 0)
                                                ->get();
+
+        // -----------------------------------------------------------
+        // 5. FETCH REAL-TIME IOT DATA FOR LOCKER 1 (NEW CODE)
+        // -----------------------------------------------------------
+        $locker1 = Locker::find(1); 
+        
+        // Let's assume a full battery is 13.8V and dead is 10.5V. 
+        // We calculate the percentage.
+        $batteryPercentage = 0;
+        $hardwareStatus = 'Offline'; 
+
+        if ($locker1 && $locker1->battery_voltage) {
+            $voltage = $locker1->battery_voltage;
+            
+            // Formula to convert voltage to percentage (Adjust max/min based on your real battery)
+            $maxVolts = 13.8;
+            $minVolts = 10.5;
+            
+            $batteryPercentage = (($voltage - $minVolts) / ($maxVolts - $minVolts)) * 100;
+            
+            // Limit percentage between 0 and 100
+            $batteryPercentage = max(0, min(100, round($batteryPercentage)));
+
+            // If we have a voltage reading, it means the ESP32 recently sent data, so it's online
+            $hardwareStatus = 'Online';
+        }
         // -----------------------------------------------------------
 
-        // 5. Send all this data to the view file
+        // 6. Send all this data to the view file
         return view('admin.dashboard', compact(
             'totalLockers', 'activeRentals', 'todayRevenue', 'openReports',
             'totalOccupied', 'totalAvailable', 'totalMaintenance',
             'utilizationPercentage', 'availablePercentage', 'maintenancePercentage',
-            'recentActivities', 'unreadNotis' // Make sure 'unreadNotis' is here!
+            'recentActivities', 'unreadNotis',
+            'batteryPercentage', 'hardwareStatus' 
         ));
     }
 

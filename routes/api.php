@@ -17,10 +17,6 @@ use App\Models\Locker;
 
 /**
  * 1. Fetch Locker Door Status
- * * The ESP32 microcontroller will ping this endpoint continuously (e.g., every 3 seconds) 
- * to verify if the locker door needs to be unlocked.
- * * @param int $id The unique identifier of the locker.
- * @return \Illuminate\Http\JsonResponse
  */
 Route::get('/locker-status/{id}', function ($id) {
     $locker = Locker::find($id);
@@ -32,7 +28,6 @@ Route::get('/locker-status/{id}', function ($id) {
         ], 404);
     }
 
-    // Returns the locker ID and the current command (e.g., 'OPEN', 'CLOSE', or 'IDLE')
     return response()->json([
         'status' => 'success',
         'data' => [
@@ -41,18 +36,14 @@ Route::get('/locker-status/{id}', function ($id) {
         ]
     ], 200);
 });
+
 /**
  * 2. Reset Locker Door Status
- * The ESP32 will trigger this endpoint immediately after successfully opening the door.
- * This resets the status back to 'IDLE' to prevent continuous relay triggering.
- * @param int $id The unique identifier of the locker.
- * @return \Illuminate\Http\JsonResponse
  */
 Route::post('/locker-update/{id}', function (Request $request, $id) {
     $locker = Locker::find($id);
     
     if ($locker) {
-        // DIRECT ASSIGNMENT: This forces the database to save without checking $fillable
         $locker->door_action = 'IDLE';
         $locker->save();
         
@@ -66,4 +57,19 @@ Route::post('/locker-update/{id}', function (Request $request, $id) {
         'status' => 'error',
         'message' => 'Locker not found'
     ], 404);
+}); 
+/**
+ * 3. Update Battery Status
+ * Receive voltage data from ESP32 every 60 seconds.
+ */
+Route::post('/locker-battery/{id}', function (Illuminate\Http\Request $request, $id) {
+    $locker = App\Models\Locker::find($id);
+    
+    if ($locker && $request->has('voltage')) {
+        $locker->battery_voltage = $request->voltage;
+        $locker->save();
+        return response()->json(['status' => 'success']);
+    }
+    
+    return response()->json(['status' => 'error'], 400);
 });

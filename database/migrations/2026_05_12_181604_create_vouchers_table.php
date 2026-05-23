@@ -13,11 +13,11 @@ return new class extends Migration
     {
         Schema::create('vouchers', function (Blueprint $table) {
             $table->id();
-            $table->string('code')->unique(); // Contoh: DISKAUN50
-            $table->decimal('discount_amount', 8, 2); // Nilai diskaun, cth: RM 5.00
-            $table->integer('usage_limit'); // Had berapa orang boleh guna, cth: 100
-            $table->integer('used_count')->default(0); // Berapa orang dah guna
-            $table->dateTime('expires_at'); // Tarikh tamat tempoh
+            $table->string('code')->unique(); 
+            $table->decimal('discount_amount', 8, 2); 
+            $table->integer('usage_limit'); 
+            $table->integer('used_count')->default(0); 
+            $table->dateTime('expires_at'); 
             $table->timestamps();
         });
     }

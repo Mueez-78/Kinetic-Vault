@@ -101,22 +101,38 @@
         </div>
         
         <div class="space-y-3">
-            <!-- Hardware 1 -->
+            <!-- Hardware 1 (LIVE DATA DARI ESP32 LOCKER 1) -->
             <div class="bg-white p-4 rounded-[16px] border border-[#E0E0E0] shadow-[0_2px_10px_-4px_rgba(0,0,0,0.03)] flex justify-between items-center">
                 <div>
-                    <h4 class="font-bold text-gray-900 text-[14px]">ESP32-A</h4>
+                    <div class="flex items-center gap-2">
+                        @if($hardwareStatus == 'Online')
+                            <div class="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse"></div>
+                        @else
+                            <div class="w-1.5 h-1.5 bg-red-500 rounded-full"></div>
+                        @endif
+                        <h4 class="font-bold text-gray-900 text-[14px]">ESP32-A</h4>
+                    </div>
                     <div class="flex items-center gap-1.5 mt-0.5">
-                        <i class="fa-solid fa-wifi text-[10px] text-[#777587]"></i>
-                        <span class="text-[11px] text-[#777587] font-medium">Online · 8 lockers</span>
+                        <i class="fa-solid fa-wifi text-[10px] {{ $hardwareStatus == 'Online' ? 'text-emerald-500' : 'text-red-400' }}"></i>
+                        <span class="text-[11px] text-[#777587] font-medium">{{ $hardwareStatus }} · 1 locker</span>
                     </div>
                 </div>
-                <div class="flex items-center gap-1.5 text-gray-500">
-                    <i class="fa-solid fa-battery-full text-[13px]"></i>
-                    <span class="text-[12px] font-semibold">92%</span>
+                
+                <div class="flex items-center gap-1.5 {{ $batteryPercentage > 20 ? 'text-gray-500' : 'text-red-500' }}">
+                    @if($batteryPercentage > 75)
+                        <i class="fa-solid fa-battery-full text-[13px]"></i>
+                    @elseif($batteryPercentage > 40)
+                        <i class="fa-solid fa-battery-three-quarters text-[13px]"></i>
+                    @elseif($batteryPercentage > 15)
+                        <i class="fa-solid fa-battery-quarter text-[13px]"></i>
+                    @else
+                        <i class="fa-solid fa-battery-empty text-[13px] animate-pulse"></i>
+                    @endif
+                    <span class="text-[12px] font-semibold">{{ $batteryPercentage }}%</span>
                 </div>
             </div>
 
-            <!-- Hardware 2 -->
+            <!-- Hardware 2 (STATIK) -->
             <div class="bg-white p-4 rounded-[16px] border border-[#E0E0E0] shadow-[0_2px_10px_-4px_rgba(0,0,0,0.03)] flex justify-between items-center">
                 <div>
                     <h4 class="font-bold text-gray-900 text-[14px]">ESP32-B</h4>
@@ -131,7 +147,7 @@
                 </div>
             </div>
 
-            <!-- Hardware 3 (Offline) -->
+            <!-- Hardware 3 (Offline / STATIK) -->
             <div class="bg-white p-4 rounded-[16px] border border-[#E0E0E0] shadow-[0_2px_10px_-4px_rgba(0,0,0,0.03)] flex justify-between items-center">
                 <div>
                     <div class="flex items-center gap-2">

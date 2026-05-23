@@ -15,6 +15,8 @@ class Locker extends Model
         'hourly_rate',
         'location',
         'size',
+        'door_action',
+        'battery_voltage',
     ];
 
     // Hubungan: Satu Loker boleh ada banyak rekod sewaan
