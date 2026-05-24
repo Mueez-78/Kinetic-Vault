@@ -113,8 +113,10 @@ class LockerController extends Controller
     }
 
     // Function to display the User Booking page
-    public function booking(Request $request)
+   public function booking(Request $request)
     {
+        // Limit check has been removed from here so users can freely explore the booking page.
+
         // Capture 'locker_id' from the URL (e.g., /booking?locker_id=A01)
         // and find the locker in the database
         $locker = Locker::where('locker_code', $request->locker_id)->firstOrFail();
@@ -126,11 +128,21 @@ class LockerController extends Controller
     // Function to display the Checkout page
     public function checkout(Request $request)
     {
+        // 1. LIMIT CHECK: Does the user already have an Active or Overdue locker?
+        $activeRental = Rental::where('user_id', auth()->id())
+                            ->whereIn('status', ['Active', 'Overdue'])
+                            ->first();
+
+        // If yes, redirect them back to the locker index page with a popup/error message
+        if ($activeRental) {
+            return redirect('/lockers')->with('error', 'Booking Limit Reached! You can only rent 1 locker at a time. Please complete your current rental first.');
+        }
+
         // Find the locker based on the submitted locker_id
         $locker = Locker::where('locker_code', $request->locker_id)->firstOrFail();
         
         // Capture the duration and total price from the form
-        $duration = (int) $request->duration; // ADD int for laravel in process payment
+        $duration = (int) $request->duration; 
         $totalPrice = $request->total_price;
 
         // Send all three data points to the checkout view
@@ -140,6 +152,16 @@ class LockerController extends Controller
     // Function to save to database & call ToyyibPay
     public function processPayment(Request $request)
     {
+        // 1. SECURITY CHECK (BACKUP): Prevent if user bypasses the booking page
+        $activeRental = Rental::where('user_id', auth()->id())
+                            ->whereIn('status', ['Active', 'Overdue'])
+                            ->first();
+
+        // Redirect back home if they try to cheat the system
+        if ($activeRental) {
+            return redirect('/home')->with('error', 'Transaction cancelled. You already have an active locker rental.');
+        }
+
         // 1. Get locker information
         $locker = Locker::where('locker_code', $request->locker_id)->firstOrFail();
         $duration = $request->duration;

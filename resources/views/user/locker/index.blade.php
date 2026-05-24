@@ -10,6 +10,13 @@
 
 <div class="p-6">
 
+    @if(session('error'))
+        <div class="bg-red-50 text-red-600 p-4 rounded-2xl text-[13px] font-semibold mb-6 border border-red-100 flex items-start gap-3 shadow-sm">
+            <i class="fa-solid fa-circle-exclamation text-base mt-0.5"></i>
+            <span>{{ session('error') }}</span>
+        </div>
+    @endif
+
     <form action="/lockers" method="GET" class="flex gap-3 mb-6">
         <input type="hidden" name="size" value="{{ request('size', 'All') }}">
         

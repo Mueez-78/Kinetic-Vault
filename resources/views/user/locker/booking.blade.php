@@ -1,5 +1,15 @@
 @extends('layouts.user')
 
+
+@section('page_title')
+<div class="flex items-center gap-3">
+    <a href="/lockers" class="text-gray-900 hover:text-[#2F65FF] transition inline-flex items-center">
+        <i class="fa-solid fa-chevron-left text-[20px]"></i>
+    </a>
+    <span>Confirm Booking</span>
+</div>
+@endsection
+
 @section('content')
 <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
@@ -7,30 +17,24 @@
 
 <div class="bg-[#F8FAFC] min-h-screen pb-24" style="font-family: 'Inter', sans-serif;">
     
-    <div class="bg-white px-6 py-4 flex items-center border-b border-[#E0E0E0] shadow-sm gap-4">
-        <a href="/lockers" class="text-gray-900 hover:text-[#2F65FF] transition text-lg">
-            <i class="fa-solid fa-chevron-left"></i>
-        </a> 
-        <h1 class="text-[19px] font-bold text-gray-900 tracking-tight">Confirm Booking</h1>
-    </div>
 
     <div class="p-6 flex flex-col h-full">
 
         @if(session('error'))
-            <div class="bg-red-50 text-red-600 p-3 rounded-xl text-sm font-semibold mb-4 border border-red-100">
+            <div class="bg-red-50 text-red-600 p-3 rounded-xl text-sm font-semibold mb-4 border border-red-100 shadow-sm">
                 {{ session('error') }}
             </div>
         @endif
         @if(session('success'))
-            <div class="bg-emerald-50 text-emerald-600 p-3 rounded-xl text-sm font-semibold mb-4 border border-emerald-100">
+            <div class="bg-emerald-50 text-emerald-600 p-3 rounded-xl text-sm font-semibold mb-4 border border-emerald-100 shadow-sm">
                 {{ session('success') }}
             </div>
         @endif
 
-        <div class="bg-white p-5 rounded-[18px] border border-[#E0E0E0] mb-4">
+        <div class="bg-white p-5 rounded-[18px] border border-[#E0E0E0] mb-4 shadow-sm">
             <div class="flex gap-4">
                 <div class="flex flex-col items-center justify-start">
-                    <div class="w-[52px] h-[52px] bg-[#2F65FF] text-white rounded-2xl flex items-center justify-center">
+                    <div class="w-[52px] h-[52px] bg-[#2F65FF] text-white rounded-2xl flex items-center justify-center shadow-sm">
                         <i class="fa-solid fa-lock text-[22px]"></i>
                     </div>
                 </div>
@@ -50,7 +54,7 @@
             </div>
         </div>
 
-        <div class="bg-white p-5 rounded-[18px] border border-[#E0E0E0] mb-4">
+        <div class="bg-white p-5 rounded-[18px] border border-[#E0E0E0] mb-4 shadow-sm">
             <div class="flex items-center gap-2.5 mb-5">
                 <i class="fa-regular fa-clock text-[#2F65FF] text-[15px]"></i>
                 <h2 class="font-bold text-gray-900 text-[15px]">Rental Duration</h2>
@@ -76,7 +80,7 @@
             </div>
         </div>
 
-        <div class="bg-white p-5 rounded-[18px] border border-[#E0E0E0] mb-4">
+        <div class="bg-white p-5 rounded-[18px] border border-[#E0E0E0] mb-4 shadow-sm">
             <div class="flex items-center gap-2.5 mb-4">
                 <i class="fa-solid fa-tag text-[#2F65FF] text-[15px] transform -scale-x-100"></i>
                 <h2 class="font-bold text-gray-900 text-[15px]">Voucher Code</h2>
@@ -101,7 +105,7 @@
             @endif
         </div>
 
-       <div class="bg-white p-5 rounded-[18px] border border-[#E0E0E0] mb-8">
+       <div class="bg-white p-5 rounded-[18px] border border-[#E0E0E0] mb-8 shadow-sm">
             <h2 class="font-bold text-gray-900 text-[15px] mb-4">Price Summary</h2>
             
             <div class="space-y-3 mb-5">
@@ -129,7 +133,7 @@
             <input type="hidden" name="total_price" id="inputTotalPrice" value="0">
             <input type="hidden" name="voucher_code" value="{{ session('applied_voucher') ? session('applied_voucher')['code'] : '' }}">
             
-            <button type="submit" class="w-full flex items-center justify-center bg-[#2F65FF] text-white font-semibold text-[15px] py-4 px-4 rounded-[14px] hover:bg-blue-700 transition active:scale-[0.98]">
+            <button type="submit" class="w-full flex items-center justify-center bg-[#2F65FF] text-white font-semibold text-[15px] py-4 px-4 rounded-[14px] hover:bg-blue-700 transition active:scale-[0.98] shadow-sm">
                 Proceed to Payment
             </button>
         </form>
@@ -139,7 +143,6 @@
 
 <script>
     const hourlyRate = {{ $locker->hourly_rate }};
-    // Ambil nilai diskaun dari backend Laravel ke dalam JavaScript
     const discountAmount = {{ session('applied_voucher') ? session('applied_voucher')['discount'] : 0 }};
     let currentDuration = 1;
 
@@ -147,10 +150,8 @@
         document.getElementById('durationDisplay').innerText = currentDuration;
         document.getElementById('inputDuration').value = currentDuration;
         
-        // Kira jumlah (Masa x Harga Sejam) tolak (Diskaun)
         let total = (currentDuration * hourlyRate) - discountAmount;
         
-        // Pastikan harga tidak menjadi negatif
         if (total < 0) total = 0;
         
         document.getElementById('totalPriceDisplay').innerText = 'RM' + total.toFixed(2);
@@ -169,7 +170,6 @@
         updateUI();
     }
 
-    // Jalankan pengiraan harga pertama kali page diload
     updateUI();
 </script>
 @endsection
