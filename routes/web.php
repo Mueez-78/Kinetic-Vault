@@ -45,14 +45,14 @@ Route::get('/home', function () {
     // =========================================================
     // Cari sewaan yang dah tamat masa, tak kira status dia Active ATAU Overdue
     $expiredRentals = \App\Models\Rental::with('locker')
-        ->whereIn('status', ['Active', 'Overdue']) // <--- KITA UBAH DI SINI
+        ->whereIn('status', ['Active', 'Overdue']) 
         ->where('end_time', '<', now()) 
         ->get();
 
     foreach($expiredRentals as $rental) {
-       /** @var \App\Models\Rental $rental */ //avoid warning for "upadate"
+       /** @var \App\Models\Rental $rental */ 
         
-        // 1. change rent sttus to 'Overdue' (if not change yet)
+        // 1. change rent status to 'Overdue' (if not change yet)
         if ($rental->status != 'Overdue') {
             $rental->update(['status' => 'Overdue']);
         }
@@ -66,7 +66,7 @@ Route::get('/home', function () {
                 'user_id'          => $rental->user_id,
                 'rental_id'        => $rental->id,
                 'overstay_minutes' => 0, 
-                'penalty_amount'   => 5.00, // penalty charge RM5.00
+                'penalty_amount'   => 5.00, // This is the default creation, dynamic calculation happens in UI
                 'status'           => 'Pending',
             ]);
         }
@@ -82,8 +82,17 @@ Route::get('/home', function () {
         ->orderBy('created_at', 'desc')
         ->first(); 
 
-    // send both to view
-    return view('user.home', compact('availableLockers', 'activeRental'));
+    // =========================================================
+    // 4. FETCH RECENT ACTIVITY (LATEST 3 NOTIFICATIONS)
+    // =========================================================
+    $recentActivities = \App\Models\Notification::where('user_id', auth()->id())
+                        ->latest()
+                        ->take(3)
+                        ->get();
+
+    // send everything to view
+    return view('user.home', compact('availableLockers', 'activeRental', 'recentActivities'));
+
 })->middleware('auth');
 
 Route::post('/rental/{id}/finish', [LockerController::class, 'finishRental'])->middleware('auth');

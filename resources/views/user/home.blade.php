@@ -194,10 +194,59 @@
         <a href="/booking?locker_id={{ $locker->locker_code }}" class="px-4 py-2 bg-gray-50 border border-gray-100 hover:bg-[#2F65FF] hover:text-white hover:border-[#2F65FF] rounded-xl text-xs font-bold text-gray-700 transition shadow-sm">Book</a>
     </div>
     @empty
-    <div class="text-center py-6">
-        <p class="text-sm font-semibold text-gray-500">No available lockers at the moment.</p>
+    <div class="text-center py-6 border border-dashed border-gray-200 rounded-2xl bg-gray-50">
+        <p class="text-xs font-medium text-gray-400">No available lockers at the moment.</p>
     </div>
     @endforelse
+
+    <h2 class="text-[13px] font-bold text-gray-900 mb-4 px-1 mt-8">Recent Activity</h2>
+    
+    <div class="space-y-3 mb-8">
+        @forelse($recentActivities ?? [] as $activity)
+            {{-- Check if $activity is a valid object before accessing properties --}}
+            @if(isset($activity) && is_object($activity))
+                @php
+                    // Set safe default values
+                    $title = $activity->title ?? 'Recent Update';
+                    $createdAt = $activity->created_at;
+                    
+                    // Logic for Icon and Background Color
+                    $icon = 'fa-bell';
+                    $bgClass = 'bg-gray-100 text-gray-500';
+                    
+                    $titleLower = strtolower($title);
+
+                    if (str_contains($titleLower, 'unlock') || str_contains($titleLower, 'open') || str_contains($titleLower, 'cleared')) {
+                        $icon = 'fa-unlock-keyhole';
+                        $bgClass = 'bg-gray-100 text-gray-700';
+                    } elseif (str_contains($titleLower, 'extend') || str_contains($titleLower, 'time')) {
+                        $icon = 'fa-clock';
+                        $bgClass = 'bg-indigo-100 text-indigo-500';
+                    } elseif (str_contains($titleLower, 'payment') || str_contains($titleLower, 'penalty')) {
+                        $icon = 'fa-bolt';
+                        $bgClass = 'bg-blue-100 text-[#2F65FF]';
+                    }
+                @endphp
+
+                <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-gray-100 flex items-center gap-4 hover:shadow-md transition">
+                    <div class="w-11 h-11 rounded-full {{ $bgClass }} flex items-center justify-center shrink-0">
+                        <i class="fa-solid {{ $icon }} text-[15px]"></i>
+                    </div>
+                    <div class="flex-1">
+                        <h4 class="font-bold text-gray-900 text-[13px]">{{ $title }}</h4>
+                        {{-- Safely handle date formatting --}}
+                        <p class="text-[11px] text-gray-500 font-medium">
+                            {{ $createdAt ? \Carbon\Carbon::parse($createdAt)->diffForHumans() : 'Just now' }}
+                        </p>
+                    </div>
+                </div>
+            @endif
+        @empty
+            <div class="text-center py-6 border border-dashed border-gray-200 rounded-2xl bg-gray-50">
+                <p class="text-xs font-medium text-gray-400">No recent activity found.</p>
+            </div>
+        @endforelse
+    </div>
 
 </div>
 
