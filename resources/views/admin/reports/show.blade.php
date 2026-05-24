@@ -23,8 +23,10 @@
 
             <div class="space-y-4 mb-6">
                 <div class="flex justify-between items-center border-b border-gray-50 pb-2">
-                    <span class="text-[14px] text-[#777587] font-medium">Locker</span>
-                    <span class="text-[14px] text-gray-900 font-bold">#{{ $report->locker_id ?? 'N/A' }}</span>
+                     <span class="text-[14px] text-[#777587] font-medium">Locker</span>
+                        <span class="text-[14px] text-gray-900 font-bold">
+                             {{ $report->locker ? '#' . $report->locker->locker_code : 'N/A' }}
+                        </span>
                 </div>
                 <div class="flex justify-between items-center border-b border-gray-50 pb-2">
                     <span class="text-[14px] text-[#777587] font-medium">User</span>

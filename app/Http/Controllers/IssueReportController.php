@@ -60,35 +60,31 @@ class IssueReportController extends Controller
 
     // Display admin dashboard (filtered by status)
     public function adminIndex(Request $request)
-    {
-        $status = $request->input('status', 'pending');
+{
+    $status = $request->input('status', 'pending');
 
-        $reports = IssueReport::where('status', $status)
-            ->with('user')
-            ->latest()
-            ->get();
+    // Tambah 'locker' dalam array with()
+    $reports = IssueReport::where('status', $status)
+        ->with(['user', 'locker']) 
+        ->latest()
+        ->get();
 
-        // Calculate the totals to be displayed on the tabs (Pending, In Progress, Resolved)
-        $counts = [
-            'pending' => IssueReport::where('status', 'pending')->count(),
-            'in_progress' => IssueReport::where('status', 'in_progress')->count(),
-            'resolved' => IssueReport::where('status', 'resolved')->count(),
-        ];
+    $counts = [
+        'pending' => IssueReport::where('status', 'pending')->count(),
+        'in_progress' => IssueReport::where('status', 'in_progress')->count(),
+        'resolved' => IssueReport::where('status', 'resolved')->count(),
+    ];
 
-        return view('admin.reports.index', compact('reports', 'counts', 'status'));
-    }
+    return view('admin.reports.index', compact('reports', 'counts', 'status'));
+}
 
+public function show($id)
+{
+    // Tambah 'locker' dalam array with()
+    $report = IssueReport::with(['user', 'locker'])->findOrFail($id);
     
-    // ==========================================
-    // Display specific report details
-    public function show($id)
-    {
-        // Fetch report data along with user information
-        $report = IssueReport::with('user')->findOrFail($id);
-        
-        return view('admin.reports.show', compact('report'));
-    }
-
+    return view('admin.reports.show', compact('report'));
+}
     // Admin updates status or replies to the report
     public function updateStatus(Request $request, $id)
     {

@@ -39,7 +39,7 @@
                 <div class="flex-1">
                     <div class="flex justify-between items-start mb-0.5">
                         <h3 class="font-bold text-gray-900 text-[15px] leading-tight">
-                            Locker #{{ $report->locker_id ?? 'N/A' }}
+                            Locker {{ $report->locker ? '#' . $report->locker->locker_code : 'N/A' }}
                         </h3>
                         <span class="text-[10px] font-bold uppercase tracking-tight text-[#777587] bg-gray-50 px-2 py-0.5 rounded-full border border-gray-100">
                             {{ $report->status }}

@@ -222,5 +222,8 @@ Route::prefix('admin')->group(function () {
     Route::get('/settings', [SettingsController::class, 'index'])->name('admin.settings');
     Route::post('/settings/update', [SettingsController::class, 'update'])->name('admin.settings.update');
     
+
+    Route::post('/admin/settings/toggle-maintenance', [App\Http\Controllers\Admin\SettingsController::class, 'toggleAllMaintenance'])
+     ->name('admin.settings.toggle-maintenance');
 });
 

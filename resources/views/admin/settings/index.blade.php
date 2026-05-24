@@ -82,19 +82,36 @@
                         <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600 shadow-inner"></div>
                     </label>
                 </div>
-                <!-- Item 3 -->
-                <div class="px-5 py-4 flex justify-between items-center">
-                    <div>
-                        <h3 class="text-[14px] font-bold text-gray-800">Auto Maintenance</h3>
-                        <p class="text-[11px] text-gray-500 mt-0.5">Set offline lockers to maintenance</p>
-                    </div>
-                    <label class="relative inline-flex items-center cursor-pointer">
-                        <input type="checkbox" name="auto_maintenance" class="sr-only peer" onchange="this.form.submit()" {{ $settings->auto_maintenance ? 'checked' : '' }}>
-                        <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600 shadow-inner"></div>
-                    </label>
-                </div>
+                
             </div>
         </form>
+
+        <div class="bg-white rounded-[20px] shadow-sm border border-red-100 mb-8 p-5">
+            <h3 class="text-[14px] font-bold text-gray-900 mb-1">Emergency Maintenance</h3>
+            <p class="text-[11px] text-gray-500 mb-4">Click below to toggle ALL lockers to Maintenance or Available status.</p>
+    
+            <form action="{{ route('admin.settings.toggle-maintenance') }}" method="POST" 
+      onsubmit="return confirm('Are you sure? This will change the status of all Available/Maintenance lockers.');">
+    @csrf
+    <button type="submit" id="toggleBtn" class="w-full bg-red-500 text-white py-3 rounded-[12px] font-bold text-[13px] hover:bg-red-600 transition shadow-lg shadow-red-100 flex items-center justify-center gap-2">
+        <i class="fa-solid fa-screwdriver-wrench"></i> 
+        <span id="btnText">Checking status...</span>
+    </button>
+</form>
+
+<script>
+    // Semak status loker pertama melalui PHP (kita pass status dari controller)
+    const currentStatus = "{{ \App\Models\Locker::first() ? \App\Models\Locker::first()->status : 'Available' }}";
+    const btnText = document.getElementById('btnText');
+
+    // Tukar teks butang berdasarkan status semasa
+    if (currentStatus === 'Maintenance') {
+        btnText.innerText = "Set All to Available";
+    } else {
+        btnText.innerText = "Set All to Maintenance";
+    }
+</script>
+        </div>
 
         <!-- SECTION 3: Configuration (Kekal Statik sebagai pautan menu) -->
         <h2 class="text-[13px] font-bold text-gray-900 mb-3 px-1">Configuration</h2>
