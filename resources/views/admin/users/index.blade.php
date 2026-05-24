@@ -19,9 +19,15 @@
         <div class="user-card relative transition-all duration-300 ease-in-out opacity-100 scale-100 flex bg-white p-4 rounded-2xl border border-gray-100 justify-between items-center shadow-sm origin-top" data-status="{{ $user->status }}">
             
             <div class="flex items-center gap-4">
-                <div class="w-12 h-12 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center font-bold uppercase">
-                    {{ substr($user->name, 0, 2) }}
-                </div>
+                @if($user->profile_image)
+                <img src="{{ asset('storage/' . $user->profile_image) }}" 
+                        alt="{{ $user->name }}" 
+                        class="w-12 h-12 rounded-full object-cover border border-gray-200">
+                        @else
+                        <div class="w-12 h-12 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center font-bold uppercase">
+                        {{ substr($user->name, 0, 2) }}
+                        </div>
+                        @endif
                 <div>
                     <div class="flex items-center gap-2">
                         <h3 class="font-bold text-gray-900">{{ $user->name }}</h3>
