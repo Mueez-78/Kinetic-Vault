@@ -1,17 +1,20 @@
 @extends('layouts.user')
 
-@section('content')
-<style>
-    /* Tambah font Space Grotesk khas untuk tajuk seperti di Figma */
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap');
-</style>
-
-<div class="bg-[#F8FAFC] min-h-screen py-10 px-6 font-['Inter']">
-    <div class="max-w-md mx-auto">
-        
-        <a href="/my-rentals" class="flex items-center text-gray-900 text-[15px] font-semibold mb-6 hover:text-gray-600 transition">
-            <i class="fa-solid fa-chevron-left mr-3 text-sm"></i> Receipt
+{{-- 1. Kita masukkan ikon anak panah dan teks Receipt sekali harung menggunakan flexbox --}}
+@section('page_title')
+    <div class="flex items-center gap-3">
+        <a href="/my-rentals" class="text-gray-900 hover:text-gray-600 transition inline-flex items-center">
+            <i class="fa-solid fa-chevron-left text-[20px]"></i>
         </a>
+        <span>Receipt</span>
+    </div>
+@endsection
+
+{{-- 2. Bahagian header_actions telah dipadam sepenuhnya supaya butang pangkah (X) hilang --}}
+
+@section('content')
+<div class="px-6 py-6">
+    <div class="max-w-md mx-auto">
 
         <div class="bg-white rounded-[16px] shadow-[0_8px_30px_rgb(0,0,0,0.04)] overflow-hidden border border-gray-100">
             <div class="p-8 text-center">
@@ -20,7 +23,7 @@
                     <img src="{{ asset('images/lock.png') }}" alt="Kinetic Vault Lock" class="w-6 h-auto object-contain">
                 </div>
                 
-                <h2 class="font-['Space_Grotesk'] text-[18px] font-bold text-black tracking-[1.8px] uppercase">Kinetic Vault</h2>
+                <h2 class="font-bold text-[18px] text-black tracking-[1.8px] uppercase">Kinetic Vault</h2>
                 <p class="text-[13px] font-medium text-gray-400 mt-2">Payment Successful</p>
                 
                 <div class="my-6 border-t border-gray-200"></div>

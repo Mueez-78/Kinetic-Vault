@@ -12,7 +12,7 @@ return new class extends Migration
    public function up(): void
 {
     Schema::create('penalties', function (Blueprint $table) {
-        $table->id(); // Ini bertindak sebagai penalty_id
+        $table->id(); 
         $table->foreignId('user_id')->constrained('users')->onDelete('cascade');
         $table->foreignId('rental_id')->constrained('rentals')->onDelete('cascade');
         $table->integer('overstay_minutes');

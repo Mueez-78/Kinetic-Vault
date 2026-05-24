@@ -80,20 +80,25 @@ class AdminController extends Controller
 
     // FUNCTION USER MANAGEMENT (ADMIN)
     public function manageUsers()
-{
-    $users = \App\Models\User::where('role', 'user')->withCount('rentals')->latest()->get();
-    
-    $totalUsers = $users->count();
-    $activeUsers = $users->where('status', 'active')->count();
-    $suspendedUsers = $users->where('status', 'suspended')->count();
+    {
 
-    return view('admin.users.index', compact('users', 'totalUsers', 'activeUsers', 'suspendedUsers'));
-}
+        $users = \App\Models\User::where('role', 'user')
+                    ->with(['rentals.locker'])
+                    ->withCount('rentals')
+                    ->latest()
+                    ->get();
+        
+        $totalUsers = $users->count();
+        $activeUsers = $users->where('status', 'active')->count();
+        $suspendedUsers = $users->where('status', 'suspended')->count();
+
+        return view('admin.users.index', compact('users', 'totalUsers', 'activeUsers', 'suspendedUsers'));
+    }
 
 public function showUser($id)
 {
     $user = \App\Models\User::with(['rentals.locker'])->findOrFail($id);
-    return view('admin.users.show', compact('user'));
+    return view('admin.users.detail', compact('user'));
 }
 
 

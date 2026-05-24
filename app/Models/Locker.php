@@ -19,7 +19,7 @@ class Locker extends Model
         'battery_voltage',
     ];
 
-    // Hubungan: Satu Loker boleh ada banyak rekod sewaan
+  
 public function rentals()
 {
     return $this->hasMany(Rental::class);
