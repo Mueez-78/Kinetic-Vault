@@ -335,37 +335,76 @@ class LockerController extends Controller
         return redirect('/home')->with('success', 'Thank you! Your locker is now available for others.');
     }
 
-    // ==========================================
+    /// ==========================================
     // FUNCTION 1: SEND TO TOYYIBPAY (PENALTY)
     // ==========================================
     public function processPenalty(Request $request)
     {
         $rental_id = $request->rental_id;
 
-        // 1. Find unpaid penalty records
+        // 1. Get the rental record with locker data
+        $rental = Rental::with('locker')->find($rental_id);
+        
+        // Ensure the locker exists and is actually overdue
+        if (!$rental || $rental->status != 'Overdue') {
+            return redirect('/home')->with('error', 'Locker is not overdue or record not found.');
+        }
+
+        // 2. DYNAMIC PENALTY CALCULATION LOGIC
+        // Calculate the total overdue minutes from the end_time to now
+        $endTime = \Carbon\Carbon::parse($rental->end_time);
+        $overdueMinutes = $endTime->diffInMinutes(now());
+
+        // Set a minimum of 1 minute if it's barely overdue
+        if ($overdueMinutes < 1) {
+             $overdueMinutes = 1;
+        }
+
+        // Calculate 15-minute blocks (ceil = round up. e.g., 20 mins late = 2 blocks)
+        $blocks = ceil($overdueMinutes / 15);
+
+        // Determine penalty rate per block based on locker size
+        $ratePerBlock = 0;
+        switch (strtoupper($rental->locker->size)) {
+            case 'SMALL':
+                $ratePerBlock = 1.50; // RM1.50 per 15 minutes
+                break;
+            case 'MEDIUM':
+                $ratePerBlock = 2.50; // RM2.50 per 15 minutes
+                break;
+            case 'LARGE':
+                $ratePerBlock = 3.50; // RM3.50 per 15 minutes
+                break;
+            default:
+                $ratePerBlock = 2.50; // Default rate if size is unknown
+        }
+
+        // Calculate total penalty amount
+        $totalPenaltyAmount = $blocks * $ratePerBlock;
+
+        // 3. Find or Create Penalty Record
         $penalty = Penalty::where('rental_id', $rental_id)
                           ->where('status', 'Pending')
                           ->first();
 
-        // 2. STRONG BACKUP: If penalty bill is not in the database, CREATE IT NOW!
-        if (!$penalty) {
-            $rental = Rental::find($rental_id);
-            
-            // Ensure the locker should actually be penalized (Overdue)
-            if ($rental && $rental->status == 'Overdue') {
-                $penalty = Penalty::create([
-                    'user_id'          => $rental->user_id,
-                    'rental_id'        => $rental->id,
-                    'overstay_minutes' => 0,
-                    'penalty_amount'   => 5.00,
-                    'status'           => 'Pending',
-                ]);
-            } else {
-                return redirect('/home')->with('error', 'Locker is not overdue or record not found.');
-            }
+        if ($penalty) {
+            // If penalty record exists, update it with the latest price and minutes
+            $penalty->update([
+                'overstay_minutes' => $overdueMinutes,
+                'penalty_amount'   => $totalPenaltyAmount,
+            ]);
+        } else {
+            // Create a new penalty record
+            $penalty = Penalty::create([
+                'user_id'          => $rental->user_id,
+                'rental_id'        => $rental->id,
+                'overstay_minutes' => $overdueMinutes,
+                'penalty_amount'   => $totalPenaltyAmount,
+                'status'           => 'Pending',
+            ]);
         }
 
-        // 3. ToyyibPay Info (USE YOUR ACTUAL .ENV NAMES)
+        // 4. ToyyibPay Information
         $userSecretKey = env('TOYYIBPAY_SECRET'); 
         $categoryCode = env('TOYYIBPAY_CATEGORY'); 
 
@@ -373,12 +412,12 @@ class LockerController extends Controller
         
         $billReturnUrl = url('/penalty/return?penalty_id=' . $penalty->id);
 
-        // 4. Call ToyyibPay API
+        // 5. Call ToyyibPay API
         $response = Http::asForm()->post(env('TOYYIBPAY_URI') . 'index.php/api/createBill', [
             'userSecretKey' => $userSecretKey,
             'categoryCode' => $categoryCode,
-            'billName' => 'Locker Penalty',
-            'billDescription' => 'Penalty payment for overdue locker',
+            'billName' => 'Penalty Locker #' . $rental->locker->locker_code,
+            'billDescription' => 'Penalty for ' . $overdueMinutes . ' minutes overdue',
             'billPriceSetting' => 1,
             'billPayorInfo' => 1,
             'billAmount' => $billAmount,
@@ -394,14 +433,13 @@ class LockerController extends Controller
 
         $result = $response->json();
 
-        // 5. Redirect user to the ToyyibPay payment page
+        // 6. Redirect user to the ToyyibPay payment page
         if (isset($result[0]['BillCode'])) {
             $billCode = $result[0]['BillCode'];
-            // Use your correct env URI
             return redirect(env('TOYYIBPAY_URI') . $billCode);
         }
 
-        // If Failed (This is why it bounced back earlier!)
+        // If Failed to connect to ToyyibPay
         return back()->with('error', 'Failed to connect to ToyyibPay. Please check your .env file.');
     }
 

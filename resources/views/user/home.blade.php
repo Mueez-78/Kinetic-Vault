@@ -41,9 +41,35 @@
                 <span class="text-[10px] font-bold text-red-600 bg-red-100 px-2 py-0.5 rounded">Penalty Required</span>
             </div>
 
+            @php
+                $endTime = \Carbon\Carbon::parse($activeRental->end_time);
+                $overdueMinutes = $endTime->diffInMinutes(now());
+                if($overdueMinutes < 1) $overdueMinutes = 1; // Minimum 1 minute
+                
+                $blocks = ceil($overdueMinutes / 15);
+                
+                $ratePerBlock = 2.50; // Default Medium
+                switch(strtoupper($activeRental->locker->size)) {
+                    case 'SMALL': $ratePerBlock = 1.50; break;
+                    case 'MEDIUM': $ratePerBlock = 2.50; break;
+                    case 'LARGE': $ratePerBlock = 3.50; break;
+                }
+                
+                $currentPenalty = $blocks * $ratePerBlock;
+
+                // Format time into hours and minutes for the initial page load
+                $lateHours = floor($overdueMinutes / 60);
+                $lateMins = $overdueMinutes % 60;
+                $lateString = $lateHours > 0 ? "{$lateHours}h {$lateMins}m" : "{$lateMins} minutes";
+            @endphp
+
             <div class="bg-white rounded-2xl p-4 flex flex-col items-center justify-center mb-4 border border-red-50">
-                <p class="text-[13px] font-bold text-gray-800">Penalty Charge: <span class="text-red-600 text-lg">RM5.00</span></p>
-                <p class="text-[10px] text-gray-400 mt-1">Please pay to unlock your locker.</p>
+                <p class="text-[13px] font-bold text-gray-800">Penalty Charge: 
+                    <span class="text-red-600 text-lg" id="live-penalty-price">RM{{ number_format($currentPenalty, 2) }}</span>
+                </p>
+                <p class="text-[10px] text-gray-500 mt-1 font-medium" id="live-overdue-time" data-endtime="{{ $endTime->toISOString() }}" data-rate="{{ $ratePerBlock }}">
+                    Late by: {{ $lateString }}
+                </p>
             </div>
 
             <div class="flex gap-3">
@@ -234,7 +260,7 @@
 
 <script>
 
-    // COUNTDOWN TIMER LOGIC
+    // 1. ACTIVE RENTAL COUNTDOWN TIMER LOGIC
     function updateHomeTimer() {
         const timerContainer = document.getElementById('home-countdown');
         if (!timerContainer) return;
@@ -261,10 +287,52 @@
         }
     }
 
-    if (document.getElementById('home-countdown')) {
-        setInterval(updateHomeTimer, 1000);
-        updateHomeTimer();
+    // 2. OVERDUE TIMER & LIVE PENALTY CALCULATION LOGIC
+    function updateOverdueTimer() {
+        const overdueEl = document.getElementById('live-overdue-time');
+        const priceEl = document.getElementById('live-penalty-price');
+        
+        if (!overdueEl || !priceEl) return;
+
+        const endTimeStr = overdueEl.getAttribute('data-endtime');
+        const ratePerBlock = parseFloat(overdueEl.getAttribute('data-rate'));
+        
+        const endTime = new Date(endTimeStr).getTime();
+        const now = new Date().getTime();
+        
+        let diffMs = now - endTime;
+        if (diffMs < 0) diffMs = 0;
+        
+        // Calculate total minutes passed
+        let overdueMins = Math.floor(diffMs / (1000 * 60));
+        if (overdueMins < 1) overdueMins = 1;
+        
+        // Format Time into Hours and Minutes (e.g., 1h 28m)
+        let lateHours = Math.floor(overdueMins / 60);
+        let lateMins = overdueMins % 60;
+        let lateString = lateHours > 0 ? `${lateHours}h ${lateMins}m` : `${lateMins} minutes`;
+        
+        overdueEl.innerText = `Late by: ${lateString}`;
+        
+        // Calculate Live Price based on 15-minute blocks
+        let blocks = Math.ceil(overdueMins / 15);
+        let currentPenalty = blocks * ratePerBlock;
+        
+        priceEl.innerText = `RM${currentPenalty.toFixed(2)}`;
     }
+
+    // RUN BOTH TIMERS EVERY 1 SECOND
+    if (document.getElementById('home-countdown') || document.getElementById('live-overdue-time')) {
+        setInterval(() => {
+            if (document.getElementById('home-countdown')) updateHomeTimer();
+            if (document.getElementById('live-overdue-time')) updateOverdueTimer();
+        }, 1000);
+        
+        // Run immediately on page load so it doesn't wait 1 second to appear
+        if (document.getElementById('home-countdown')) updateHomeTimer();
+        if (document.getElementById('live-overdue-time')) updateOverdueTimer();
+    }
+
 
     // ==========================================
     // HELPDESK MODAL CONTROLLER
