@@ -175,28 +175,73 @@
 
 <div class="bg-white rounded-[16px] border border-gray-100 shadow-sm overflow-hidden mb-6">
     <div class="divide-y divide-gray-100">
-        @forelse($recentActivities as $activity)
-            <div class="p-4 hover:bg-gray-50 transition">
-                <div class="flex justify-between items-start mb-1">
-                    <p class="text-[13px] font-bold text-gray-900 truncate pr-4">
-                        {{ $activity->description }}
-                    </p>
-                    <span class="text-[10px] text-gray-400 whitespace-nowrap">
-                        {{ $activity->created_at->diffForHumans() }}
-                    </span>
-                </div>
-                <div class="flex items-center gap-2 text-[11px] font-medium text-gray-500 mt-1">
-                    <i class="fa-regular fa-user"></i>
-                    <span>{{ $activity->user ? $activity->user->name : 'System / Guest' }}</span>
-                </div>
+    @forelse($recentActivities as $activity)
+        <div onclick="openActivityModal('{{ addslashes($activity->description) }}', '{{ $activity->user ? $activity->user->name : 'System' }}', '{{ $activity->created_at->diffForHumans() }}')" 
+             class="p-4 hover:bg-gray-50 transition cursor-pointer">
+            <div class="flex justify-between items-start mb-1">
+                <p class="text-[13px] font-bold text-gray-900 truncate pr-4">
+                    {{ $activity->description }}
+                </p>
+                <span class="text-[10px] text-gray-400 whitespace-nowrap">
+                    {{ $activity->created_at->diffForHumans() }}
+                </span>
             </div>
-        @empty
-            <div class="p-5 text-center text-[12px] text-gray-500 font-medium">
-                No recent activity recorded yet.
+            <div class="flex items-center gap-2 text-[11px] font-medium text-gray-500 mt-1">
+                <i class="fa-regular fa-user"></i>
+                <span>{{ $activity->user ? $activity->user->name : 'System / Guest' }}</span>
             </div>
+        </div>
+    @empty
         @endforelse
-    </div>
+</div>
 </div>
 
 </div>
 @endsection
+
+<div id="activityModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-gray-900/20 backdrop-blur-[2px]">
+    <div class="bg-white w-full max-w-sm rounded-3xl shadow-xl border border-gray-100 overflow-hidden transform transition-all p-6">
+        
+        <div class="flex justify-between items-center mb-6">
+            <h3 class="text-[16px] font-bold text-gray-900">Activity Details</h3>
+            <button onclick="closeActivityModal()" class="text-gray-400 hover:text-gray-600 transition">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <div class="space-y-4">
+            <div>
+                <p class="text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-1">Description</p>
+                <p id="modalDesc" class="text-[14px] font-medium text-gray-900 leading-snug"></p>
+            </div>
+            
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <p class="text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-1">User</p>
+                    <p id="modalUser" class="text-[13px] font-semibold text-gray-700"></p>
+                </div>
+                <div>
+                    <p class="text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-1">Time</p>
+                    <p id="modalTime" class="text-[13px] font-semibold text-gray-700"></p>
+                </div>
+            </div>
+        </div>
+
+        <button onclick="closeActivityModal()" class="mt-8 w-full py-3.5 bg-[#2F65FF] rounded-2xl text-[13px] font-bold text-white hover:bg-[#2552e0] transition shadow-lg shadow-blue-200">
+            Close
+        </button>
+    </div>
+</div>
+
+<script>
+    function openActivityModal(desc, user, time) {
+        document.getElementById('modalDesc').innerText = desc;
+        document.getElementById('modalUser').innerText = user;
+        document.getElementById('modalTime').innerText = time;
+        document.getElementById('activityModal').classList.remove('hidden');
+    }
+
+    function closeActivityModal() {
+        document.getElementById('activityModal').classList.add('hidden');
+    }
+</script>
