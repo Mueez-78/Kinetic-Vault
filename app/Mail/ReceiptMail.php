@@ -23,7 +23,7 @@ class ReceiptMail extends Mailable
     // This function sets the Email Subject and the UI View template
     public function build()
     {
-        return $this->subject('Resit Bayaran Sewaan Loker - Kinetic-Vault')
+        return $this->subject('Locker Rental Payment Receipt - Kinetic-Vault')
                     ->view('emails.receipt'); // We will design this UI view file next
     }
 }
