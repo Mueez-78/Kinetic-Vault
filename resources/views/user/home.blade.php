@@ -8,13 +8,15 @@
         <i class="fa-regular fa-sun text-lg"></i>
     </button>
     
-    <div class="w-9 h-9 rounded-full bg-blue-100 text-[#2F65FF] flex items-center justify-center font-bold text-xs shadow-sm overflow-hidden border border-blue-200">
-        @if(auth()->check() && auth()->user()->profile_image)
-            <img src="{{ asset('storage/' . auth()->user()->profile_image) }}" alt="Profile" class="w-full h-full object-cover">
-        @else
-            {{ strtoupper(substr(auth()->user()->username ?? auth()->user()->name ?? 'US', 0, 2)) }}
-        @endif
-    </div>
+    <a href="/profile" class="block">
+        <div class="w-9 h-9 rounded-full bg-blue-100 text-[#2F65FF] flex items-center justify-center font-bold text-xs shadow-sm overflow-hidden border border-blue-200 transition-transform hover:scale-105">
+            @if(auth()->check() && auth()->user()->profile_image)
+                <img src="{{ asset('storage/' . auth()->user()->profile_image) }}" alt="Profile" class="w-full h-full object-cover">
+            @else
+                {{ strtoupper(substr(auth()->user()->username ?? auth()->user()->name ?? 'US', 0, 2)) }}
+            @endif
+        </div>
+    </a>
 @endsection
 
 @section('content')
