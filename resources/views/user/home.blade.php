@@ -333,11 +333,7 @@
         if (document.getElementById('live-overdue-time')) updateOverdueTimer();
     }
 
-
-    // ==========================================
-    // HELPDESK MODAL CONTROLLER
-    // ==========================================
-    
+    // HELPDESK MODAL CONTROLLER    
     function openHelpdeskModal() {
         document.getElementById('helpdeskModal').classList.remove('hidden');
     }
