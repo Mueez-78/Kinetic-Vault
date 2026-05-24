@@ -22,8 +22,16 @@
             <!-- User Avatar & Core Info -->
             <div class="flex items-start gap-4">
                 <!-- Avatar (Ditambah mt-1 supaya sejajar dengan teks atas) -->
-                <div class="w-14 h-14 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center text-xl font-bold uppercase shadow-inner shrink-0 mt-0.5">
-                    {{ substr($user->name, 0, 2) }}
+                <div class="shrink-0 mt-0.5">
+                    @if($user->profile_image)
+                    <img src="{{ asset('storage/' . $user->profile_image) }}" 
+                    alt="{{ $user->name }}" 
+                    class="w-14 h-14 rounded-full object-cover shadow-sm border border-gray-100">
+                    @else
+                <div class="w-14 h-14 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center text-xl font-bold uppercase shadow-inner">
+                        {{ substr($user->name, 0, 2) }}
+                </div>
+                    @endif
                 </div>
                 
                 <div class="min-w-0 flex-1">
