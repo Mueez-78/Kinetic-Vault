@@ -23,51 +23,67 @@
         </div>
 
         <div class="bg-white rounded-[20px] border border-gray-100 shadow-sm overflow-hidden">
-            <div class="divide-y divide-gray-100">
-                @forelse($logs as $log)
-                    <div class="p-4 hover:bg-gray-50 transition flex items-start gap-4">
-                        
-                        <div class="w-10 h-10 rounded-full flex items-center justify-center shrink-0 
-                            {{ $log->action_type == 'System' ? 'bg-purple-100 text-purple-600' : 
-                              ($log->action_type == 'Admin Action' ? 'bg-amber-100 text-amber-600' : 'bg-blue-100 text-blue-600') }}">
-                            <i class="fa-solid {{ $log->action_type == 'System' ? 'fa-robot' : ($log->action_type == 'Admin Action' ? 'fa-user-shield' : 'fa-list-check') }}"></i>
-                        </div>
+    <div class="divide-y divide-gray-100">
+        @forelse($logs as $log)
+            <div onclick="openModal('{{ addslashes($log->description) }}', '{{ $log->user->name ?? 'System' }}', '{{ $log->created_at->format('d M, H:i') }}')" 
+                 class="p-4 hover:bg-gray-50 transition flex items-start gap-4 cursor-pointer">
+                
+                <div class="w-10 h-10 rounded-full flex items-center justify-center shrink-0 
+                    {{ $log->action_type == 'System' ? 'bg-purple-100 text-purple-600' : 
+                       ($log->action_type == 'Admin Action' ? 'bg-amber-100 text-amber-600' : 'bg-blue-100 text-blue-600') }}">
+                    <i class="fa-solid {{ $log->action_type == 'System' ? 'fa-robot' : ($log->action_type == 'Admin Action' ? 'fa-user-shield' : 'fa-list-check') }}"></i>
+                </div>
 
-                        <div class="flex-1 min-w-0">
-                            <div class="flex justify-between items-start mb-1">
-                                <p class="text-[14px] font-bold text-gray-900 truncate">
-                                    {{ $log->description }}
-                                </p>
-                                <span class="text-[11px] text-gray-500 whitespace-nowrap ml-2">
-                                    {{ $log->created_at->diffForHumans() }}
-                                </span>
-                            </div>
-                            
-                            <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-gray-500 font-medium mt-1">
-                                <div class="flex items-center gap-1">
-                                    <i class="fa-regular fa-user"></i>
-                                    {{ $log->user ? $log->user->name : 'System / Guest' }}
-                                </div>
-                                <div class="flex items-center gap-1">
-                                    <i class="fa-solid fa-tag"></i>
-                                    {{ $log->action_type }}
-                                </div>
-                        
-                            </div>
-                        </div>
-
+                <div class="flex-1 min-w-0">
+                    <div class="flex justify-between items-start mb-1">
+                        <p class="text-[14px] font-bold text-gray-900 truncate">
+                            {{ $log->description }}
+                        </p>
+                        <span class="text-[11px] text-gray-500 whitespace-nowrap ml-2">
+                            {{ $log->created_at->diffForHumans() }}
+                        </span>
                     </div>
-                @empty
-                    <div class="p-8 text-center">
-                        <div class="w-12 h-12 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-3">
-                            <i class="fa-solid fa-file-signature text-gray-400 text-xl"></i>
-                        </div>
-                        <p class="text-[13px] font-semibold text-gray-500">No activity record yet.</p>
                     </div>
-                @endforelse
-            </div>
-        </div>
-
+            </div> @empty
+            @endforelse
     </div>
 </div>
 @endsection
+
+<div id="auditModal" class="fixed inset-0 z-50 hidden flex items-center justify-center bg-black bg-opacity-50 p-4">
+    <div class="bg-white rounded-3xl w-full max-w-sm p-6 shadow-2xl animate-in fade-in zoom-in duration-200">
+        <h2 class="text-xl font-bold text-gray-900 mb-4">Activity Details</h2>
+        <div class="space-y-4">
+            <div>
+                <p class="text-[11px] font-bold text-gray-400 uppercase tracking-wider">Description</p>
+                <p id="modalDesc" class="text-[14px] text-gray-800 font-medium mt-1"></p>
+            </div>
+            <div class="flex gap-8">
+                <div>
+                    <p class="text-[11px] font-bold text-gray-400 uppercase tracking-wider">User</p>
+                    <p id="modalUser" class="text-[14px] text-gray-800 font-medium mt-1"></p>
+                </div>
+                <div>
+                    <p class="text-[11px] font-bold text-gray-400 uppercase tracking-wider">Time</p>
+                    <p id="modalTime" class="text-[14px] text-gray-800 font-medium mt-1"></p>
+                </div>
+            </div>
+        </div>
+        <button onclick="closeModal()" class="w-full mt-8 bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-2xl transition shadow-lg shadow-blue-200">
+            Close
+        </button>
+    </div>
+</div>
+
+<script>
+    function openModal(desc, user, time) {
+        document.getElementById('modalDesc').innerText = desc;
+        document.getElementById('modalUser').innerText = user;
+        document.getElementById('modalTime').innerText = time;
+        document.getElementById('auditModal').classList.remove('hidden');
+    }
+
+    function closeModal() {
+        document.getElementById('auditModal').classList.add('hidden');
+    }
+</script>
