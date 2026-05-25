@@ -233,7 +233,7 @@ Route::prefix('admin')->group(function () {
     Route::post('/settings/update', [SettingsController::class, 'update'])->name('admin.settings.update');
     
 
-    Route::post('/admin/settings/toggle-maintenance', [App\Http\Controllers\Admin\SettingsController::class, 'toggleAllMaintenance'])
+    Route::post('/settings/toggle-maintenance', [App\Http\Controllers\Admin\SettingsController::class, 'toggleAllMaintenance'])
      ->name('admin.settings.toggle-maintenance');
 
      // LALUAN BAHARU: Kemas kini status Maintenance & Padam Loker

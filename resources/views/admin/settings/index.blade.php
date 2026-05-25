@@ -91,11 +91,14 @@
             <p class="text-[11px] text-gray-500 mb-4">Click below to toggle ALL lockers to Maintenance or Available status.</p>
     
             <form action="{{ route('admin.settings.toggle-maintenance') }}" method="POST" 
-      onsubmit="return confirm('Are you sure? This will change the status of all Available/Maintenance lockers.');">
+      onsubmit="return confirm('Are you sure?');">
     @csrf
-    <button type="submit" id="toggleBtn" class="w-full bg-red-500 text-white py-3 rounded-[12px] font-bold text-[13px] hover:bg-red-600 transition shadow-lg shadow-red-100 flex items-center justify-center gap-2">
+    <button type="submit" 
+        class="w-full py-3 rounded-[12px] font-bold text-[13px] transition shadow-lg flex items-center justify-center gap-2 
+        {{ $hasAvailable ? 'bg-red-500 hover:bg-red-600 shadow-red-100' : 'bg-green-600 hover:bg-green-700 shadow-green-100' }} text-white">
+        
         <i class="fa-solid fa-screwdriver-wrench"></i> 
-        <span id="btnText">Checking status...</span>
+        <span>{{ $hasAvailable ? 'Set All to Maintenance' : 'Set All to Available' }}</span>
     </button>
 </form>
 

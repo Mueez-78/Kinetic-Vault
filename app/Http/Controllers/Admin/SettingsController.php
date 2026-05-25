@@ -9,11 +9,15 @@ use App\Models\Setting;
 class SettingsController extends Controller
 {
     public function index()
-    {
-       
-        $settings = Setting::firstOrCreate(['id' => 1]);
-        return view('admin.settings.index', compact('settings'));
-    }
+{
+    $settings = Setting::firstOrCreate(['id' => 1]);
+    
+    // Semak sama ada terdapat loker dalam status 'Available'
+    // Jika ada yang available, bermakna kita nak "Set to Maintenance"
+    $hasAvailable = \App\Models\Locker::where('status', 'Available')->exists();
+    
+    return view('admin.settings.index', compact('settings', 'hasAvailable'));
+}
 
     public function update(Request $request)
 {
@@ -36,21 +40,16 @@ class SettingsController extends Controller
 
 public function toggleAllMaintenance(Request $request)
 {
-    // 1. Tentukan status sasaran
-    // Kita check loker pertama untuk tahu status semasa (Maintenance atau Available)
-    $firstLocker = \App\Models\Locker::first();
-    
-    if (!$firstLocker) return back()->with('error', 'No lockers found.');
+    $hasAvailable = \App\Models\Locker::where('status', 'Available')->exists();
 
-    if ($firstLocker->status === 'Maintenance') {
-        // Jika status Maintenance, tukar balik ke Available (hanya untuk yang Maintenance)
-        \App\Models\Locker::where('status', 'Maintenance')->update(['status' => 'Available']);
-        $msg = 'All maintenance lockers have been set to Available.';
-    } else {
-        // Jika status Available, tukar ke Maintenance (HANYA yang Available sahaja)
-        // Loker yang 'Occupied' TIDAK AKAN DISENTUH
+    if ($hasAvailable) {
+        // Tukar semua Available kepada Maintenance
         \App\Models\Locker::where('status', 'Available')->update(['status' => 'Maintenance']);
-        $msg = 'All available lockers have been set to Maintenance.';
+        $msg = 'All lockers are now in Maintenance.';
+    } else {
+        // Tukar semua Maintenance kembali kepada Available
+        \App\Models\Locker::where('status', 'Maintenance')->update(['status' => 'Available']);
+        $msg = 'All lockers are now Available.';
     }
 
     return back()->with('success', $msg);
