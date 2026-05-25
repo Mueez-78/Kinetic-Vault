@@ -714,4 +714,22 @@ class LockerController extends Controller
         return back()->with('error', 'Failed to open the locker. Make sure your rental is still active.');
     }
 
+    // ==========================================
+    // ADMIN OVERRIDE: FORCE UNLOCK LOCKER
+    // ==========================================
+    public function adminUnlock($id)
+    {
+        // 1. Find the physical locker by its ID
+        $locker = Locker::findOrFail($id);
+
+        // 2. IOT TRIGGER (DIRECT OVERRIDE): Force the door_action to OPEN for the ESP32
+        $locker->update(['door_action' => 'OPEN']);
+
+        // 3. Record this action in the Audit Log for security tracking
+        \App\Models\AuditLog::record('Admin Override', 'Admin forcefully unlocked Locker #' . $locker->locker_code);
+
+        // 4. Return to the admin page with a success message
+        return redirect()->back()->with('success', 'Admin Override Successful! Locker #' . $locker->locker_code . ' is opening.');
+    }
+
 }

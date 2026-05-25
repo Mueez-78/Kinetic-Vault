@@ -234,5 +234,12 @@ Route::prefix('admin')->group(function () {
 
     Route::post('/admin/settings/toggle-maintenance', [App\Http\Controllers\Admin\SettingsController::class, 'toggleAllMaintenance'])
      ->name('admin.settings.toggle-maintenance');
+
+     // LALUAN BAHARU: Kemas kini status Maintenance & Padam Loker
+    Route::put('/lockers/{id}/maintenance', [LockerController::class, 'toggleMaintenance']);
+    Route::delete('/lockers/{id}', [LockerController::class, 'destroy']);
+    
+    // ADMIN OVERRIDE: Force Unlock Locker
+    Route::post('/lockers/{id}/unlock', [LockerController::class, 'adminUnlock']);
 });
 
