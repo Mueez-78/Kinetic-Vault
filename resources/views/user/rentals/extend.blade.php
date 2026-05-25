@@ -1,18 +1,23 @@
 @extends('layouts.user')
 
+{{-- 1. Kita masukkan ikon anak panah dan teks Receipt sekali harung menggunakan flexbox --}}
+@section('page_title')
+    <div class="flex items-center gap-3">
+        <a href="/home" class="text-gray-900 hover:text-gray-600 transition inline-flex items-center">
+            <i class="fa-solid fa-chevron-left text-[20px]"></i>
+        </a>
+        <span>Extend Time</span>
+    </div>
+@endsection
+
+{{-- 2. Bahagian header_actions telah dipadam sepenuhnya supaya butang pangkah (X) hilang --}}
+
 @section('content')
 <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 </style>
 
 <div class="bg-[#F8FAFC] min-h-screen pb-24" style="font-family: 'Inter', sans-serif;">
-    
-    <div class="bg-white px-6 py-4 flex items-center border-b border-gray-100 shadow-sm gap-4">
-        <a href="/home" class="w-8 h-8 flex items-center justify-center rounded-full bg-gray-50 text-gray-600 hover:bg-gray-100 transition">
-            <i class="fa-solid fa-arrow-left"></i>
-        </a>
-        <h1 class="text-lg font-bold text-gray-900 tracking-tight">Extend Time</h1> 
-    </div>
 
     <div class="p-6">
         <div class="bg-[#EEF2FF] p-5 rounded-[20px] mb-6 shadow-sm border border-indigo-100">

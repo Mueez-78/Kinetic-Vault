@@ -1,19 +1,18 @@
 @extends('layouts.user')
-
+@section('page_title')
+    <div class="flex items-center gap-3">
+        <a href="/home" class="text-gray-900 hover:text-gray-600 transition inline-flex items-center">
+            <i class="fa-solid fa-chevron-left text-[20px]"></i>
+        </a>
+        <span>Report Issue</span>
+    </div>
+@endsection
 @section('content')
 <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 </style>
 
 <div class="bg-[#F8FAFC] min-h-screen pb-24" style="font-family: 'Inter', sans-serif;">
-    
-    <div class="bg-white px-6 py-4 flex items-center border-b border-gray-100 shadow-sm">
-        <a href="/home" class="mr-4 text-gray-400 hover:text-gray-600 transition">
-            <i class="fa-solid fa-chevron-left text-lg"></i>
-        </a>
-        <h1 class="text-xl font-bold text-gray-900 tracking-tight">Report Issue</h1>
-    </div>
-
     <div class="p-6">
         
         @if($hasActiveRental)
