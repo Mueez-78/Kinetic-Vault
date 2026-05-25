@@ -101,13 +101,15 @@
                                 class="dropdown-menu hidden absolute right-0 mt-2 w-48 bg-white rounded-xl shadow-[0_4px_20px_-4px_rgba(0,0,0,0.1)] border border-gray-100 z-40 py-2">
 
                                 <!-- Remote Unlock (Kekal sebagai butang biasa buat masa ni) -->
-                                <form action="/admin/lockers/{{ $locker->id }}/unlock" method="POST" onsubmit="return confirm('Are you sure you want to force unlock this locker?');">
-    @csrf
-    <button type="submit" class="w-full text-left px-4 py-2.5 text-[13px] font-medium text-gray-700 hover:bg-gray-50 flex items-center gap-3 transition">
-        <i class="fa-solid fa-unlock text-gray-500 text-[14px] w-4 text-center"></i>
-        Remote Unlock
-    </button>
-</form>
+                                <form action="/admin/lockers/{{ $locker->id }}/unlock" method="POST"
+                                    onsubmit="return confirm('Are you sure you want to force unlock this locker?');">
+                                    @csrf
+                                    <button type="submit"
+                                        class="w-full text-left px-4 py-2.5 text-[13px] font-medium text-gray-700 hover:bg-gray-50 flex items-center gap-3 transition">
+                                        <i class="fa-solid fa-unlock text-gray-500 text-[14px] w-4 text-center"></i>
+                                        Remote Unlock
+                                    </button>
+                                </form>
 
                                 <!-- Form Set Maintenance -->
                                 <form action="/admin/lockers/{{ $locker->id }}/maintenance" method="POST">
@@ -257,14 +259,14 @@
             });
 
             function openEditModal(id) {
-        // Tutup menu dropdown dahulu
-        document.querySelectorAll('.dropdown-menu').forEach(el => el.classList.add('hidden'));
-        // Buka modal edit
-        document.getElementById('editLockerModal-' + id).classList.remove('hidden');
-    }
+                // Tutup menu dropdown dahulu
+                document.querySelectorAll('.dropdown-menu').forEach(el => el.classList.add('hidden'));
+                // Buka modal edit
+                document.getElementById('editLockerModal-' + id).classList.remove('hidden');
+            }
 
-    function closeEditModal(id) {
-        document.getElementById('editLockerModal-' + id).classList.add('hidden');
-    }
+            function closeEditModal(id) {
+                document.getElementById('editLockerModal-' + id).classList.add('hidden');
+            }
         </script>
 @endsection
