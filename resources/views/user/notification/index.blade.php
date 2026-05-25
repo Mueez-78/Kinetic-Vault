@@ -42,53 +42,83 @@
     </div>
 
     <div class="space-y-3">
-        @forelse($notifications as $noti)
-            
-            <div class="p-5 rounded-[16px] flex gap-4 transition-all {{ $noti->is_read == 0 ? 'bg-[#EEF2FF] border border-blue-50' : 'bg-white shadow-sm border border-gray-100' }}">
-                
-                <div class="flex-shrink-0 mt-0.5">
-                    @switch($noti->type)
-                        @case('Payment')
-                        @case('Rental')
-                            <i class="fa-regular fa-circle-check text-[22px] text-gray-800"></i>
-                            @break
+    @forelse($notifications as $noti)
+        <div onclick="openNotificationModal('{{ $noti->noti_id }}', '{{ addslashes($noti->title) }}', '{{ addslashes($noti->message) }}')"
+     id="noti-{{ $noti->noti_id }}"
+             class="p-5 rounded-[16px] flex gap-4 transition-all cursor-pointer border 
+                    {{ $noti->is_read == 0 ? 'bg-[#EEF2FF] border-blue-50' : 'bg-white shadow-sm border-gray-100' }}">
+             
+             <div class="flex-shrink-0 mt-0.5">
+                 @switch($noti->type)
+                     @case('Payment') @case('Rental') <i class="fa-regular fa-circle-check text-[22px] text-gray-800"></i> @break
+                     @case('Reminder') <i class="fa-regular fa-clock text-[22px] text-gray-800"></i> @break
+                     @case('Reply') <i class="fa-regular fa-comment text-[22px] text-[#2F65FF]"></i> @break
+                     @case('Penalty') <i class="fa-solid fa-triangle-exclamation text-[22px] text-red-500"></i> @break
+                     @default <i class="fa-regular fa-bell text-[22px] text-gray-800"></i>
+                 @endswitch
+             </div>
 
-                        @case('Reminder')
-                            <i class="fa-regular fa-clock text-[22px] text-gray-800"></i>
-                            @break
-
-                        @case('Reply')
-                            <i class="fa-regular fa-comment text-[22px] text-[#2F65FF]"></i>
-                            @break
-
-                        @case('Penalty')
-                            <i class="fa-solid fa-triangle-exclamation text-[22px] text-red-500"></i>
-                            @break
-
-                        @default
-                            <i class="fa-regular fa-bell text-[22px] text-gray-800"></i>
-                    @endswitch
-                </div>
-
-                <div class="flex-1">
-                    <h3 class="text-[14px] font-bold text-gray-900 mb-1">{{ $noti->title }}</h3>
-                    <p class="text-[12px] text-gray-500 leading-relaxed font-medium">{{ $noti->message }}</p>
-                    
-                    <span class="text-[10px] text-gray-400 font-semibold block mt-3">
-                        {{ $noti->created_at->diffForHumans() }}
-                    </span>
-                </div>
-            </div>
-
-        @empty
-            <div class="text-center py-20">
-                <div class="w-16 h-16 bg-white border border-gray-100 rounded-full flex items-center justify-center mx-auto mb-4 text-gray-300 shadow-sm">
-                    <i class="fa-regular fa-bell-slash text-2xl"></i>
-                </div>
-                <p class="text-[13px] font-bold text-gray-500">No notifications available yet.</p>
-            </div>
-        @endforelse
-    </div>
+             <div class="flex-1">
+                 <h3 class="text-[14px] font-bold text-gray-900 mb-1">{{ $noti->title }}</h3>
+                 <p class="text-[12px] text-gray-500 leading-relaxed font-medium">{{ $noti->message }}</p>
+                 <span class="text-[10px] text-gray-400 font-semibold block mt-3">{{ $noti->created_at->diffForHumans() }}</span>
+             </div>
+        </div>
+    @empty
+        <div class="text-center py-20 text-gray-400 font-bold">No notifications yet.</div>
+    @endforelse
+</div>
 
 </div>
+
+<div id="notificationModal" style="display: none; position: fixed; inset: 0; z-index: 9999; display: none; align-items: center; justify-content: center; background: rgba(0,0,0,0.5);" class="p-4">
+    <div class="bg-white p-6 rounded-3xl w-full max-w-sm shadow-xl">
+        <h3 id="modalTitle" class="text-[16px] font-bold text-gray-900"></h3>
+        <p id="modalMessage" class="mt-3 text-[13px] text-gray-500 leading-relaxed"></p>
+        
+        <div class="flex gap-3 mt-8">
+            <button id="markReadBtn" class="flex-1 py-3 bg-[#2F65FF] text-white rounded-2xl text-[13px] font-bold">
+                Close & Mark as Read
+            </button>
+            <button onclick="closeModal()" class="flex-1 py-3 bg-gray-100 text-gray-600 rounded-2xl text-[13px] font-bold">
+                Back
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+    function openNotificationModal(id, title, message) {
+        document.getElementById('modalTitle').innerText = title;
+        document.getElementById('modalMessage').innerText = message;
+        document.getElementById('notificationModal').style.display = 'flex';
+
+        // Pastikan 'id' ini adalah noti_id yang dihantar dari div
+        document.getElementById('markReadBtn').onclick = function() {
+            // Gunakan url('/notifications/mark-read/') supaya ia sentiasa betul
+            fetch("{{ url('/notifications/mark-read') }}/" + id, {
+                method: 'POST',
+                headers: {
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                    'Content-Type': 'application/json'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if(data.success) {
+                    window.location.reload();
+                } else {
+                    alert("Gagal mengemaskini status.");
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+            });
+        };
+    }
+
+    function closeModal() {
+        document.getElementById('notificationModal').style.display = 'none';
+    }
+</script>
 @endsection

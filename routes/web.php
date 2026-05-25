@@ -144,6 +144,7 @@ Route::get('/receipt/{payment_id}', [LockerController::class, 'showReceipt'])->m
 // NOTIFICATION & ALERTS (USER)
 // ==========================================
 Route::get('/alerts', [App\Http\Controllers\UserController::class, 'alerts'])->name('user.alerts')->middleware('auth');
+Route::post('/notifications/mark-read/{id}', [App\Http\Controllers\UserController::class, 'markAsRead'])->middleware('auth'); // TAMBAH INI
 Route::post('/notifications/mark-all-read', [App\Http\Controllers\UserController::class, 'markAllRead'])->name('notifications.markAllRead')->middleware('auth');
 Route::delete('/notifications/clear', [App\Http\Controllers\UserController::class, 'clearAll'])->name('notifications.clearAll')->middleware('auth');
 Route::get('/report', function () {
@@ -241,5 +242,7 @@ Route::prefix('admin')->group(function () {
     
     // ADMIN OVERRIDE: Force Unlock Locker
     Route::post('/lockers/{id}/unlock', [LockerController::class, 'adminUnlock']);
+
+    
 });
 
