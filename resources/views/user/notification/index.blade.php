@@ -43,10 +43,11 @@
 
     <div class="space-y-3">
     @forelse($notifications as $noti)
-        <div onclick="openNotificationModal('{{ $noti->noti_id }}', '{{ addslashes($noti->title) }}', '{{ addslashes($noti->message) }}')"
-     id="noti-{{ $noti->noti_id }}"
-             class="p-5 rounded-[16px] flex gap-4 transition-all cursor-pointer border 
-                    {{ $noti->is_read == 0 ? 'bg-[#EEF2FF] border-blue-50' : 'bg-white shadow-sm border-gray-100' }}">
+    <div onclick="openNotificationModal('{{ $noti->noti_id }}', '{{ addslashes($noti->title) }}', '{{ addslashes($noti->message) }}', {{ $noti->is_read }})"
+         id="noti-{{ $noti->noti_id }}"
+         class="p-5 rounded-[16px] flex gap-4 transition-all cursor-pointer border 
+                {{ $noti->is_read == 1 ? 'bg-white shadow-sm border-gray-100' : 'bg-[#EEF2FF] border-blue-50' }}">
+    
              
              <div class="flex-shrink-0 mt-0.5">
                  @switch($noti->type)
@@ -57,6 +58,7 @@
                      @default <i class="fa-regular fa-bell text-[22px] text-gray-800"></i>
                  @endswitch
              </div>
+             
 
              <div class="flex-1">
                  <h3 class="text-[14px] font-bold text-gray-900 mb-1">{{ $noti->title }}</h3>
@@ -88,34 +90,28 @@
 </div>
 
 <script>
-    function openNotificationModal(id, title, message) {
-        document.getElementById('modalTitle').innerText = title;
-        document.getElementById('modalMessage').innerText = message;
-        document.getElementById('notificationModal').style.display = 'flex';
-
-        // Pastikan 'id' ini adalah noti_id yang dihantar dari div
-        document.getElementById('markReadBtn').onclick = function() {
-            // Gunakan url('/notifications/mark-read/') supaya ia sentiasa betul
+    function openNotificationModal(id, title, message, isRead) {
+    document.getElementById('modalTitle').innerText = title;
+    document.getElementById('modalMessage').innerText = message;
+    
+    const markReadBtn = document.getElementById('markReadBtn');
+    
+    // Jika sudah dibaca, sembunyikan butang Mark as Read
+    if (isRead == 1) {
+        markReadBtn.style.display = 'none';
+    } else {
+        markReadBtn.style.display = 'block';
+        markReadBtn.onclick = function() {
+            // Panggil API untuk tandakan sebagai sudah dibaca
             fetch("{{ url('/notifications/mark-read') }}/" + id, {
                 method: 'POST',
-                headers: {
-                    'X-CSRF-TOKEN': '{{ csrf_token() }}',
-                    'Content-Type': 'application/json'
-                }
-            })
-            .then(response => response.json())
-            .then(data => {
-                if(data.success) {
-                    window.location.reload();
-                } else {
-                    alert("Gagal mengemaskini status.");
-                }
-            })
-            .catch(error => {
-                console.error('Error:', error);
-            });
+                headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}', 'Content-Type': 'application/json' }
+            }).then(() => window.location.reload());
         };
     }
+    
+    document.getElementById('notificationModal').style.display = 'flex';
+}
 
     function closeModal() {
         document.getElementById('notificationModal').style.display = 'none';
