@@ -95,9 +95,9 @@
 
         @empty
         <div class="bg-white p-8 rounded-[20px] shadow-sm border border-gray-100 text-center mt-10">
-            <div class="w-16 h-16 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-4 text-gray-400">
-                <i class="fa-solid fa-box-open text-2xl"></i>
-            </div>
+           <div class="w-16 h-16 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-4 text-gray-400 overflow-hidden">
+    <img src="{{ asset('images/lock2.png') }}" alt="Empty" class="w-8 h-8 object-contain mt-0.4 ml-2">
+</div>
             <h3 class="font-bold text-gray-900 mb-2">No Rentals Yet</h3>
             <p class="text-xs text-gray-500 mb-5">You have no rental yet. Let's rent one now!</p>
             

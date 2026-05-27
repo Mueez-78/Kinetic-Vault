@@ -183,8 +183,8 @@
     <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-100 mb-4 flex items-center justify-between hover:shadow-md transition">
         <div class="flex items-center gap-4">
             <div class="w-12 h-12 rounded-[14px] bg-[#F4F7FF] text-[#2F65FF] flex items-center justify-center shadow-sm">
-                <i class="fa-solid fa-box text-lg"></i>
-            </div>
+    <i class="fa-solid fa-lock text-lg"></i>
+</div>
             <div>
                 <p class="font-bold text-gray-900 text-[14px]">{{ $locker->size }} Locker <span class="text-xs text-gray-500 font-medium">(#{{ $locker->locker_code }})</span></p>
                 

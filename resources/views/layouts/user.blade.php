@@ -7,8 +7,8 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
-        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+        body { font-family: 'Inter', sans-serif; }
     </style>
 </head>
 <body class="bg-gray-900 min-h-screen flex justify-center">
@@ -20,7 +20,7 @@
                 @hasSection('page_subtitle')
                     <p class="text-gray-500 text-[10px] font-bold uppercase tracking-wider mb-0.5">@yield('page_subtitle')</p>
                 @endif
-                <h1 class="text-[22px] font-bold text-gray-900 tracking-tight leading-none">@yield('page_title')</h1>
+                <h1 class="text-[22px] font-semibold text-gray-900 tracking-tight leading-none">@yield('page_title')</h1>
             </div>
             
             <div class="flex items-center gap-3">

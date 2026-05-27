@@ -1,5 +1,5 @@
 @extends('layouts.user')
-
+@section('page_title', 'Payment')
 @section('content')
 <!-- Import Font 'Inter' -->
 <style>
@@ -9,13 +9,13 @@
 <div class="min-h-screen bg-[#F8FAFC] pb-10" style="font-family: 'Inter', sans-serif;">
     
     <!-- HEADER (Background Fully White) -->
-    <div class="bg-white px-6 py-4 flex items-center gap-4 border-b border-gray-100 shadow-sm">
-        <!-- Update Back button so it can remember which loker selected -->
+    <!--<div class="bg-white px-6 py-4 flex items-center gap-4 border-b border-gray-100 shadow-sm">
+        
         <a href="/booking?locker_id={{ $locker->locker_code }}" class="text-gray-900 hover:text-[#2F65FF] transition text-lg">
             <i class="fa-solid fa-chevron-left"></i>
         </a> 
         <h1 class="text-xl font-bold text-gray-900 tracking-tight">Payment</h1>
-    </div>
+    </div> -->
 
     <!-- MAIN CONTENT PADDING -->
     <div class="p-6">

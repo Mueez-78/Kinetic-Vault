@@ -119,8 +119,8 @@
 
         @else
             <div class="flex flex-col items-center justify-center py-20 bg-white rounded-[24px] border border-gray-100 shadow-sm px-10 text-center">
-                <div class="w-20 h-20 bg-gray-50 rounded-full flex items-center justify-center mb-6">
-                    <i class="fa-solid fa-box-open text-3xl text-gray-300"></i>
+                <div class="w-20 h-20 bg-gray-50 rounded-full flex items-center justify-center mb-6 overflow-hidden">
+                    <img src="{{ asset('images/lock2.png') }}" alt="Empty" class="w-10 h-10 object-contain mt-0.4 ml-2">
                 </div>
                 <h2 class="text-lg font-bold text-gray-900 mb-2">No Rentals Found</h2>
                 <p class="text-[13px] text-gray-500 font-medium mb-8 leading-relaxed">
