@@ -16,6 +16,7 @@ class Locker extends Model
         'location',
         'size',
         'door_action',
+        'reserved_until',
         'battery_voltage',
     ];
 

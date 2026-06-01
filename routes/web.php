@@ -72,6 +72,16 @@ Route::get('/home', function () {
         }
     }
 
+
+    // 1.5 AUTO-RELEASE EXPIRED RESERVATIONS (5-Minute Freeze)
+    // =========================================================
+    \App\Models\Locker::where('status', 'Reserved')
+        ->where('reserved_until', '<', now())
+        ->update([
+            'status' => 'Available',
+            'reserved_until' => null
+        ]);
+        
     // 2. take 3 locker status 'Available'
     $availableLockers = \App\Models\Locker::where('status', 'Available')->take(3)->get();
     

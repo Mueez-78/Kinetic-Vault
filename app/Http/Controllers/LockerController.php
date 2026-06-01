@@ -15,6 +15,15 @@ class LockerController extends Controller
 {
     public function index(Request $request)
     {
+
+        // AUTO-RELEASE EXPIRED RESERVATIONS
+        Locker::where('status', 'Reserved')
+            ->where('reserved_until', '<', now())
+            ->update([
+                'status' => 'Available',
+                'reserved_until' => null
+            ]);
+
         // Start empty query
         $query = Locker::query();
 
@@ -133,19 +142,28 @@ class LockerController extends Controller
                             ->whereIn('status', ['Active', 'Overdue'])
                             ->first();
 
-        // If yes, redirect them back to the locker index page with a popup/error message
         if ($activeRental) {
-            return redirect('/lockers')->with('error', 'Booking Limit Reached! You can only rent 1 locker at a time. Please complete your current rental first.');
+            return redirect('/lockers')->with('error', 'Booking Limit Reached! You can only rent 1 locker at a time.');
         }
 
         // Find the locker based on the submitted locker_id
         $locker = Locker::where('locker_code', $request->locker_id)->firstOrFail();
         
+        // 2. FREEZE LOGIC: Check if it's already reserved by someone else
+        if ($locker->status !== 'Available') {
+            return redirect('/lockers')->with('error', 'Sorry, this locker is currently reserved or occupied by someone else.');
+        }
+
+        // Freeze it for 5 minutes!
+        $locker->update([
+            'status' => 'Reserved',
+            'reserved_until' => now()->addMinutes(5)
+        ]);
+
         // Capture the duration and total price from the form
         $duration = (int) $request->duration; 
         $totalPrice = $request->total_price;
 
-        // Send all three data points to the checkout view
         return view('user.billing.checkout', compact('locker', 'duration', 'totalPrice'));
     }
 
@@ -254,7 +272,8 @@ class LockerController extends Controller
                 if ($lockerToUpdate) {
                     $lockerToUpdate->update([
                         'status' => 'Occupied',
-                        'door_action' => 'OPEN' // IOT TRIGGER: Tells ESP32 to unlock the locker unit
+                        'door_action' => 'OPEN', // IOT TRIGGER: Tells ESP32 to unlock the locker unit
+                        'reserved_until' => null
                     ]);
                 }
 
@@ -282,7 +301,15 @@ class LockerController extends Controller
                     'payment_status' => 'Failed'
                 ]);
 
-                // Redirect back to the locker view with an error message
+                // REVERT THE LOCKER BACK TO AVAILABLE
+                $failedLocker = Locker::find($payment->locker_id);
+                if ($failedLocker) {
+                    $failedLocker->update([
+                        'status' => 'Available',
+                        'reserved_until' => null // Clear the timer
+                    ]);
+                }
+
                 return redirect('/lockers')->with('error', 'Payment failed or was cancelled.');
             }
         }

@@ -20,6 +20,7 @@ return new class extends Migration
             $table->string('location'); 
             $table->string('size');
             $table->string('door_action')->default('IDLE');
+            $table->timestamp('reserved_until')->nullable();
             $table->decimal('battery_voltage', 5, 2)->nullable();
             $table->timestamps(); 
         });
