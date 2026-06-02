@@ -101,7 +101,7 @@
                 <div class="w-12 h-12 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-3">
                     <i class="fa-solid fa-receipt text-gray-400 text-xl"></i>
                 </div>
-                <p class="text-[13px] font-semibold text-gray-500">No Transactio Yet</p>
+                <p class="text-[13px] font-semibold text-gray-500">No Transaction Yet</p>
             </div>
             @endforelse
         </div>
