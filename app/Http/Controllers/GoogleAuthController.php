@@ -45,7 +45,7 @@ class GoogleAuthController extends Controller
                 Auth::login($user);
                 $request->session()->regenerate();
                 
-                return redirect('/profile');
+                return redirect()->intended('/home');
             } else {
                 // Scenario B: New user
                 $userEmail = $googleUser->getEmail();

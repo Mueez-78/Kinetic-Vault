@@ -13,7 +13,7 @@ class ULoginController extends Controller
         return view('account.login');
     }
 
-    // 2. Function that check emial and password yow
+    // 2. Function that check emial and password 
     public function login(Request $request)
     {
         // Check if user have fill it
@@ -29,9 +29,9 @@ class ULoginController extends Controller
 
             // Different route for admin
             if (Auth::user()->role === 'admin') {
-                return redirect('/admin/dashboard'); // Bawa admin ke dashboard
+                return redirect('/admin/dashboard'); // Bring Admin to dashboard
             }
-            return redirect('/profile');
+            return redirect()->intended('/home');
         }
 
         // If Failed: Send Back to login page 
