@@ -118,22 +118,49 @@
 
         <!-- SECTION 3: Configuration (Kekal Statik sebagai pautan menu) -->
         <h2 class="text-[13px] font-bold text-gray-900 mb-3 px-1">Configuration</h2>
-        <div class="bg-white rounded-[20px] shadow-sm border border-gray-100 mb-8 p-2">
-            
-            <a href="#" class="flex items-center justify-between p-3 rounded-xl hover:bg-gray-50 transition mb-1">
-                <div class="flex items-center gap-4">
-                    <div class="w-10 h-10 rounded-xl bg-gray-100 text-gray-600 flex items-center justify-center font-bold text-sm"><i class="fa-solid fa-dollar-sign"></i></div>
-                    <div>
-                        <h3 class="text-[14px] font-bold text-gray-800">Pricing Settings</h3>
-                        <p class="text-[11px] text-gray-500 mt-0.5">Manage locker pricing</p>
-                    </div>
-                </div>
-                <i class="fa-solid fa-chevron-right text-gray-400 text-[11px]"></i>
-            </a>
 
-            <!-- Pautan lain dikekalkan ... -->
-
+<div class="bg-white rounded-[20px] shadow-sm border border-gray-100 mb-8 overflow-hidden">
+    <button type="button" onclick="togglePricing()" class="w-full flex items-center justify-between p-4 hover:bg-gray-50 transition">
+        <div class="flex items-center gap-4">
+            <div class="w-10 h-10 rounded-xl bg-gray-100 text-gray-600 flex items-center justify-center font-bold text-sm">
+                <i class="fa-solid fa-dollar-sign"></i>
+            </div>
+            <div>
+                <h3 class="text-[14px] font-bold text-gray-800">Pricing Settings</h3>
+                <p class="text-[11px] text-gray-500 mt-0.5">Manage locker pricing</p>
+            </div>
         </div>
+        <i id="chevron-icon" class="fa-solid fa-chevron-down text-gray-400 text-[11px] transition-transform"></i>
+    </button>
+
+    <div id="pricing-content" class="hidden px-5 pb-5 border-t border-gray-50 pt-4">
+        <form action="{{ route('admin.pricing.update') }}" method="POST">
+            @csrf
+            <div class="grid grid-cols-1 gap-4">
+                @foreach(['Small', 'Medium', 'Large'] as $size)
+                    <div>
+                        <label class="block text-[12px] font-bold text-gray-700">{{ $size }} (RM/hr)</label>
+                        <input type="number" step="0.01" name="rates[{{ $size }}]" 
+                               value="{{ $rates[$size]->rate ?? 0 }}" 
+                               class="w-full border-gray-200 border rounded-lg p-2 mt-1 text-sm">
+                    </div>
+                @endforeach
+            </div>
+            <button type="submit" class="w-full mt-4 bg-blue-600 text-white py-2.5 rounded-xl text-sm font-bold hover:bg-blue-700 transition">
+                Save Price Changes
+            </button>
+        </form>
+    </div>
+</div>
+
+<script>
+    function togglePricing() {
+        const content = document.getElementById('pricing-content');
+        const icon = document.getElementById('chevron-icon');
+        content.classList.toggle('hidden');
+        icon.classList.toggle('rotate-180');
+    }
+</script>
 
         <!-- SECTION 4: Profile & Logout -->
         <div class="bg-white rounded-[20px] shadow-sm border border-gray-100 p-4 mb-4 flex items-center gap-4">

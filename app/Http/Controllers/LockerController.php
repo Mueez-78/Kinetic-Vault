@@ -77,10 +77,16 @@ class LockerController extends Controller
         'location'    => 'required',
     ]);
 
+    // Ambil rate untuk saiz tersebut daripada mana-mana loker sedia ada
+    // Jika tiada rekod, letak default 0.00 (Admin boleh update di Pricing Settings nanti)
+    $existingLocker = Locker::where('size', $validated['size'])->whereNotNull('rate')->first();
+    $rate = $existingLocker ? $existingLocker->rate : 0.00;
+
     Locker::create([
         'locker_code' => $validated['locker_code'],
         'size'        => $validated['size'],
         'location'    => $validated['location'],
+        'rate'        => $rate, // Simpan harga dari DB
         'status'      => 'Available',
     ]);
 
@@ -317,17 +323,25 @@ class LockerController extends Controller
     public function update(Request $request, $id)
 {
     $request->validate([
-        'locker_code' => 'required|string|max:255',
+        'locker_code' => 'required|string|max:255|unique:lockers,locker_code,' . $id, // Penting: ignore ID semasa supaya tidak conflict
         'size'        => 'required|string',
         'location'    => 'required|string|max:255',
     ]);
 
     $locker = Locker::findOrFail($id);
 
+    // Dapatkan rate terkini untuk saiz baru tersebut
+    // Kita ambil mana-mana loker yang saiz sama dan ada rate, 
+    // jika tiada, kekalkan rate lama atau set 0.00
+    $newRate = Locker::where('size', $request->size)
+                     ->whereNotNull('rate')
+                     ->value('rate') ?? $locker->rate;
+
     $locker->update([
         'locker_code' => $request->locker_code,
         'size'        => $request->size,
         'location'    => $request->location,
+        'rate'        => $newRate, // Update rate sekali jika saiz berubah
     ]);
 
     return redirect()->back()->with('success', 'Locker details updated successfully!');
@@ -747,5 +761,40 @@ class LockerController extends Controller
         // 4. Return to the admin page with a success message
         return redirect()->back()->with('success', 'Admin Override Successful! Locker #' . $locker->locker_code . ' is opening.');
     }
+/**
+ * Display the form to edit locker prices.
+ */
+public function editPricing()
+{
+    // Retrieve current prices from the lockers table.
+    // We select distinct sizes and their rates, then key them by size for easy access in the view.
+    $rates = Locker::select('size', 'rate')
+                    ->distinct()
+                    ->get()
+                    ->keyBy('size');
 
+    return view('admin.lockers.pricing', compact('rates'));
+}
+
+/**
+ * Update the prices for locker types.
+ */
+public function updatePricing(Request $request)
+{
+    // Validate the input: ensure Small, Medium, and Large prices are provided and are numeric.
+    $request->validate([
+        'rates.Small'  => 'required|numeric',
+        'rates.Medium' => 'required|numeric',
+        'rates.Large'  => 'required|numeric',
+    ]);
+
+    // Loop through the submitted rates array and update the lockers in the database.
+    // It updates all lockers that match the specific size.
+    foreach ($request->rates as $size => $rate) {
+        Locker::where('size', $size)->update(['rate' => $rate]);
+    }
+
+    // Redirect back with a success message.
+    return redirect()->back()->with('success', 'Prices for all locker types have been updated!');
+}
 }

@@ -12,9 +12,9 @@ class Locker extends Model
     protected $fillable = [
         'locker_code',
         'status',
-        'hourly_rate',
         'location',
         'size',
+        'rate', // Pastikan guna 'rate' bukan 'hourly_rate' kalau itu yang anda guna dalam migration
         'door_action',
         'reserved_until',
         'battery_voltage',
@@ -26,15 +26,5 @@ public function rentals()
     return $this->hasMany(Rental::class);
 }
 
-public function getRateAttribute()
-{
-    $prices = [
-        'Small'  => 4.00,
-        'Medium' => 6.00,
-        'Large'  => 8.00
-    ];
-    
-    // Ini akan return harga ikut saiz. Kalau saiz pelik, dia return 6.00
-    return $prices[$this->size] ?? 6.00;
-}
+
 }

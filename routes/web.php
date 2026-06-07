@@ -253,6 +253,14 @@ Route::prefix('admin')->group(function () {
     // ADMIN OVERRIDE: Force Unlock Locker
     Route::post('/lockers/{id}/unlock', [LockerController::class, 'adminUnlock']);
 
-    
+    // Tambahkan ini di dalam group prefix('admin')
+Route::get('/settings', [SettingsController::class, 'index'])->name('admin.settings');
+Route::post('/settings/update', [SettingsController::class, 'update'])->name('admin.settings.update');
+
+// --- TAMBAH DUA ROUTE INI ---
+// Route untuk paparan harga (sebenarnya sudah ada dalam SettingsController::index, 
+// tapi kalau nak letak dalam LockerController, guna route di bawah)
+Route::post('/settings/pricing/update', [LockerController::class, 'updatePricing'])->name('admin.pricing.update');
+// ----------------------------
 });
 
