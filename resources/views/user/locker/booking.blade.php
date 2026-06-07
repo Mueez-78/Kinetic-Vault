@@ -48,7 +48,7 @@
                         <p class="text-[13px] font-medium tracking-tight">{{ $locker->location }}</p>
                     </div>
                     <div>
-                        <p class="text-gray-900"><span class="font-bold text-[#2F65FF] text-[15px]">RM{{ number_format($locker->hourly_rate, 2) }}</span><span class="text-[11px] text-[#777587] font-semibold">/hour</span></p>
+                        <p class="text-gray-900"><span class="font-bold text-[#2F65FF] text-[15px]">RM{{ number_format($locker->rate, 2) }}</span><span class="text-[11px] text-[#777587] font-semibold">/hour</span></p>
                     </div>
                 </div>
             </div>
@@ -111,7 +111,7 @@
             <div class="space-y-3 mb-5">
                 <div class="flex justify-between items-center text-[13px]">
                     <span class="text-[#777587] font-semibold">Base Price / hour</span>
-                    <span class="text-gray-900 font-bold">RM{{ number_format($locker->hourly_rate, 2) }}</span>
+                    <span class="text-gray-900 font-bold">RM{{ number_format($locker->rate, 2) }}</span>
                 </div>
                 <div class="flex justify-between items-center text-[13px]">
                     <span class="text-amber-500 font-semibold">Voucher Discount</span>
@@ -142,7 +142,7 @@
 </div>
 
 <script>
-    const hourlyRate = {{ $locker->hourly_rate }};
+    const hourlyRate = {{ $locker->rate }};
     const discountAmount = {{ session('applied_voucher') ? session('applied_voucher')['discount'] : 0 }};
     let currentDuration = 1;
 

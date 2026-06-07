@@ -81,7 +81,7 @@
                 <hr class="border-gray-100 mb-3 border-dashed">
                 <div class="flex justify-between items-center mt-auto">
                     <span class="px-2.5 py-1 bg-gray-50 text-gray-600 text-[10px] font-bold rounded-md border border-gray-100">{{ $locker->size }}</span>
-                    <p class="text-gray-900"><span class="font-bold text-[15px]">RM{{ number_format($locker->hourly_rate, 2) }}</span><span class="text-[10px] text-gray-500 font-medium">/hr</span></p>
+                    <p class="text-gray-900"><span class="font-bold text-[15px]">RM{{ number_format($locker->rate, 2) }}</span><span class="text-[10px] text-gray-500 font-medium">/hr</span></p>
                 </div>
             </a>
 
@@ -101,7 +101,7 @@
                 <hr class="border-gray-100 mb-3 border-dashed">
                 <div class="flex justify-between items-center mt-auto">
                     <span class="px-2.5 py-1 bg-gray-50 text-gray-600 text-[10px] font-bold rounded-md border border-gray-100">{{ $locker->size }}</span>
-                    <p class="text-gray-900"><span class="font-bold text-[15px]">RM{{ number_format($locker->hourly_rate, 2) }}</span><span class="text-[10px] text-gray-500 font-medium">/hr</span></p>
+                    <p class="text-gray-900"><span class="font-bold text-[15px]">RM{{ number_format($locker->rate, 2) }}</span><span class="text-[10px] text-gray-500 font-medium">/hr</span></p>
                 </div>
             </div>
 
@@ -121,7 +121,7 @@
                 <hr class="border-gray-100 mb-3 border-dashed">
                 <div class="flex justify-between items-center mt-auto">
                     <span class="px-2.5 py-1 bg-gray-50 text-gray-600 text-[10px] font-bold rounded-md border border-gray-100">{{ $locker->size }}</span>
-                    <p class="text-gray-900"><span class="font-bold text-[15px]">RM{{ number_format($locker->hourly_rate, 2) }}</span><span class="text-[10px] text-gray-500 font-medium">/hr</span></p>
+                    <p class="text-gray-900"><span class="font-bold text-[15px]">RM{{ number_format($locker->rate, 2) }}</span><span class="text-[10px] text-gray-500 font-medium">/hr</span></p>
                 </div>
             </div>
             @endif

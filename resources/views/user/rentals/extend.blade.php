@@ -27,7 +27,7 @@
                 </div>
                 <div>
                     <h3 class="font-bold text-gray-900 text-[16px]">Locker #{{ $activeRental->locker->locker_code }}</h3>
-                    <p class="text-[12px] text-gray-500 font-medium">Rate: RM{{ number_format($activeRental->locker->hourly_rate, 2) }} / hour</p>
+                    <p class="text-[12px] text-gray-500 font-medium">Rate: RM{{ number_format($activeRental->locker->rate, 2) }} / hour</p>
                 </div>
             </div>
             <div class="mt-4 bg-white/60 rounded-xl p-3 text-center">
@@ -42,7 +42,7 @@
             <form action="/extend/process" method="POST">
                 @csrf
                 <input type="hidden" name="rental_id" value="{{ $activeRental->id }}">
-                <input type="hidden" id="hourly_rate" value="{{ $activeRental->locker->hourly_rate }}">
+                <input type="hidden" id="hourly_rate" value="{{ $activeRental->locker->rate }}">
 
                 <div class="mb-6">
                     <label class="text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-2 block">Select Duration (Hours)</label>
@@ -57,7 +57,7 @@
 
                 <div class="flex justify-between items-center mb-6 pt-4 border-t border-gray-100">
                     <span class="text-[13px] font-bold text-gray-500">Total Payment:</span>
-                    <span class="text-xl font-black text-[#2F65FF]" id="display_total">RM{{ number_format($activeRental->locker->hourly_rate, 2) }}</span>
+                    <span class="text-xl font-black text-[#2F65FF]" id="display_total">RM{{ number_format($activeRental->locker->rate, 2) }}</span>
                 </div>
 
                 <button type="submit" class="w-full py-3.5 bg-[#2F65FF] rounded-[14px] text-[14px] font-bold text-white flex justify-center items-center gap-2 hover:bg-blue-700 transition shadow-sm">

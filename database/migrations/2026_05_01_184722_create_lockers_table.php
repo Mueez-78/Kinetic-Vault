@@ -16,7 +16,7 @@ return new class extends Migration
             $table->id(); 
             $table->string('locker_code')->unique(); 
             $table->string('status')->default('Available'); 
-            $table->decimal('hourly_rate', 8, 2); 
+            
             $table->string('location'); 
             $table->string('size');
             $table->string('door_action')->default('IDLE');

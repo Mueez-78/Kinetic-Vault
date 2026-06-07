@@ -189,7 +189,7 @@
                 <p class="font-bold text-gray-900 text-[14px]">{{ $locker->size }} Locker <span class="text-xs text-gray-500 font-medium">(#{{ $locker->locker_code }})</span></p>
                 
                 <p class="text-[11px] text-gray-500 font-medium mt-0.5">
-                    <i class="fa-solid fa-location-dot mr-1 text-gray-400"></i>{{ $locker->location }} <span class="mx-1">•</span> RM{{ number_format($locker->hourly_rate, 2) }}/hr
+                    <i class="fa-solid fa-location-dot mr-1 text-gray-400"></i>{{ $locker->location }} <span class="mx-1">•</span> RM{{ number_format($locker->rate, 2) }}/hr
                 </p>
             </div>
         </div>

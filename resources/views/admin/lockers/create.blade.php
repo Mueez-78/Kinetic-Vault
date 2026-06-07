@@ -44,11 +44,8 @@
                     <input type="text" name="location" required placeholder="e.g., Level 1, Block A" class="w-full px-4 py-3 bg-white border border-gray-200 rounded-xl text-[13px] font-medium text-gray-900 focus:outline-none focus:border-[#2F65FF]">
                 </div>
 
-                <!-- Hourly Rate -->
-                <div>
-                    <label class="block text-[12px] font-bold text-gray-900 mb-1.5">Hourly Rate (RM)</label>
-                    <input type="number" step="0.01" name="hourly_rate" required placeholder="e.g., 2.50" class="w-full px-4 py-3 bg-white border border-gray-200 rounded-xl text-[13px] font-medium text-gray-900 focus:outline-none focus:border-[#2F65FF]">
-                </div>
+                
+                
 
                 <!-- Submit Button -->
                 <div class="pt-2">

@@ -85,7 +85,7 @@
                                     @endif
                                 </div>
                                 <p class="text-[11px] text-gray-400">{{ $locker->location }} •
-                                    RM{{ number_format($locker->hourly_rate, 2) }}/hr</p>
+                                    RM{{ number_format($locker->rate, 2) }}/hr</p>
                             </div>
                         </div>
 
@@ -178,6 +178,7 @@
                                                 </option>
                                                 <option value="Large" {{ $locker->size == 'Large' ? 'selected' : '' }}>Large
                                                 </option>
+                                                
                                             </select>
                                             <div class="absolute inset-y-0 right-4 flex items-center pointer-events-none">
                                                 <i class="fa-solid fa-chevron-down text-gray-400 text-[10px]"></i>
@@ -191,12 +192,7 @@
                                             class="w-full px-4 py-3 bg-white border border-gray-200 rounded-xl text-[13px] font-medium text-gray-900 focus:outline-none focus:border-[#2F65FF]">
                                     </div>
 
-                                    <div>
-                                        <label class="block text-[12px] font-bold text-gray-900 mb-1.5">Hourly Rate (RM)</label>
-                                        <input type="number" step="0.01" name="hourly_rate" value="{{ $locker->hourly_rate }}"
-                                            required
-                                            class="w-full px-4 py-3 bg-white border border-gray-200 rounded-xl text-[13px] font-medium text-gray-900 focus:outline-none focus:border-[#2F65FF]">
-                                    </div>
+                                    
 
                                     <div class="pt-2">
                                         <button type="submit"

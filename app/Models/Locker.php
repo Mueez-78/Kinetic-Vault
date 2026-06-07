@@ -25,4 +25,16 @@ public function rentals()
 {
     return $this->hasMany(Rental::class);
 }
+
+public function getRateAttribute()
+{
+    $prices = [
+        'Small'  => 4.00,
+        'Medium' => 6.00,
+        'Large'  => 8.00
+    ];
+    
+    // Ini akan return harga ikut saiz. Kalau saiz pelik, dia return 6.00
+    return $prices[$this->size] ?? 6.00;
+}
 }

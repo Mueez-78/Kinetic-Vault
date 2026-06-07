@@ -70,27 +70,22 @@ class LockerController extends Controller
 
     // Function to save a new locker from Admin
     public function store(Request $request)
-    {
-        // 1. Validate the submitted data
-        $validated = $request->validate([
-            'locker_code' => 'required|unique:lockers,locker_code', 
-            'size'        => 'required',
-            'location'    => 'required',
-            'hourly_rate' => 'required|numeric',
-        ]);
+{
+    $validated = $request->validate([
+        'locker_code' => 'required|unique:lockers,locker_code', 
+        'size'        => 'required',
+        'location'    => 'required',
+    ]);
 
-        // 2. Save to the database using the Model
-        Locker::create([
-            'locker_code' => $validated['locker_code'],
-            'size'        => $validated['size'],
-            'location'    => $validated['location'],
-            'hourly_rate' => $validated['hourly_rate'],
-            'status'      => 'Available', // Set default to Available
-        ]);
+    Locker::create([
+        'locker_code' => $validated['locker_code'],
+        'size'        => $validated['size'],
+        'location'    => $validated['location'],
+        'status'      => 'Available',
+    ]);
 
-        // 3. Return to the admin locker page with a success message
-        return redirect('/admin/lockers')->with('success', 'New locker added successfully!');
-    }
+    return redirect('/admin/lockers')->with('success', 'New locker added successfully!');
+}
 
     // Function to toggle Maintenance status
     public function toggleMaintenance($id)
@@ -320,29 +315,23 @@ class LockerController extends Controller
 
     // Edit Locker (ADMIN)
     public function update(Request $request, $id)
-    {
-        // Data validation
-        $request->validate([
-            'locker_code' => 'required|string|max:255',
-            'size' => 'required|string',
-            'location' => 'required|string|max:255',
-            'hourly_rate' => 'required|numeric|min:0',
-        ]);
+{
+    $request->validate([
+        'locker_code' => 'required|string|max:255',
+        'size'        => 'required|string',
+        'location'    => 'required|string|max:255',
+    ]);
 
-        // Find locker in database
-        $locker = Locker::findOrFail($id);
+    $locker = Locker::findOrFail($id);
 
-        // Update data
-        $locker->update([
-            'locker_code' => $request->locker_code,
-            'size' => $request->size,
-            'location' => $request->location,
-            'hourly_rate' => $request->hourly_rate,
-        ]);
+    $locker->update([
+        'locker_code' => $request->locker_code,
+        'size'        => $request->size,
+        'location'    => $request->location,
+    ]);
 
-        // Back to page with successful message
-        return redirect()->back()->with('success', 'Locker details updated successfully!');
-    }
+    return redirect()->back()->with('success', 'Locker details updated successfully!');
+}
 
     public function finishRental($id)
     {
@@ -552,7 +541,7 @@ class LockerController extends Controller
         $extendHours = (int) $request->extend_hours;
         
         // Calculate the amount to pay (Hourly Rate x Additional Hours)
-        $totalPrice = $rental->locker->hourly_rate * $extendHours;
+        $totalPrice = $rental->locker->rate * $extendHours;
 
         // Create a new Payment record for this extension
         $payment = new Payment();
