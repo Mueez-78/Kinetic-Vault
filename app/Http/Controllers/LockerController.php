@@ -162,7 +162,7 @@ class LockerController extends Controller
         ]);
 
         // Capture the duration and total price from the form
-        $duration = (int) $request->duration; 
+        $duration = (float) $request->duration;
         $totalPrice = $request->total_price;
 
         return view('user.billing.checkout', compact('locker', 'duration', 'totalPrice'));
@@ -192,7 +192,8 @@ class LockerController extends Controller
         $rental->locker_id = $locker->id;
         $rental->status = 'Pending';
         $rental->start_time = now();
-        $rental->end_time = now()->addHours((int)$duration); // Add int also to avoid laravel error
+        $rental->end_time = now()->addMinutes((int)($request->duration * 60));
+        //$rental->end_time = now()->addHours((int)$duration); // Add int also to avoid laravel error
         $rental->save();
 
         // 3. Save Payment record (Status: Pending)

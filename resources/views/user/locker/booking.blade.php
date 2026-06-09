@@ -65,8 +65,8 @@
                     <i class="fa-solid fa-minus text-[13px]"></i>
                 </button>
                 <div class="text-gray-900 flex items-baseline gap-1.5">
-                    <span id="durationDisplay" class="text-[22px] font-bold">1</span> <span class="text-[13px] font-semibold text-[#777587]">hours</span>
-                </div>
+    <span id="durationDisplay" class="text-[22px] font-bold">1</span> <span id="durationLabel" class="text-[13px] font-semibold text-[#777587]">hours</span>
+</div>
                 <button type="button" onclick="changeDuration(1)" class="w-9 h-9 flex items-center justify-center bg-white rounded-[10px] text-gray-700 hover:text-black border border-[#E0E0E0] shadow-sm transition active:scale-95">
                     <i class="fa-solid fa-plus text-[13px]"></i>
                 </button>
@@ -142,12 +142,15 @@
 </div>
 
 <script>
-    // Ditukar kepada hourly_rate dan ditambah ?? 0 sebagai ciri keselamatan
+    // Changed to hourly_rate and added ?? 0 as a safety measure
     const hourlyRate = {{ $locker->hourly_rate ?? 0 }};
     const discountAmount = {{ session('applied_voucher') ? session('applied_voucher')['discount'] : 0 }};
     let currentDuration = 1;
+    
+    // Define the exact demo duration (16 minutes out of 60 minutes)
+    const DEMO_DURATION = 16 / 60; 
 
-    // New function to control the button colors
+    // New function to control the preset button colors
     function updateActiveButton() {
         // List of available preset buttons (1, 2, 4, 6)
         const presetButtons = [1, 2, 4, 6];
@@ -172,12 +175,22 @@
         }
     }
 
+    // UPDATED SECTION FOR 16-MINUTE DEMO ---
     function updateUI() {
-        document.getElementById('durationDisplay').innerText = currentDuration;
+        // Display 16 mins if the value is the Demo Duration
+        if (currentDuration === DEMO_DURATION) {
+            document.getElementById('durationDisplay').innerText = "16";
+            document.getElementById('durationLabel').innerText = "mins (Demo)";
+        } else {
+            document.getElementById('durationDisplay').innerText = currentDuration;
+            document.getElementById('durationLabel').innerText = "hours";
+        }
+        
         document.getElementById('inputDuration').value = currentDuration;
         
         let total = (currentDuration * hourlyRate) - discountAmount;
         
+        // Ensure total price doesn't go below 0
         if (total < 0) total = 0;
         
         document.getElementById('totalPriceDisplay').innerText = 'RM' + total.toFixed(2);
@@ -188,17 +201,28 @@
     }
 
     function changeDuration(amount) {
-        if (currentDuration + amount >= 1) { 
+        if (currentDuration === 1 && amount === -1) {
+            // FYP DEMO PHASE: Drop to 16 minutes
+            currentDuration = DEMO_DURATION;
+        } else if (currentDuration === DEMO_DURATION && amount === 1) {
+            // Go back up to 1 hour
+            currentDuration = 1;
+        } else if (currentDuration === DEMO_DURATION && amount === -1) {
+            // Do nothing, 16 minutes is the minimum duration
+        } else if (currentDuration + amount >= 1) { 
+            // Normal hour calculation (1, 2, 3...)
             currentDuration += amount;
-            updateUI();
         }
+        updateUI();
     }
+    // --- END OF UPDATED SECTION ---
 
     function setDuration(amount) {
         currentDuration = amount;
         updateUI();
     }
 
+    // Initialize the UI on page load
     updateUI();
 </script>
 @endsection
