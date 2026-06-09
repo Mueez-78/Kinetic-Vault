@@ -48,7 +48,7 @@
                         <p class="text-[13px] font-medium tracking-tight">{{ $locker->location }}</p>
                     </div>
                     <div>
-                        <p class="text-gray-900"><span class="font-bold text-[#2F65FF] text-[15px]">RM{{ number_format($locker->rate, 2) }}</span><span class="text-[11px] text-[#777587] font-semibold">/hour</span></p>
+                        <p class="text-gray-900"><span class="font-bold text-[#2F65FF] text-[15px]">RM{{ number_format($locker->hourly_rate, 2) }}</span><span class="text-[11px] text-[#777587] font-semibold">/hour</span></p>
                     </div>
                 </div>
             </div>
@@ -73,10 +73,10 @@
             </div>
 
             <div class="grid grid-cols-4 gap-2.5">
-                <button type="button" onclick="setDuration(1)" class="py-2.5 bg-white border border-[#E0E0E0] rounded-[10px] text-[13px] font-semibold text-[#777587] hover:bg-[#2F65FF] hover:text-white hover:border-[#2F65FF] transition">1h</button>
-                <button type="button" onclick="setDuration(2)" class="py-2.5 bg-white border border-[#E0E0E0] rounded-[10px] text-[13px] font-semibold text-[#777587] hover:bg-[#2F65FF] hover:text-white hover:border-[#2F65FF] transition">2h</button>
-                <button type="button" onclick="setDuration(4)" class="py-2.5 bg-white border border-[#E0E0E0] rounded-[10px] text-[13px] font-semibold text-[#777587] hover:bg-[#2F65FF] hover:text-white hover:border-[#2F65FF] transition">4h</button>
-                <button type="button" onclick="setDuration(6)" class="py-2.5 bg-white border border-[#E0E0E0] rounded-[10px] text-[13px] font-semibold text-[#777587] hover:bg-[#2F65FF] hover:text-white hover:border-[#2F65FF] transition">6h</button>
+                <button type="button" id="btn-1" onclick="setDuration(1)" class="py-2.5 bg-white border border-[#E0E0E0] rounded-[10px] text-[13px] font-semibold text-[#777587] hover:bg-[#2F65FF] hover:text-white hover:border-[#2F65FF] transition">1h</button>
+                <button type="button" id="btn-2" onclick="setDuration(2)" class="py-2.5 bg-white border border-[#E0E0E0] rounded-[10px] text-[13px] font-semibold text-[#777587] hover:bg-[#2F65FF] hover:text-white hover:border-[#2F65FF] transition">2h</button>
+                <button type="button" id="btn-4" onclick="setDuration(4)" class="py-2.5 bg-white border border-[#E0E0E0] rounded-[10px] text-[13px] font-semibold text-[#777587] hover:bg-[#2F65FF] hover:text-white hover:border-[#2F65FF] transition">4h</button>
+                <button type="button" id="btn-6" onclick="setDuration(6)" class="py-2.5 bg-white border border-[#E0E0E0] rounded-[10px] text-[13px] font-semibold text-[#777587] hover:bg-[#2F65FF] hover:text-white hover:border-[#2F65FF] transition">6h</button>
             </div>
         </div>
 
@@ -111,7 +111,7 @@
             <div class="space-y-3 mb-5">
                 <div class="flex justify-between items-center text-[13px]">
                     <span class="text-[#777587] font-semibold">Base Price / hour</span>
-                    <span class="text-gray-900 font-bold">RM{{ number_format($locker->rate, 2) }}</span>
+                    <span class="text-gray-900 font-bold">RM{{ number_format($locker->hourly_rate, 2) }}</span>
                 </div>
                 <div class="flex justify-between items-center text-[13px]">
                     <span class="text-amber-500 font-semibold">Voucher Discount</span>
@@ -142,9 +142,35 @@
 </div>
 
 <script>
-    const hourlyRate = {{ $locker->rate }};
+    // Ditukar kepada hourly_rate dan ditambah ?? 0 sebagai ciri keselamatan
+    const hourlyRate = {{ $locker->hourly_rate ?? 0 }};
     const discountAmount = {{ session('applied_voucher') ? session('applied_voucher')['discount'] : 0 }};
     let currentDuration = 1;
+
+    // New function to control the button colors
+    function updateActiveButton() {
+        // List of available preset buttons (1, 2, 4, 6)
+        const presetButtons = [1, 2, 4, 6];
+        
+        presetButtons.forEach(val => {
+            let btn = document.getElementById('btn-' + val);
+            if(btn) {
+                // 1. Remove active color (blue) from all buttons
+                btn.classList.remove('bg-[#2F65FF]', 'text-white', 'border-[#2F65FF]');
+                // 2. Revert to original color (white/gray)
+                btn.classList.add('bg-white', 'text-[#777587]', 'border-[#E0E0E0]');
+            }
+        });
+
+        // 3. Apply color ONLY to the currently selected button
+        let activeBtn = document.getElementById('btn-' + currentDuration);
+        if(activeBtn) {
+            // Remove original color
+            activeBtn.classList.remove('bg-white', 'text-[#777587]', 'border-[#E0E0E0]');
+            // Apply blue color
+            activeBtn.classList.add('bg-[#2F65FF]', 'text-white', 'border-[#2F65FF]');
+        }
+    }
 
     function updateUI() {
         document.getElementById('durationDisplay').innerText = currentDuration;
@@ -156,6 +182,9 @@
         
         document.getElementById('totalPriceDisplay').innerText = 'RM' + total.toFixed(2);
         document.getElementById('inputTotalPrice').value = total.toFixed(2);
+
+        // Call the button color function here every time the UI updates
+        updateActiveButton();
     }
 
     function changeDuration(amount) {
