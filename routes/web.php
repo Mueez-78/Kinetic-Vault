@@ -253,6 +253,11 @@ Route::prefix('admin')->group(function () {
     // ADMIN OVERRIDE: Force Unlock Locker
     Route::post('/lockers/{id}/unlock', [LockerController::class, 'adminUnlock']);
 
+    // ADMIN OVERRIDE: Force Reset Locker to Available & End Active Rental
+    Route::post('/lockers/{id}/force-available', [LockerController::class, 'forceAvailable']);
+
+
+
     // Tambahkan ini di dalam group prefix('admin')
 Route::get('/settings', [SettingsController::class, 'index'])->name('admin.settings');
 Route::post('/settings/update', [SettingsController::class, 'update'])->name('admin.settings.update');

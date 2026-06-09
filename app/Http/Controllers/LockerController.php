@@ -796,5 +796,34 @@ public function updatePricing(Request $request)
 
     // Redirect back with a success message.
     return redirect()->back()->with('success', 'Prices for all locker types have been updated!');
+
 }
+    // ADMIN OVERRIDE: FORCE RESET TO AVAILABLE
+    public function forceAvailable($id)
+    {
+        // 1. Cari loker fizikal berdasarkan ID
+        $locker = Locker::findOrFail($id);
+
+        // 2. Cari sebarang penyewaan (Rental) yang masih tersangkut (Active/Overdue) pada loker ini
+        $activeRental = Rental::where('locker_id', $id)
+                            ->whereIn('status', ['Active', 'Overdue'])
+                            ->first();
+
+        // 3. Jika ada penyewaan tersangkut, paksa ia tamat (Completed)
+        if ($activeRental) {
+            $activeRental->update(['status' => 'Completed']);
+        }
+
+        // 4. Ubah status loker kembali kepada Available dan buang sebarang tempahan (reserved)
+        $locker->update([
+            'status' => 'Available',
+            'reserved_until' => null
+        ]);
+
+        // 5. Rekodkan tindakan ini di dalam Audit Log (Untuk keselamatan)
+        \App\Models\AuditLog::record('Admin Override', 'Admin forcefully reset Locker #' . $locker->locker_code . ' to Available and terminated its active rental.');
+
+        // 6. Kembali ke halaman Admin dengan mesej berjaya
+        return redirect()->back()->with('success', 'Locker #' . $locker->locker_code . ' has been forcefully reset to Available.');
+    }
 }
