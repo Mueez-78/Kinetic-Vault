@@ -111,16 +111,18 @@
                                     </button>
                                 </form>
 
-                                <!-- Force Reset to Available -->
-                                <form action="/admin/lockers/{{ $locker->id }}/force-available" method="POST"
-                                    onsubmit="return confirm('Are you sure you want to force reset this locker? This will immediately end any active user rentals.');">
-                                    @csrf
-                                    <button type="submit"
-                                        class="w-full text-left px-4 py-2.5 text-[13px] font-medium text-gray-700 hover:bg-gray-50 flex items-center gap-3 transition">
-                                        <i class="fa-solid fa-rotate-left text-gray-500 text-[14px] w-4 text-center"></i>
-                                        Reset to Available
-                                    </button>
-                                </form>
+                                @if($locker->status !== 'Available')
+                                    <!-- Force Reset to Available -->
+                                    <form action="/admin/lockers/{{ $locker->id }}/force-available" method="POST"
+                                        onsubmit="return confirm('Are you sure you want to force reset this locker? This will immediately end any active user rentals.');">
+                                        @csrf
+                                        <button type="submit"
+                                            class="w-full text-left px-4 py-2.5 text-[13px] font-medium text-gray-700 hover:bg-gray-50 flex items-center gap-3 transition">
+                                            <i class="fa-solid fa-rotate-left text-gray-500 text-[14px] w-4 text-center"></i>
+                                            Reset to Available
+                                        </button>
+                                    </form>
+                                @endif
 
                                 <!-- Form Set Maintenance -->
                                 <form action="/admin/lockers/{{ $locker->id }}/maintenance" method="POST">
