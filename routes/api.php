@@ -73,3 +73,9 @@ Route::post('/locker-battery/{id}', function (Illuminate\Http\Request $request, 
     
     return response()->json(['status' => 'error'], 400);
 });
+
+/**
+ * 4. Receive Hardware Status (e.g., Door Closed from Reed Switch)
+ * The ESP32 will send a POST request here when the physical door is closed.
+ */
+Route::post('/locker-hardware-status', [App\Http\Controllers\LockerController::class, 'updateHardwareStatus']);
