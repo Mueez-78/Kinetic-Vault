@@ -350,7 +350,8 @@ class LockerController extends Controller
 
     public function finishRental($id)
     {
-        $rental = Rental::findOrFail($id);
+        // Find the rental record and include the locker data
+        $rental = Rental::with('locker')->findOrFail($id);
         
         // Ensure only the owner of this rental can finish it
         if($rental->user_id !== auth()->id()){
@@ -363,12 +364,19 @@ class LockerController extends Controller
         // 2. Update locker status back to Available
         $rental->locker->update(['status' => 'Available']);
 
+        // --- NEW: RECORD ACTIVITY FOR HOME DASHBOARD ---
+        \App\Models\Notification::create([
+            'user_id' => auth()->id(),
+            'title' => 'Rental Completed',
+            'message' => 'You have finished using Locker #' . $rental->locker->locker_code . '. Thank you!',
+            'type' => 'Action',
+            'is_read' => 0
+        ]);
+
         return redirect('/home')->with('success', 'Thank you! Your locker is now available for others.');
     }
 
-    /// ==========================================
     // FUNCTION 1: SEND TO TOYYIBPAY (PENALTY)
-    // ==========================================
     public function processPenalty(Request $request)
     {
         $rental_id = $request->rental_id;
@@ -738,6 +746,15 @@ class LockerController extends Controller
             $locker = $rental->locker;
             $locker->door_action = 'OPEN';
             $locker->save();
+            
+            // --- NEW: RECORD ACTIVITY FOR HOME DASHBOARD ---
+            \App\Models\Notification::create([
+                'user_id' => auth()->id(),
+                'title' => 'Locker Unlocked',
+                'message' => 'You have manually unlocked Locker #' . $locker->locker_code . ' from the dashboard.',
+                'type' => 'Action',
+                'is_read' => 0
+            ]);
             
             return back()->with('success', 'Success! The locker is being opened. Please pull your locker door now.');
         }
