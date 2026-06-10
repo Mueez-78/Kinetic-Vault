@@ -844,4 +844,44 @@ public function updatePricing(Request $request)
         // 6. Kembali ke halaman Admin dengan mesej berjaya
         return redirect()->back()->with('success', 'Locker #' . $locker->locker_code . ' has been forcefully reset to Available.');
     }
+    // API FOR ESP32 (HARDWARE TRIGGER)
+    public function updateHardwareStatus(Request $request)
+    {
+        try {
+            $lockerCode = $request->input('locker_code');
+            $doorStatus = $request->input('door_status');
+
+            $locker = Locker::where('locker_code', $lockerCode)->first();
+
+            if (!$locker) {
+                return response()->json(['status' => 'error', 'message' => 'Locker not found'], 404);
+            }
+
+            if ($doorStatus === 'CLOSED') {
+                $rental = Rental::where('locker_id', $locker->id)
+                                ->whereIn('status', ['Active', 'Overdue'])
+                                ->first();
+
+                if ($rental) {
+                    \App\Models\Notification::create([
+                        'user_id' => $rental->user_id,
+                        'title' => 'Locker Locked',
+                        'message' => 'Locker #' . $locker->locker_code . ' has been securely locked.',
+                        'type' => 'Action',
+                        'is_read' => 0
+                    ]);
+                }
+            }
+
+            return response()->json(['status' => 'success', 'message' => 'Hardware status updated and recorded successfully'], 200);
+
+        } catch (\Exception $e) {
+            // TANGKAP ERROR DAN HANTAR KE ESP32
+            return response()->json([
+                'status' => 'error', 
+                'message' => 'Laravel Error: ' . $e->getMessage(),
+                'line' => $e->getLine()
+            ], 500);
+        }
+    }
 }
