@@ -207,33 +207,28 @@
         @forelse($recentActivities ?? [] as $activity)
             {{-- Check if $activity is a valid object before accessing properties --}}
             @if(isset($activity) && is_object($activity))
-                @php
-                    // Set safe default values
-                    $title = $activity->title ?? 'Recent Update';
-                    $createdAt = $activity->created_at;
-                    
-                    // Logic for Icon and Background Color
-                    $icon = 'fa-bell';
-                    $bgClass = 'bg-gray-100 text-gray-500';
-                    
-                    $titleLower = strtolower($title);
-
-                    if (str_contains($titleLower, 'unlock') || str_contains($titleLower, 'open') || str_contains($titleLower, 'cleared')) {
-                        $icon = 'fa-unlock-keyhole';
-                        $bgClass = 'bg-gray-100 text-gray-700';
-                    } elseif (str_contains($titleLower, 'extend') || str_contains($titleLower, 'time')) {
-                        $icon = 'fa-clock';
-                        $bgClass = 'bg-indigo-100 text-indigo-500';
-                    } elseif (str_contains($titleLower, 'payment') || str_contains($titleLower, 'penalty')) {
-                        $icon = 'fa-bolt';
-                        $bgClass = 'bg-blue-100 text-[#2F65FF]';
-                    }
-                @endphp
-
                 <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-gray-100 flex items-center gap-4 hover:shadow-md transition">
-                    <div class="w-11 h-11 rounded-full {{ $bgClass }} flex items-center justify-center shrink-0">
-                        <i class="fa-solid {{ $icon }} text-[15px]"></i>
+                    
+                    <div class="flex-shrink-0 flex items-center justify-center w-[22px]">
+                        @php
+                            $title = $activity->title ?? 'Recent Update';
+                            $createdAt = $activity->created_at;
+                            $titleLower = strtolower($title);
+                        @endphp
+
+                        @if(str_contains($titleLower, 'unlock') || str_contains($titleLower, 'open'))
+                            <img src="{{ asset('images/unlock.png') }}" alt="Unlock Icon" class="w-[22px] h-[22px] object-contain">
+                        @elseif(str_contains($titleLower, 'locked'))
+                            <img src="{{ asset('images/lock.png') }}" alt="Lock Icon" class="w-[22px] h-[22px] object-contain">
+                        @elseif(str_contains($titleLower, 'payment') || str_contains($titleLower, 'penalty') || str_contains($titleLower, 'cleared') || str_contains($titleLower, 'completed'))
+                            <i class="fa-regular fa-circle-check text-[22px] text-gray-800"></i>
+                        @elseif(str_contains($titleLower, 'extend') || str_contains($titleLower, 'time'))
+                            <i class="fa-regular fa-clock text-[22px] text-gray-800"></i>
+                        @else
+                            <i class="fa-regular fa-bell text-[22px] text-gray-800"></i>
+                        @endif
                     </div>
+
                     <div class="flex-1">
                         <h4 class="font-bold text-gray-900 text-[13px]">{{ $title }}</h4>
                         {{-- Safely handle date formatting --}}

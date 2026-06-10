@@ -65,7 +65,11 @@
                              <i class="fa-solid fa-triangle-exclamation text-[22px] text-red-500"></i> 
                              @break
                          @default 
-                             <i class="fa-regular fa-bell text-[22px] text-gray-800"></i>
+                             @if(str_contains(strtolower($noti->title), 'unlock') || str_contains(strtolower($noti->title), 'open'))
+                                 <img src="{{ asset('images/unlock.png') }}" alt="Unlock Icon" class="w-[22px] h-[22px] object-contain">
+                             @else
+                                 <img src="{{ asset('images/lock.png') }}" alt="Lock Icon" class="w-[22px] h-[22px] object-contain">
+                             @endif
                      @endswitch
                  </div>
                  
