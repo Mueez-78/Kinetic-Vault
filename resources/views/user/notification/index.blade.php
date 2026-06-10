@@ -112,14 +112,39 @@
         } else {
             markReadBtn.style.display = 'block';
             markReadBtn.onclick = function() {
-                // Disabled button to prevent double click
+                // Disable button to prevent double submission
                 this.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Processing...';
                 this.disabled = true;
                 
-                fetch("{{ url('/notifications/mark-read') }}/" + id, {
+                // 1. Use relative path starting with '/' to avoid HTTP/HTTPS mixed content issues on VPS
+                fetch("/notifications/mark-read/" + id, {
                     method: 'POST',
-                    headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}', 'Content-Type': 'application/json' }
-                }).then(() => window.location.reload());
+                    headers: { 
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}', 
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json' // Inform Laravel that this is an AJAX request
+                    }
+                })
+                .then(response => {
+                    // 2. Check if the server returns an error (e.g., 500 Server Error or 419 Page Expired)
+                    if (!response.ok) {
+                        throw new Error('Server error: ' + response.status);
+                    }
+                    return response.json(); // Or leave empty if no data is returned
+                })
+                .then(() => {
+                    // 3. Reload the page only if the request is successful
+                    window.location.reload();
+                })
+                .catch(error => {
+                    // 4. Catch errors so the button doesn't get stuck indefinitely
+                    console.error('Fetch Error:', error);
+                    alert('Failed to update status. Please check the error console.');
+                    
+                    // Revert the button to its original state so the user can try again
+                    this.innerHTML = 'Mark as Read';
+                    this.disabled = false;
+                });
             };
         }
         
