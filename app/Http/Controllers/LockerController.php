@@ -362,7 +362,10 @@ class LockerController extends Controller
         $rental->update(['status' => 'Completed']);
 
         // 2. Update locker status back to Available
-        $rental->locker->update(['status' => 'Available']);
+        $rental->locker->update([
+            'status' => 'Available',
+            'door_action' => 'COMPLETED'
+            ]);
 
         // --- NEW: RECORD ACTIVITY FOR HOME DASHBOARD ---
         \App\Models\Notification::create([

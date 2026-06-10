@@ -32,7 +32,8 @@ Route::get('/locker-status/{id}', function ($id) {
         'status' => 'success',
         'data' => [
             'locker_id' => $locker->id,
-            'action' => $locker->door_action 
+            'action' => $locker->door_action,
+            'locker_status' => strtoupper($locker->status)
         ]
     ], 200);
 });
