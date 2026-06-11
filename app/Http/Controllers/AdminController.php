@@ -44,7 +44,7 @@ class AdminController extends Controller
         // -----------------------------------------------------------
         // 5. FETCH REAL-TIME IOT DATA FOR LOCKER 1 (NEW CODE)
         // -----------------------------------------------------------
-        $locker1 = Locker::find(1); 
+        $locker1 = Locker::find(3); 
         
         // Let's assume a full battery is 13.8V and dead is 10.5V. 
         // We calculate the percentage.
