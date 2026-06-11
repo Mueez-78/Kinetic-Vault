@@ -86,7 +86,8 @@ class LockerController extends Controller
         'locker_code' => $validated['locker_code'],
         'size'        => $validated['size'],
         'location'    => $validated['location'],
-        'rate'        => $rate, // Simpan harga dari DB
+        'rate'        => $rate, // 
+        'hourly_rate' => $rate,
         'status'      => 'Available',
     ]);
 

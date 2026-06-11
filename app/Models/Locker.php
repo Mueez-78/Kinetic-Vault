@@ -14,7 +14,8 @@ class Locker extends Model
         'status',
         'location',
         'size',
-        'rate', // Pastikan guna 'rate' bukan 'hourly_rate' kalau itu yang anda guna dalam migration
+        'rate', 
+        'hourly_rate',
         'door_action',
         'reserved_until',
         'battery_voltage',
