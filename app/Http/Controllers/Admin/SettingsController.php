@@ -12,8 +12,8 @@ class SettingsController extends Controller
 {
     $settings = Setting::firstOrCreate(['id' => 1]);
     
-    // Semak sama ada terdapat loker dalam status 'Available'
-    // Jika ada yang available, bermakna kita nak "Set to Maintenance"
+    // Check if there are lockers in 'Available' status
+    // If there is an available locker, it means we want to "Set to Maintenance"
     $hasAvailable = \App\Models\Locker::where('status', 'Available')->exists();
     
     return view('admin.settings.index', compact('settings', 'hasAvailable'));
@@ -23,7 +23,7 @@ class SettingsController extends Controller
 {
     $settings = Setting::first();
 
-    // Kemaskini table settings (buang auto_maintenance dari sini)
+    // Update settings table (remove auto_maintenance from here)
     $settings->update([
         'notify_new_reports' => $request->has('notify_new_reports'),
         'notify_payments' => $request->has('notify_payments'),
@@ -32,8 +32,8 @@ class SettingsController extends Controller
         'auto_penalty' => $request->has('auto_penalty'),
     ]);
 
-    // PADAMKAN (atau komenkan) keseluruhan blok "3. Logik Automatik" 
-    // kerana fungsi tersebut sudah tidak lagi digunakan.
+    // DELETE (or comment out) the entire "3. Automatic Logic" block 
+    // because that function is no longer used.
     
     return back()->with('success', 'Settings updated successfully.');
 }
@@ -43,11 +43,11 @@ public function toggleAllMaintenance(Request $request)
     $hasAvailable = \App\Models\Locker::where('status', 'Available')->exists();
 
     if ($hasAvailable) {
-        // Tukar semua Available kepada Maintenance
+        // Change all Available to Maintenance
         \App\Models\Locker::where('status', 'Available')->update(['status' => 'Maintenance']);
         $msg = 'All lockers are now in Maintenance.';
     } else {
-        // Tukar semua Maintenance kembali kepada Available
+        // Change all Maintenance back to Available
         \App\Models\Locker::where('status', 'Maintenance')->update(['status' => 'Available']);
         $msg = 'All lockers are now Available.';
     }

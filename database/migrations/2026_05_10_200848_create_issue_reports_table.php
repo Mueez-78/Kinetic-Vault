@@ -14,26 +14,19 @@ return new class extends Migration
         Schema::create('issue_reports', function (Blueprint $table) {
             $table->id();
             
-            // 1. Siapa yang buat report?
+            // 1. Who made the report?
             $table->foreignId('user_id')->constrained()->onDelete('cascade');
-
             $table->foreignId('locker_id')->nullable()->constrained()->onDelete('set null');
-            
-            // 2. Kategori masalah (Physical Damage, Payment Issue, dll)
+            // 2. Issue category (Physical Damage, Payment Issue, etc.)
             $table->string('category'); 
-            
-            // 3. Huraian masalah daripada user
+            // 3. Problem description from the user
             $table->text('description');
-            
-            // 4. Bukti gambar (simpan path fail)
+            // 4. Image proof (save file path)
             $table->string('attachment_path')->nullable(); 
-            
-            // 5. Status report (Sangat penting untuk tab kat Admin Dashboard)
+            // 5. Report status (Very important for the tab on the Admin Dashboard)
             $table->string('status')->default('pending'); 
-
-            // 6. Ruangan untuk admin balas
+            // 6. Space for admin reply
             $table->text('admin_reply')->nullable();
-            
             $table->timestamps(); 
         });
     }

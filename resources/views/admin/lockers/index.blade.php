@@ -39,7 +39,7 @@
                     class="w-full pl-11 pr-4 py-3 bg-white border border-gray-200 rounded-xl shadow-sm focus:outline-none focus:border-[#2F65FF] text-[13px] font-medium">
             </div>
 
-            <!-- Summary Cards (DATA DINAMIK) -->
+            <!-- Summary Cards -->
             <div class="flex gap-3 mb-6">
                 <div
                     class="bg-white flex-1 py-4 rounded-[16px] shadow-sm border border-gray-100 flex flex-col items-center justify-center">
@@ -58,7 +58,7 @@
                 </div>
             </div>
 
-            <!-- Locker List (LOOPING DATA SEBENAR) -->
+            <!-- Locker List -->
             <div class="space-y-3 pb-6">
 
                 @forelse($lockers as $locker)
@@ -75,7 +75,7 @@
                                     <span
                                         class="px-2 py-0.5 bg-gray-100 text-gray-500 text-[9px] font-bold rounded-md">{{ $locker->size }}</span>
 
-                                    <!-- Warna Status Dinamik -->
+                                  
                                     @if($locker->status == 'Available')
                                         <span class="text-gray-900 text-[10px] font-bold ml-1">Available</span>
                                     @elseif($locker->status == 'Occupied')
@@ -100,7 +100,7 @@
                             <div id="menu-{{ $locker->id }}"
                                 class="dropdown-menu hidden absolute right-0 mt-2 w-48 bg-white rounded-xl shadow-[0_4px_20px_-4px_rgba(0,0,0,0.1)] border border-gray-100 z-40 py-2">
 
-                                <!-- Remote Unlock (Kekal sebagai butang biasa buat masa ni) -->
+                                <!-- Remote Unlock  -->
                                 <form action="/admin/lockers/{{ $locker->id }}/unlock" method="POST"
                                     onsubmit="return confirm('Are you sure you want to force unlock this locker?');">
                                     @csrf
@@ -157,7 +157,7 @@
                             </div>
                         </div>
                     </div>
-                    <!-- Edit Locker Modal (Unik untuk setiap loker) -->
+                    <!-- Edit Locker Modal-->
                     <div id="editLockerModal-{{ $locker->id }}"
                         class="hidden fixed inset-0 bg-black/40 z-[60] flex items-center justify-center px-4 backdrop-blur-sm transition-opacity">
                         <div class="bg-white w-full max-w-[340px] rounded-[20px] shadow-2xl relative border border-gray-200">
@@ -218,7 +218,7 @@
                         </div>
                     </div>
                 @empty
-                    <!-- Keluar jika database kosong -->
+                    <!-- Display If Dataabse Null -->
                     <div class="bg-white border border-dashed border-gray-300 rounded-2xl p-8 text-center">
                         <div
                             class="w-12 h-12 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-3 text-gray-400">
@@ -236,7 +236,7 @@
 
         </div>
 
-        <!-- SCRIPT UNTUK MODAL & DROPDOWN MENU -->
+    
         <script>
             function openModal() {
                 document.getElementById('addLockerModal').classList.remove('hidden');
@@ -268,9 +268,7 @@
             });
 
             function openEditModal(id) {
-                // Tutup menu dropdown dahulu
                 document.querySelectorAll('.dropdown-menu').forEach(el => el.classList.add('hidden'));
-                // Buka modal edit
                 document.getElementById('editLockerModal-' + id).classList.remove('hidden');
             }
 

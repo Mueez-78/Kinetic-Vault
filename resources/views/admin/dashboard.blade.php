@@ -73,20 +73,18 @@
     <div class="mb-10">
         <div class="flex justify-between items-center mb-3">
             <h3 class="font-bold text-gray-900 text-[15px]">Locker Utilization</h3>
-            <!-- Tukar 54% -->
             <span class="px-2.5 py-1 bg-[#F4F7FF] text-[#2F65FF] text-[11px] font-bold rounded-md">{{ $utilizationPercentage }}%</span>
         </div>
         
         <!-- Progress Bar Segmented -->
         <div class="flex h-[10px] w-full rounded-full overflow-hidden mb-3">
-            <!-- Tukar style width -->
+            <!-- Change style width -->
             <div class="bg-[#2F65FF]" style="width: {{ $utilizationPercentage }}%"></div> 
             <div class="bg-[#EBF1FF]" style="width: {{ $availablePercentage }}%"></div> 
             <div class="bg-[#E0E0E0]" style="width: {{ $maintenancePercentage }}%"></div>  
         </div>
         
         <div class="flex justify-between items-center text-[11px] font-semibold text-[#777587]">
-            <!-- Tukar teks nombor statik -->
             <span class="flex items-center gap-1.5"><div class="w-1.5 h-1.5 rounded-full bg-[#2F65FF]"></div> {{ $totalOccupied }} occupied</span>
             <span class="flex items-center gap-1.5"><div class="w-1.5 h-1.5 rounded-full bg-[#EBF1FF]"></div> {{ $totalAvailable }} available</span>
             <span class="flex items-center gap-1.5"><div class="w-1.5 h-1.5 rounded-full bg-[#E0E0E0]"></div> {{ $totalMaintenance }} maintenance</span>
@@ -101,7 +99,7 @@
         </div>
         
         <div class="space-y-3">
-            <!-- Hardware 1 (LIVE DATA DARI ESP32 LOCKER 1) -->
+            <!-- Hardware 1 LIVE -->
             <div class="bg-white p-4 rounded-[16px] border border-[#E0E0E0] shadow-[0_2px_10px_-4px_rgba(0,0,0,0.03)] flex justify-between items-center">
                 <div>
                     <div class="flex items-center gap-2">
@@ -132,7 +130,7 @@
                 </div>
             </div>
 
-            <!-- Hardware 2 (STATIK) -->
+            <!-- Hardware 2 -->
             <div class="bg-white p-4 rounded-[16px] border border-[#E0E0E0] shadow-[0_2px_10px_-4px_rgba(0,0,0,0.03)] flex justify-between items-center">
                 <div>
                     <h4 class="font-bold text-gray-900 text-[14px]">ESP32-B</h4>

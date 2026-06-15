@@ -55,14 +55,14 @@ class URegisterController extends Controller
 {
     $user = auth()->user();
 
-    // 1. Sahkan data (Validasi)
+    // Validation
     $incomingFields = $request->validate([
         'username' => ['required', 'min:3', 'max:30', Rule::unique('users', 'username')->ignore($user->id)],
         'name' => ['required', 'min:3', 'max:50'], // Tambah validasi untuk Full Name
         'phone_number' => ['nullable', 'string', 'max:20'],
     ]);
 
-    // 2. Simpan ke database (Update kedua-dua Username dan Full Name)
+    // Store in Database
     $user->update([
         'username' => $incomingFields['username'],
         'name'     => $incomingFields['name'],

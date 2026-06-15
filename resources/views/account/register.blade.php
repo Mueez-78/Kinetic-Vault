@@ -1,15 +1,6 @@
 <!--<form action ='/register' method ='POST'>
     @csrf
 
-    <h3>Register for New User</h3>
-    <fieldset>
-    <legend>Register</legend>
-    <p>Fullname: <input type ='text' name ='name' ></p>
-    <p>Username: <input type = 'text' name ='username'></p>
-    <p>E-Mail: <input type = 'email' name = 'email'></p>
-    <p>Password: <input type ='password' name = 'password'></p>
-        <input type ='submit' name ='register' value = 'Register'>
-    </fieldset>
     
 </form>-->
 <!DOCTYPE html>

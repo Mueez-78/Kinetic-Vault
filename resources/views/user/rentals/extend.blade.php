@@ -1,6 +1,4 @@
 @extends('layouts.user')
-
-{{-- 1. Kita masukkan ikon anak panah dan teks Receipt sekali harung menggunakan flexbox --}}
 @section('page_title')
     <div class="flex items-center gap-3">
         <a href="/home" class="text-gray-900 hover:text-gray-600 transition inline-flex items-center">
@@ -9,9 +7,6 @@
         <span>Extend Time</span>
     </div>
 @endsection
-
-{{-- 2. Bahagian header_actions telah dipadam sepenuhnya supaya butang pangkah (X) hilang --}}
-
 @section('content')
 <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');

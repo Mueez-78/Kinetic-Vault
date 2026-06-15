@@ -23,7 +23,7 @@
 
     <div class="space-y-4">
     @forelse($reports as $report)
-        {{-- Kad kini dibungkus dengan anchor tag supaya boleh ditekan --}}
+      
         <a href="{{ route('admin.reports.show', $report->id) }}" class="block bg-white p-5 rounded-[20px] border border-[#E0E0E0] shadow-[0_2px_10px_-4px_rgba(0,0,0,0.05)] transition-all hover:border-[#2F65FF] group">
             <div class="flex items-start gap-4">
                 

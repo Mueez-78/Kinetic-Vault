@@ -15,7 +15,7 @@ return new class extends Migration
         $table->id();
         $table->foreignId('payment_id')->constrained()->onDelete('cascade');
         $table->string('receipt_number')->unique();
-        $table->string('receipt_file_path')->nullable(); // Simpan untuk kegunaan masa depan
+        $table->string('receipt_file_path')->nullable();
         $table->timestamps();
     });
 }

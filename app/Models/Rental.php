@@ -13,7 +13,6 @@ class Rental extends Model
 }
     protected $guarded = [];
 
-    // Hubungan: Satu sewaan dimiliki oleh satu Loker
     public function locker()
     {
         return $this->belongsTo(Locker::class);

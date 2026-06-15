@@ -138,20 +138,20 @@
 
 <script>
 function selectCategory(element) {
-    // 1. Cari semua kad kategori
+    // 1. Find all category cards
     const allCards = document.querySelectorAll('.category-card');
     
     allCards.forEach(card => {
-        // 2. Reset rupa kad balik ke asal (warna kelabu/putih)
+        // 2. Reset the card appearance back to original (gray/white color)
         card.classList.remove('border-[#2F65FF]', 'bg-blue-50', 'shadow-md', 'ring-1', 'ring-[#2F65FF]');
         card.classList.add('border-gray-100', 'bg-white');
     });
 
-    // 3. Tambah rupa "Active" pada kad yang kita klik
+    // 3. Add "Active" appearance to the card we clicked
     element.classList.remove('border-gray-100', 'bg-white');
     element.classList.add('border-[#2F65FF]', 'bg-blue-50', 'shadow-md', 'ring-1', 'ring-[#2F65FF]');
     
-    // 4. Pastikan radio button di dalam label tu "checked"
+    // 4. Ensure the radio button inside the label is "checked"
     const radio = element.querySelector('input[type="radio"]');
     if(radio) {
         radio.checked = true;
@@ -162,17 +162,17 @@ function showFileName(input) {
     const contentDiv = document.getElementById('file-upload-content');
     const label = document.getElementById('file-upload-label');
     
-    // Semak jika pengguna ada pilih fail
+    // Check if the user has selected a file
     if (input.files && input.files[0]) {
         const fileName = input.files[0].name;
         
-        // Tukar teks ikon dan paparkan nama fail yang dipilih
+        // Change the icon text and display the selected file name
         contentDiv.innerHTML = `
             <i class="fa-solid fa-file-circle-check text-emerald-500 mb-2 text-2xl"></i>
             <p class="text-[12px] text-emerald-600 font-bold break-all px-4">${fileName}</p>
         `;
         
-        // Tukar warna border kotak supaya nampak dah berjaya
+        // Change the box border color to indicate success
         label.classList.remove('border-gray-200');
         label.classList.add('border-emerald-400', 'bg-emerald-50/30');
     }

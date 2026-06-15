@@ -37,7 +37,7 @@ class ULoginController extends Controller
         // If Failed: Send Back to login page 
         return back()->withErrors([
             'login_email' => 'Sorry, your email and password not match.',
-        ])->onlyInput('login_email'); // Kekalkan e-mel yang ditaip supaya tak perlu taip semula
+        ])->onlyInput('login_email'); // Keep the typed email so you don't have to retype it
     }
 
     // 3. Logout function

@@ -3,11 +3,11 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use App\Models\Notification; // Pastikan kita panggil model Notification
+use App\Models\Notification; // Ensure we call the Notification model
 
 class UserController extends Controller
 {
-    // Fungsi untuk memaparkan halaman Alert
+    // Function to display the Alert page
     // Display the alerts page with user notifications
 public function alerts()
 {
@@ -41,9 +41,9 @@ public function markAllRead()
     return back()->with('success', 'All notifications marked as read.');
 }
 
-public function markAsRead($id) // Pastikan parameter ini sama dengan {id} dalam route
+public function markAsRead($id) // Ensure this parameter is the same as {id} in the route
 {
-    // Kerana primary key anda ialah 'noti_id', guna 'noti_id' untuk carian
+    // Because your primary key is 'noti_id', use 'noti_id' for the search
     $notification = Notification::where('user_id', auth()->id())
                                 ->where('noti_id', $id) 
                                 ->first();

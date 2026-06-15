@@ -9,7 +9,6 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('lockers', function (Blueprint $table) {
-            // Kita tambah column 'rate' ke dalam table yang sudah wujud
             $table->decimal('rate', 8, 2)->default(0.00)->after('size');
         });
     }

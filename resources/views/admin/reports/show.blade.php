@@ -65,12 +65,12 @@
                 </div>
 
                 <div class="flex gap-3">
-                    {{-- Butang Remote Unlock (Contoh Button Putih) --}}
+                  
                     <button type="button" class="flex-1 bg-white border border-[#E0E0E0] py-3.5 rounded-[16px] font-bold text-gray-900 text-[14px] flex items-center justify-center gap-2 hover:bg-gray-50 transition active:scale-95">
                         <i class="fa-solid fa-lock-open text-sm text-gray-400"></i> Remote Unlock
                     </button>
 
-                    {{-- Butang Update Status (Biru) --}}
+                   
                     <input type="hidden" name="status" value="{{ $report->status == 'pending' ? 'in_progress' : 'resolved' }}">
                     <button type="submit" class="flex-1 bg-[#2F65FF] py-3.5 rounded-[16px] font-bold text-white text-[14px] flex items-center justify-center gap-2 hover:bg-blue-700 shadow-lg shadow-blue-100 transition active:scale-95">
                         <i class="fa-solid fa-circle-check text-sm"></i> 

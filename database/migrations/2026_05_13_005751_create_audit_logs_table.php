@@ -13,11 +13,11 @@ return new class extends Migration
     {
         Schema::create('audit_logs', function (Blueprint $table) {
             $table->id();
-            // user_id boleh kosong (nullable) kalau tindakan itu dibuat oleh sistem
+            // user_id can be empty (nullable) if the action is performed by the system
             $table->foreignId('user_id')->nullable()->constrained()->onDelete('set null'); 
-            $table->string('action_type'); // Contoh: 'Admin Action', 'Rental', 'System'
-            $table->string('description'); // Contoh: 'Admin suspend user John Doe'
-            $table->string('ip_address')->nullable(); // (Pilihan) Rekod IP untuk sekuriti
+            $table->string('action_type'); // Example: 'Admin Action', 'Rental', 'System'
+            $table->string('description'); // Example: 'Admin suspend user John Doe'
+            $table->string('ip_address')->nullable(); // (Optional) Record IP for security
             $table->timestamps();
         });
     }

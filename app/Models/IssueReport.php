@@ -1,11 +1,11 @@
 <?php
 
-namespace App\Models; // Ini adalah alamat rumah fail ini
+namespace App\Models; 
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use App\Models\Locker; // <--- INILAH "IMPORT" YANG SAYA MAKSUDKAN!
+use App\Models\Locker; 
 
 class IssueReport extends Model
 {
@@ -26,7 +26,7 @@ class IssueReport extends Model
         return $this->belongsTo(User::class);
     }
 
-    // Tambah fungsi ini supaya ia boleh "bercakap" dengan model Locker
+
     public function locker(): BelongsTo
     {
         return $this->belongsTo(Locker::class);

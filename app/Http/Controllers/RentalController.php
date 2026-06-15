@@ -9,8 +9,7 @@ class RentalController extends Controller
 {
     public function index()
     {
-        // Cari semua sewaan pengguna yang sedang 'Active'
-        // PENTING: with('locker') digunakan untuk panggil data loker sekali gus
+       
         $activeRentals = Rental::with('locker')
             ->where('user_id', auth()->id())
             ->where('status', 'Active')

@@ -103,7 +103,7 @@
 </form>
 
 <script>
-    // Semak status loker pertama melalui PHP (kita pass status dari controller)
+    // Check the status of the first locker through PHP (we pass the status from the controller)
     const currentStatus = "{{ \App\Models\Locker::first() ? \App\Models\Locker::first()->status : 'Available' }}";
     const btnText = document.getElementById('btnText');
 
@@ -116,7 +116,7 @@
 </script>
         </div>
 
-        <!-- SECTION 3: Configuration (Kekal Statik sebagai pautan menu) -->
+        <!-- SECTION 3: Configuration-->
         <h2 class="text-[13px] font-bold text-gray-900 mb-3 px-1">Configuration</h2>
 
 <div class="bg-white rounded-[20px] shadow-sm border border-gray-100 mb-8 overflow-hidden">

@@ -12,7 +12,7 @@ class AdminController extends Controller
 {
    public function dashboard()
     {
-        // 1. Calculate totals for the 4 Main Cards
+        //  Calculate totals for the 4 Main Cards
         $totalLockers = Locker::count();
         $activeRentals = Rental::where('status', 'Active')->count();
         
@@ -24,30 +24,28 @@ class AdminController extends Controller
         // Count reports that are still pending
         $openReports = \App\Models\IssueReport::where('status', 'pending')->count();
 
-        // 2. Calculate for Utilization Bar
+        // Calculate for Utilization Bar
         $totalOccupied = Locker::where('status', 'Occupied')->count();
         $totalAvailable = Locker::where('status', 'Available')->count();
         $totalMaintenance = Locker::where('status', 'Maintenance')->count();
 
-        // 3. Calculate percentages
+        // Calculate percentages
         $utilizationPercentage = $totalLockers > 0 ? round(($totalOccupied / $totalLockers) * 100) : 0;
         $availablePercentage = $totalLockers > 0 ? round(($totalAvailable / $totalLockers) * 100) : 0;
         $maintenancePercentage = $totalLockers > 0 ? round(($totalMaintenance / $totalLockers) * 100) : 0;
 
-        // 4. Fetch the 4 latest audit logs
+        // Fetch the 4 latest audit logs
         $recentActivities = \App\Models\AuditLog::with('user')->latest()->take(4)->get();
         
         $unreadNotis = \App\Models\Notification::where('user_id', auth()->id())
                                                ->where('is_read', 0)
                                                ->get();
 
-        // -----------------------------------------------------------
-        // 5. FETCH REAL-TIME IOT DATA FOR LOCKER 1 (NEW CODE)
-        // -----------------------------------------------------------
+        // FETCH REAL-TIME IOT DATA FOR LOCKER 1 (NEW CODE)
         $locker1 = Locker::find(3); 
         
-        // Let's assume a full battery is 13.8V and dead is 10.5V. 
-        // We calculate the percentage.
+
+        //calculate the percentage.
         $batteryPercentage = 0;
         $hardwareStatus = 'Offline'; 
 
@@ -68,7 +66,7 @@ class AdminController extends Controller
         }
         // -----------------------------------------------------------
 
-        // 6. Send all this data to the view file
+        // Send all this data to the view file
         return view('admin.dashboard', compact(
             'totalLockers', 'activeRentals', 'todayRevenue', 'openReports',
             'totalOccupied', 'totalAvailable', 'totalMaintenance',
@@ -106,18 +104,18 @@ public function showUser($id)
     // FINANCE FUNCTION (ADMIN)
     public function finance()
     {
-        // 1. Kira Jumlah Pendapatan (Total Revenue) dari pembayaran yang BERJAYA
-        // Sila tukar 'amount' jika kolum harga awak bernama lain dalam database
+        // 1. Calculate Total Revenue from SUCCESSFUL payments
+        // Please change 'amount' if your price column has a different name in the database
         $totalRevenue = Payment::where('payment_status', 'Paid')->sum('amount');
         
-        // 2. Kira Pendapatan dari Penalti (Jika ada jadual Penalty)
-        // Kita anggap penalti yang dah dibayar mempunyai status 'Paid'
+        // 2. Calculate Penalty Revenue (If there is a Penalty table)
+        // We assume that paid penalties have a 'Paid' status
         $penaltyRevenue = \App\Models\Penalty::where('status', 'Paid')->sum('penalty_amount');
         
-        // 3. Kira Pendapatan Sewaan (Total tolak Penalti)
+        // 3. Calculate Rental Revenue (Total minus Penalty)
         $rentalRevenue = $totalRevenue - $penaltyRevenue;
 
-        // 4. Dapatkan 10 Transaksi Terkini berserta maklumat User
+        // 4. Get the 10 Latest Transactions along with User information
         $recentTransactions = Payment::with(['user'])
                                                  ->orderBy('created_at', 'desc')
                                                  ->take(10)
@@ -131,7 +129,7 @@ public function showUser($id)
         ));
     }
 
-    // FUNGSI PENGURUSAN BAUCAR (ADMIN)
+    // VOUCHER MANAGEMENT FUNCTION (ADMIN)
     // ==========================================
     public function manageVouchers()
     {
@@ -149,7 +147,7 @@ public function showUser($id)
         ]);
 
         \App\Models\Voucher::create([
-            'code' => strtoupper($request->code), // Pastikan kod sentiasa huruf besar
+            'code' => strtoupper($request->code), // Ensure the code is always uppercase
             'discount_amount' => $request->discount_amount,
             'usage_limit' => $request->usage_limit,
             'used_count' => 0,
@@ -170,7 +168,7 @@ public function showUser($id)
     // AUDIT LOGS FUNCTION (ADMIN)
     public function auditLogs()
     {
-        // Tarik semua log berserta maklumat user (jika ada), susun dari yang paling baru
+        // Fetch all logs along with user information (if any), sort from newest
         $logs = \App\Models\AuditLog::with('user')->latest()->get();
         
         return view('admin.audit-logs.index', compact('logs'));
@@ -182,10 +180,9 @@ public function showUser($id)
         $user->status = $user->status === 'suspended' ? 'active' : 'suspended';
         $user->save();
 
-        // --- TAMBAH KOD INI ---
        $action = $user->status === 'suspended' ? 'Suspended' : 'Reactivated';
         \App\Models\AuditLog::record('Admin Action', "$action account: " . $user->email);
-        // -----------------------
+
 
         return back()->with('success', 'User status has been successfully updated.');
     }

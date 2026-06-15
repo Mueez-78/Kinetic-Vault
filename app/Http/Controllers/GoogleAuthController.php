@@ -28,10 +28,8 @@ class GoogleAuthController extends Controller
             
             $googleUser = $provider->stateless()->user();
 
-            // 1. Cuba cari guna google_id dulu
+            // Find google id first
             $user = User::where('google_id', $googleUser->getId())->first();
-
-            // 2. Kalau tak jumpa, cuba cari pakai email :)
             if (!$user) {
                 $user = User::where('email', $googleUser->getEmail())->first();
             }

@@ -59,24 +59,24 @@ class User extends Authenticatable
     }
 
     /**
-     * Hubungan: Seorang User boleh mempunyai banyak rekod sewaan (Rentals).
-     */
+* Relationship: A User can have many rental records (Rentals).
+*/
     public function rentals()
     {
         return $this->hasMany(Rental::class);
     }
 
     /**
-     * Hubungan: Seorang User boleh mempunyai banyak rekod Notifikasi.
-     */
+* Relationship: A User can have many Notification records.
+*/
     public function notifications()
     {
         return $this->hasMany(Notification::class);
     }
 
     /**
-     * Hubungan spesifik: Mengira notifikasi yang belum dibaca sahaja (is_read = 0).
-     */
+* Specific relationship: Counts only unread notifications (is_read = 0).
+*/
     public function unreadNotifications()
     {
         return $this->hasMany(Notification::class)->where('is_read', 0);

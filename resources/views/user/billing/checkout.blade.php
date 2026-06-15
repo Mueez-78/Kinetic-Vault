@@ -143,26 +143,25 @@
         const cardForm = document.getElementById('card-details-form');
 
         if (method === 'tng') {
-            // Aktifkan visual TnG
+            
             tngCard.className = "bg-[#F4F7FF] p-4 rounded-2xl border border-[#2F65FF] flex items-center justify-between shadow-sm cursor-pointer transition-all";
             tngRadio.className = "w-5 h-5 rounded-full border-[6px] border-[#2F65FF] bg-white transition-colors shadow-sm";
             
-            // Nyahaktifkan visual Card
+            
             cardCard.className = "bg-white p-4 rounded-2xl border border-gray-200 flex items-center justify-between shadow-sm cursor-pointer transition-all";
             cardRadio.className = "w-5 h-5 rounded-full border-[1.5px] border-gray-300 bg-gray-100 transition-colors";
             
-            // Sembunyikan borang kad (sebab TnG tak pakai kad)
+            // Hide Tng Card
             cardForm.style.display = 'none';
         } else {
-            // Aktifkan visual Card
+            // Activated visual Card
             cardCard.className = "bg-[#F4F7FF] p-4 rounded-2xl border border-[#2F65FF] flex items-center justify-between shadow-sm cursor-pointer transition-all";
             cardRadio.className = "w-5 h-5 rounded-full border-[6px] border-[#2F65FF] bg-white transition-colors shadow-sm";
             
-            // Nyahaktifkan visual TnG
+            // Unactive visual TnG
             tngCard.className = "bg-white p-4 rounded-2xl border border-gray-200 flex items-center justify-between shadow-sm cursor-pointer transition-all";
             tngRadio.className = "w-5 h-5 rounded-full border-[1.5px] border-gray-300 bg-gray-100 transition-colors";
-            
-            // Tunjukkan semula borang kad
+        //Show
             cardForm.style.display = 'block';
         }
     }

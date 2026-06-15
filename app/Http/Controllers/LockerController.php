@@ -77,8 +77,8 @@ class LockerController extends Controller
         'location'    => 'required',
     ]);
 
-    // Ambil rate untuk saiz tersebut daripada mana-mana loker sedia ada
-    // Jika tiada rekod, letak default 0.00 (Admin boleh update di Pricing Settings nanti)
+    // Get the rate for that size from any existing locker
+    // If there is no record, set default to 0.00 (Admin can update in Pricing Settings later)
     $existingLocker = Locker::where('size', $validated['size'])->whereNotNull('rate')->first();
     $rate = $existingLocker ? $existingLocker->rate : 0.00;
 
@@ -280,7 +280,7 @@ class LockerController extends Controller
                     ]);
                 }
 
-                // --- NEW IN-APP NOTIFICATION ALERT SYSTEM ---
+                //NEW IN-APP NOTIFICATION ALERT SYSTEM
                 // 4. Generate an in-app alert for the user's notification feed
                 \App\Models\Notification::create([
                     'user_id' => $payment->user_id,
@@ -325,16 +325,16 @@ class LockerController extends Controller
     public function update(Request $request, $id)
 {
     $request->validate([
-        'locker_code' => 'required|string|max:255|unique:lockers,locker_code,' . $id, // Penting: ignore ID semasa supaya tidak conflict
+        'locker_code' => 'required|string|max:255|unique:lockers,locker_code,' . $id, // Important: ignore current ID to avoid conflict
         'size'        => 'required|string',
         'location'    => 'required|string|max:255',
     ]);
 
     $locker = Locker::findOrFail($id);
 
-    // Dapatkan rate terkini untuk saiz baru tersebut
-    // Kita ambil mana-mana loker yang saiz sama dan ada rate, 
-    // jika tiada, kekalkan rate lama atau set 0.00
+    // Get the latest rate for the new size
+    // We fetch any locker with the same size and an existing rate, 
+    // if none, keep the old rate or set to 0.00
     $newRate = Locker::where('size', $request->size)
                      ->whereNotNull('rate')
                      ->value('rate') ?? $locker->rate;
@@ -343,7 +343,7 @@ class LockerController extends Controller
         'locker_code' => $request->locker_code,
         'size'        => $request->size,
         'location'    => $request->location,
-        'rate'        => $newRate, // Update rate sekali jika saiz berubah
+        'rate'        => $newRate, // Update rate as well if the size changes
     ]);
 
     return redirect()->back()->with('success', 'Locker details updated successfully!');
@@ -486,9 +486,7 @@ class LockerController extends Controller
         return back()->with('error', 'Failed to connect to ToyyibPay. Please check your .env file.');
     }
 
-    // ==========================================
     // FUNCTION 2: AFTER RETURNING FROM TOYYIBPAY
-    // ==========================================
     // Process actions after user returns from settling an overstay penalty fine
     public function penaltyReturn(Request $request)
     {
@@ -517,7 +515,7 @@ class LockerController extends Controller
                     $rental->locker->update(['door_action' => 'OPEN']);
                 }
 
-                // --- NEW IN-APP NOTIFICATION ALERT SYSTEM ---
+                //NEW IN APP NOTIFICATION ALERT SYSTEM 
                 // 3. Generate an alert in the user's notification feed
                 \App\Models\Notification::create([
                     'user_id' => $penalty->user_id,
@@ -536,9 +534,7 @@ class LockerController extends Controller
         return redirect('/home')->with('error', 'Penalty payment failed or was cancelled. Your locker remains securely locked.');
     }
 
-    // ==========================================
     // EXTEND FUNCTION 1: DISPLAY TIME SELECTION PAGE
-    // ==========================================
     public function extendPage()
     {
         // Find only currently active rentals
@@ -554,9 +550,8 @@ class LockerController extends Controller
         return view('user.rentals.extend', compact('activeRental'));
     }
 
-    // ==========================================
+
     // EXTEND FUNCTION 2: SEND TO TOYYIBPAY
-    // ==========================================
     public function processExtend(Request $request)
     {
         $request->validate([
@@ -614,9 +609,8 @@ class LockerController extends Controller
         return back()->with('error', 'Failed to connect to ToyyibPay.');
     }
 
-    // ==========================================
-    // EXTEND FUNCTION 3: RETURN FROM TOYYIBPAY
-    // ==========================================
+
+    // EXTEND FUNCTION RETURN FROM TOYYIBPAY
     public function extendReturn(Request $request)
     {
         $status_id = $request->status_id; 
@@ -675,9 +669,7 @@ class LockerController extends Controller
         return view('user.billing.receipt', compact('payment', 'receipt'));
     }
 
-    // ==========================================
     // FUNCTION PAYMENT HISTORY
-    // ==========================================
     public function paymentHistory()
     {
         $userId = auth()->id();
@@ -766,9 +758,8 @@ class LockerController extends Controller
         return back()->with('error', 'Failed to open the locker. Make sure your rental is still active.');
     }
 
-    // ==========================================
+
     // ADMIN OVERRIDE: FORCE UNLOCK LOCKER
-    // ==========================================
     public function adminUnlock($id)
     {
         // 1. Find the physical locker by its ID
@@ -823,29 +814,29 @@ public function updatePricing(Request $request)
     // ADMIN OVERRIDE: FORCE RESET TO AVAILABLE
     public function forceAvailable($id)
     {
-        // 1. Cari loker fizikal berdasarkan ID
+        // 1. Find the physical locker based on ID
         $locker = Locker::findOrFail($id);
 
-        // 2. Cari sebarang penyewaan (Rental) yang masih tersangkut (Active/Overdue) pada loker ini
+        // 2. Find any rental that is still stuck (Active/Overdue) on this locker
         $activeRental = Rental::where('locker_id', $id)
                             ->whereIn('status', ['Active', 'Overdue'])
                             ->first();
 
-        // 3. Jika ada penyewaan tersangkut, paksa ia tamat (Completed)
+        // 3. If there is a stuck rental, force it to end (Completed)
         if ($activeRental) {
             $activeRental->update(['status' => 'Completed']);
         }
 
-        // 4. Ubah status loker kembali kepada Available dan buang sebarang tempahan (reserved)
+        // 4. Change the locker status back to Available and remove any reservations
         $locker->update([
             'status' => 'Available',
             'reserved_until' => null
         ]);
 
-        // 5. Rekodkan tindakan ini di dalam Audit Log (Untuk keselamatan)
+        // 5. Record this action in the Audit Log (For security)
         \App\Models\AuditLog::record('Admin Override', 'Admin forcefully reset Locker #' . $locker->locker_code . ' to Available and terminated its active rental.');
 
-        // 6. Kembali ke halaman Admin dengan mesej berjaya
+        // 6. Return to the Admin page with a success message
         return redirect()->back()->with('success', 'Locker #' . $locker->locker_code . ' has been forcefully reset to Available.');
     }
     // API FOR ESP32 (HARDWARE TRIGGER)
@@ -880,7 +871,7 @@ public function updatePricing(Request $request)
             return response()->json(['status' => 'success', 'message' => 'Hardware status updated and recorded successfully'], 200);
 
         } catch (\Exception $e) {
-            // TANGKAP ERROR DAN HANTAR KE ESP32
+            // CATCH ERROR AND SEND TO ESP32
             return response()->json([
                 'status' => 'error', 
                 'message' => 'Laravel Error: ' . $e->getMessage(),

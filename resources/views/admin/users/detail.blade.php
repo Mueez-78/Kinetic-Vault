@@ -21,7 +21,7 @@
             
             <!-- User Avatar & Core Info -->
             <div class="flex items-start gap-4">
-                <!-- Avatar (Ditambah mt-1 supaya sejajar dengan teks atas) -->
+                <!-- Avatar -->
                 <div class="shrink-0 mt-0.5">
                     @if($user->profile_image)
                     <img src="{{ asset('storage/' . $user->profile_image) }}" 
@@ -35,7 +35,7 @@
                 </div>
                 
                 <div class="min-w-0 flex-1">
-                    <!-- Status Badge (Kini diletakkan DI ATAS nama) -->
+                  
                     <div class="mb-1.5">
                         @if($user->status === 'active')
                             <span class="bg-green-100 text-green-700 text-[9px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider inline-block">Active</span>
@@ -44,7 +44,7 @@
                         @endif
                     </div>
                     
-                    <!-- Nama Pengguna (Kini mempunyai ruang penuh) -->
+                    <!-- username-->
                     <h2 class="text-lg font-bold text-gray-900 truncate leading-tight">{{ $user->name }}</h2>
                     
                     <!-- E-mel -->

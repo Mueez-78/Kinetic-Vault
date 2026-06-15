@@ -80,7 +80,7 @@ class IssueReportController extends Controller
 
 public function show($id)
 {
-    // Tambah 'locker' dalam array with()
+    // Add 'locker' in array with
     $report = IssueReport::with(['user', 'locker'])->findOrFail($id);
     
     return view('admin.reports.show', compact('report'));

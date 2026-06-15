@@ -177,9 +177,8 @@
 </div>
 
 <script>
-    // ==========================================
+
     // NOTIFICATION TOGGLE LOGIC (UI ONLY)
-    // ==========================================
     function toggleNotification() {
         const btn = document.getElementById('notificationToggleBtn');
         const statusText = document.getElementById('notificationStatusText');
@@ -199,9 +198,7 @@
         }
     }
 
-    // ==========================================
     // DARK MODE TOGGLE LOGIC (SMOOTH UI)
-    // ==========================================
     function toggleDarkMode() {
         const btn = document.getElementById('darkModeToggleBtn');
         const statusText = document.getElementById('darkModeStatusText');
@@ -242,9 +239,8 @@
         }
     }
 
-    // ==========================================
+
     // HELPDESK MODAL CONTROLLER
-    // ==========================================
     function openHelpdeskModal() {
         document.getElementById('helpdeskModal').classList.remove('hidden');
     }

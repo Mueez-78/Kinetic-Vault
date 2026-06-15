@@ -41,9 +41,9 @@ Route::post('/logout', [ULoginController::class, 'logout'])->name('logout')->mid
 Route::get('/home', function () {
     
     // =========================================================
-    // 1. KOD TUKANG SAPU (AUTO-EXPIRE & PENALTI) YANG LEBIH BIJAK
+    // 1. SMARTER SWEEPER CODE (AUTO-EXPIRE & PENALTY)
     // =========================================================
-    // Cari sewaan yang dah tamat masa, tak kira status dia Active ATAU Overdue
+    // Find rentals that have expired, regardless of whether the status is Active OR Overdue
     $expiredRentals = \App\Models\Rental::with('locker')
         ->whereIn('status', ['Active', 'Overdue']) 
         ->where('end_time', '<', now()) 
@@ -85,7 +85,7 @@ Route::get('/home', function () {
     // 2. take 3 locker status 'Available'
     $availableLockers = \App\Models\Locker::where('status', 'Available')->take(3)->get();
     
-    // 3. Semak jika pengguna ada sewaan yang MASIH 'Active' ATAU 'Overdue'
+    // 3. Check if the user has a rental that is STILL 'Active' OR 'Overdue'
     $activeRental = \App\Models\Rental::with('locker')
         ->where('user_id', auth()->id())
         ->whereIn('status', ['Active', 'Overdue']) 
@@ -119,11 +119,11 @@ Route::get('/lockers', [LockerController::class, 'index'])->middleware('auth');
 
 //Functio when user want to booking locker
 Route::get('/booking', [LockerController::class, 'booking'])->middleware('auth');
-// Laluan selepas pengguna balik dari ToyyibPay
+// Route after the user returns from ToyyibPay
 Route::get('/payment/return', [LockerController::class, 'paymentReturn'])->middleware('auth');
 
 //Penalty
-// route for penlty payment (Hantar ke ToyyibPay)
+// route for penalty payment (Send to ToyyibPay)
 Route::get('/penalty/process', [LockerController::class, 'processPenalty'])->middleware('auth');
 
 // route after user back from toyyibpay (penalty)
@@ -154,7 +154,7 @@ Route::get('/receipt/{payment_id}', [LockerController::class, 'showReceipt'])->m
 // NOTIFICATION & ALERTS (USER)
 // ==========================================
 Route::get('/alerts', [App\Http\Controllers\UserController::class, 'alerts'])->name('user.alerts')->middleware('auth');
-Route::post('/notifications/mark-read/{id}', [App\Http\Controllers\UserController::class, 'markAsRead'])->middleware('auth'); // TAMBAH INI
+Route::post('/notifications/mark-read/{id}', [App\Http\Controllers\UserController::class, 'markAsRead'])->middleware('auth'); // ADD THIS
 Route::post('/notifications/mark-all-read', [App\Http\Controllers\UserController::class, 'markAllRead'])->name('notifications.markAllRead')->middleware('auth');
 Route::delete('/notifications/clear', [App\Http\Controllers\UserController::class, 'clearAll'])->name('notifications.clearAll')->middleware('auth');
 Route::get('/report', function () {
@@ -163,14 +163,14 @@ Route::get('/report', function () {
                                          ->whereIn('status', ['Active', 'Overdue'])
                                          ->exists();
 
-    // Hantar status ini ke page report
+    // Send this status to the report page
     return view('user.helpdesk.report', compact('hasActiveRental'));
 })->middleware('auth')->name('reports.index');
 
 // POST route to send complaint form (Make sure there is a name 'reports.store')
 Route::post('/report', [App\Http\Controllers\IssueReportController::class, 'store'])->name('reports.store')->middleware('auth');
 
-// Laluan untuk Voucher di bahagian User
+// Route for Voucher in the User section
 Route::post('/booking/apply-voucher', [App\Http\Controllers\LockerController::class, 'applyVoucher'])->name('voucher.apply')->middleware('auth');
 Route::post('/booking/remove-voucher', [App\Http\Controllers\LockerController::class, 'removeVoucher'])->name('voucher.remove')->middleware('auth');
 
@@ -197,7 +197,7 @@ Route::prefix('admin')->group(function () {
     // Update Locker (Edit)
     Route::put('/lockers/{id}', [LockerController::class, 'update']);
 
-    // LALUAN BAHARU: Kemas kini status Maintenance & Padam Loker
+    // NEW ROUTE: Update Maintenance status & Delete Locker
     Route::put('/lockers/{id}/maintenance', [LockerController::class, 'toggleMaintenance']);
     Route::delete('/lockers/{id}', [LockerController::class, 'destroy']);
 
@@ -205,18 +205,18 @@ Route::prefix('admin')->group(function () {
 // ==========================================
 // HELPDESK / ISSUE REPORT ROUTES (ADMIN)
 // ==========================================
-// Nota: Route untuk User (GET /report dan POST /report) sudah ada di bahagian atas tadi.
+// Note: Route for User (GET /report and POST /report) is already at the top.
 
-// 2. Route untuk Admin (Uruskan report)
+// 2. Route for Admin (Manage reports)
 Route::prefix('admin')->group(function () {
     
-    // Admin tengok senarai report
+    // Admin views the report list
     Route::get('/reports', [IssueReportController::class, 'adminIndex'])->name('admin.reports.index');
 
-    // Admin tengok butiran report
+    // Admin views the report details
     Route::get('/reports/{id}', [IssueReportController::class, 'show'])->name('admin.reports.show');
 
-    // Admin update status report
+    // Admin updates the report status
     Route::post('/reports/{id}/update', [IssueReportController::class, 'updateStatus'])->name('admin.reports.update');
 
     // Route Admin User Management
@@ -230,12 +230,12 @@ Route::prefix('admin')->group(function () {
     Route::get('/users/{id}', [AdminController::class, 'showUser'])->name('admin.users.show');
     Route::post('/users/{id}/suspend', [AdminController::class, 'suspendUser'])->name('admin.users.suspend');
 
-    // PENGURUSAN BAUCAR (VOUCHERS)
+    // VOUCHER MANAGEMENT
     Route::get('/vouchers', [App\Http\Controllers\AdminController::class, 'manageVouchers'])->name('admin.vouchers.index');
     Route::post('/vouchers', [App\Http\Controllers\AdminController::class, 'storeVoucher'])->name('admin.vouchers.store');
     Route::delete('/vouchers/{id}', [App\Http\Controllers\AdminController::class, 'destroyVoucher'])->name('admin.vouchers.destroy');
 
-    // AUDIT LOGS (SEJARAH AKTIVITI)
+    // AUDIT LOGS (ACTIVITY HISTORY)
     Route::get('/audit-logs', [App\Http\Controllers\AdminController::class, 'auditLogs'])->name('admin.audit-logs.index');
 
     
@@ -246,7 +246,7 @@ Route::prefix('admin')->group(function () {
     Route::post('/settings/toggle-maintenance', [App\Http\Controllers\Admin\SettingsController::class, 'toggleAllMaintenance'])
      ->name('admin.settings.toggle-maintenance');
 
-     // LALUAN BAHARU: Kemas kini status Maintenance & Padam Loker
+     // NEW ROUTE: Update Maintenance status & Delete Locker
     Route::put('/lockers/{id}/maintenance', [LockerController::class, 'toggleMaintenance']);
     Route::delete('/lockers/{id}', [LockerController::class, 'destroy']);
     
@@ -258,14 +258,13 @@ Route::prefix('admin')->group(function () {
 
 
 
-    // Tambahkan ini di dalam group prefix('admin')
+    // Add this inside the prefix('admin') group
 Route::get('/settings', [SettingsController::class, 'index'])->name('admin.settings');
 Route::post('/settings/update', [SettingsController::class, 'update'])->name('admin.settings.update');
 
-// --- TAMBAH DUA ROUTE INI ---
-// Route untuk paparan harga (sebenarnya sudah ada dalam SettingsController::index, 
-// tapi kalau nak letak dalam LockerController, guna route di bawah)
+// --- ADD THESE TWO ROUTES ---
+// Route for pricing display (actually already exists in SettingsController::index, 
+// but if you want to put it in LockerController, use the route below)
 Route::post('/settings/pricing/update', [LockerController::class, 'updatePricing'])->name('admin.pricing.update');
 // ----------------------------
 });
-
