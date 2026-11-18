@@ -27,7 +27,6 @@ public function clearAll()
     {
         //Delete all notifications belonging to this user from the database
         Notification::where('user_id', auth()->id())->delete();
-
         return back()->with('success', 'All notifications have been cleared.');
     }
 
