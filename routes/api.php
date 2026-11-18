@@ -4,16 +4,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Models\Locker;
 
-/*
-|--------------------------------------------------------------------------
-| Kinetic-Vault IoT API Routes
-|--------------------------------------------------------------------------
-|
-| Here is where you can register API routes for the ESP32 microcontroller.
-| These routes are loaded by the RouteServiceProvider and all of them will
-| be assigned to the "api" middleware group. No CSRF token is required.
-|
-*/
 
 /**
  * 1. Fetch Locker Door Status
@@ -38,9 +28,8 @@ Route::get('/locker-status/{id}', function ($id) {
     ], 200);
 });
 
-/**
- * 2. Reset Locker Door Status
- */
+
+ //Reset Locker Door Status
 Route::post('/locker-update/{id}', function (Request $request, $id) {
     $locker = Locker::find($id);
     
@@ -60,7 +49,7 @@ Route::post('/locker-update/{id}', function (Request $request, $id) {
     ], 404);
 }); 
 /**
- * 3. Update Battery Status
+ * Update Battery Status
  * Receive voltage data from ESP32 every 60 seconds.
  */
 Route::post('/locker-battery/{id}', function (Illuminate\Http\Request $request, $id) {
@@ -75,8 +64,6 @@ Route::post('/locker-battery/{id}', function (Illuminate\Http\Request $request, 
     return response()->json(['status' => 'error'], 400);
 });
 
-/**
- * 4. Receive Hardware Status (e.g., Door Closed from Reed Switch)
- * The ESP32 will send a POST request here when the physical door is closed.
- */
+//Receive Hardware Status (e.g., Door Closed from Reed Switch)
+ 
 Route::post('/locker-hardware-status', [App\Http\Controllers\LockerController::class, 'updateHardwareStatus']);
