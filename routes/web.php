@@ -10,9 +10,6 @@ use App\Http\Controllers\IssueReportController;
 use App\Models\Payment;
 use App\Http\Controllers\Admin\SettingsController;
 
-
-
-//-----USER------
 // 1. PUBLIC ROUTES
 // Redirect the root URL
 Route::get('/', function () {
@@ -40,9 +37,7 @@ Route::post('/logout', [ULoginController::class, 'logout'])->name('logout')->mid
 // User Dashboard
 Route::get('/home', function () {
     
-    // =========================================================
     // 1. SMARTER SWEEPER CODE (AUTO-EXPIRE & PENALTY)
-    // =========================================================
     // Find rentals that have expired, regardless of whether the status is Active OR Overdue
     $expiredRentals = \App\Models\Rental::with('locker')
         ->whereIn('status', ['Active', 'Overdue']) 
@@ -73,8 +68,7 @@ Route::get('/home', function () {
     }
 
 
-    // 1.5 AUTO-RELEASE EXPIRED RESERVATIONS (5-Minute Freeze)
-    // =========================================================
+    //AUTO RELEASE EXPIRED RESERVATIONS (5-Minute Freeze)
     \App\Models\Locker::where('status', 'Reserved')
         ->where('reserved_until', '<', now())
         ->update([
@@ -92,9 +86,7 @@ Route::get('/home', function () {
         ->orderBy('created_at', 'desc')
         ->first(); 
 
-    // =========================================================
     // 4. FETCH RECENT ACTIVITY (LATEST 3 NOTIFICATIONS)
-    // =========================================================
     $recentActivities = \App\Models\Notification::where('user_id', auth()->id())
                         ->latest()
                         ->take(3)
@@ -152,7 +144,6 @@ Route::get('/history', [App\Http\Controllers\LockerController::class, 'paymentHi
 Route::get('/receipt/{payment_id}', [LockerController::class, 'showReceipt'])->middleware('auth');
 
 // NOTIFICATION & ALERTS (USER)
-// ==========================================
 Route::get('/alerts', [App\Http\Controllers\UserController::class, 'alerts'])->name('user.alerts')->middleware('auth');
 Route::post('/notifications/mark-read/{id}', [App\Http\Controllers\UserController::class, 'markAsRead'])->middleware('auth'); // ADD THIS
 Route::post('/notifications/mark-all-read', [App\Http\Controllers\UserController::class, 'markAllRead'])->name('notifications.markAllRead')->middleware('auth');
@@ -202,9 +193,8 @@ Route::prefix('admin')->group(function () {
     Route::delete('/lockers/{id}', [LockerController::class, 'destroy']);
 
 });
-// ==========================================
+
 // HELPDESK / ISSUE REPORT ROUTES (ADMIN)
-// ==========================================
 // Note: Route for User (GET /report and POST /report) is already at the top.
 
 // 2. Route for Admin (Manage reports)
@@ -261,8 +251,6 @@ Route::prefix('admin')->group(function () {
     // Add this inside the prefix('admin') group
 Route::get('/settings', [SettingsController::class, 'index'])->name('admin.settings');
 Route::post('/settings/update', [SettingsController::class, 'update'])->name('admin.settings.update');
-
-// --- ADD THESE TWO ROUTES ---
 // Route for pricing display (actually already exists in SettingsController::index, 
 // but if you want to put it in LockerController, use the route below)
 Route::post('/settings/pricing/update', [LockerController::class, 'updatePricing'])->name('admin.pricing.update');
