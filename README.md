@@ -1,4 +1,4 @@
-<h1 align="center">🔐 Kinetic Vault</h1>
+<h1 align="center"> Kinetic Vault</h1>
 
 <p align="center">
   <b>A contactless smart-locker rental platform.</b><br/>
@@ -16,15 +16,15 @@
 
 ---
 
-## 📖 Overview
+##  Overview
 
 **Kinetic Vault** (UI name: *SmartLock*) is a full-stack web application plus IoT integration for renting smart lockers by the hour. A user registers, picks an available locker, pays online, and the system tells the locker's ESP32 microcontroller to open the door. While the rental runs, the platform tracks time, sends notifications, lets the user extend, and automatically detects **overstays** and bills a **penalty**. Administrators get a mobile-friendly portal for lockers, users, finance, vouchers, support reports, hardware health and audit logs.
 
 ![System architecture](docs/images/system-architecture.webp)
 
-## ✨ Features
+##  Features
 
-### 👤 User
+###  User
 | Feature | Details |
 |---|---|
 | **Registration & login** | Email/password, or **Google OAuth** (Laravel Socialite). Suspended accounts are logged out automatically. |
@@ -40,7 +40,7 @@
 | **Help desk** | Report an issue with a locker (category, description, attachment); read the admin's reply. |
 | **Profile** | Edit info and upload a profile picture. |
 
-### 🛠️ Admin
+###  Admin
 | Area | Details |
 |---|---|
 | **Dashboard** | Total lockers, active rentals, today's revenue, open reports, locker utilization bar, hardware (battery) status, recent activity. |
@@ -53,13 +53,13 @@
 | **Audit logs** | Searchable history of admin actions, payments, rentals and overrides. |
 | **Settings** | Notification toggles, auto-unlock, auto-penalty, bulk maintenance mode. |
 
-### 📡 IoT & hardware
+###  IoT & hardware
 - **ESP32** polls the server for each locker's `door_action` (`OPEN` / `IDLE` / `COMPLETED`) and acknowledges it.
 - **Relay module → electromagnetic lock** performs the physical unlock.
 - **Magnetic reed switch** reports door closed/open; the server notifies the renter that the locker is securely locked.
 - **Battery voltage** is reported by the ESP32 and surfaced as a percentage / Online-Offline badge in the admin dashboard.
 
-## 🏗️ Architecture
+##  Architecture
 
 ```mermaid
 flowchart LR
@@ -88,7 +88,7 @@ Available ──(checkout)──▶ Reserved (5 min) ──(payment ok)──▶
                                                        +15 min access → Finish → Available
 ```
 
-## 🎨 UI Design
+##  UI Design
 
 The interface is designed mobile-first. Wireframes for the main flows:
 
@@ -100,7 +100,7 @@ The interface is designed mobile-first. Wireframes for the main flows:
 
 ![Admin wireframes](docs/images/wireframes-admin.png)
 
-## 🧰 Tech Stack
+##  Tech Stack
 
 | Layer | Technology |
 |---|---|
@@ -112,7 +112,7 @@ The interface is designed mobile-first. Wireframes for the main flows:
 | IoT | ESP32, relay module, electromagnetic lock, magnetic reed switch, REST over Wi-Fi |
 | Tooling | PHPUnit, Laravel Pint, Laravel IDE Helper, GitHub Actions |
 
-## 📁 Project Structure
+##  Project Structure
 
 ```
 Kinetic-Vault/
@@ -140,7 +140,7 @@ Kinetic-Vault/
 └── public/images/                     # app icons / logos
 ```
 
-## 🗄️ Data Model
+##  Data Model
 
 | Table | Purpose |
 |---|---|
@@ -156,7 +156,7 @@ Kinetic-Vault/
 | `audit_logs` | Activity history |
 | `settings` | Admin notification / automation toggles |
 
-## 🔌 Hardware API (ESP32)
+##  Hardware API (ESP32)
 
 All endpoints are in `routes/api.php` and are served under `/api`.
 
@@ -169,7 +169,7 @@ All endpoints are in `routes/api.php` and are served under `/api`.
 
 Typical unlock flow: payment succeeds → server sets `door_action = OPEN` → ESP32 sees `OPEN`, energises the relay to release the electromagnetic lock → ESP32 calls `locker-update` → door closes → reed switch triggers `locker-hardware-status` with `CLOSED`.
 
-## 💸 Pricing & Penalty Rules
+##  Pricing & Penalty Rules
 
 - Each locker has an hourly **rate** (set per size from the admin portal).
 - **Total = rate × hours − voucher discount.**
@@ -185,7 +185,7 @@ Typical unlock flow: payment succeeds → server sets `door_action = OPEN` → E
 
 Paying a penalty clears the overdue state and grants **15 minutes** to collect belongings.
 
-## 🚀 Getting Started
+##  Getting Started
 
 ### Prerequisites
 - PHP **8.2+** with `pdo_sqlite` (or your DB driver of choice), `mbstring`, `curl`, `dom`
@@ -260,7 +260,7 @@ Open <http://localhost:8000>.
 | Admin | `admin@gmail.com` | `admin123` |
 | Test user | `test@example.com` | `password` |
 
-> ⚠️ **Change the admin password immediately** on any non-local deployment.
+>  **Change the admin password immediately** on any non-local deployment.
 
 Admins are redirected to `/admin/dashboard` after login. Add some lockers at `/admin/lockers` (set a size, location and rate) so users have something to rent.
 
@@ -280,7 +280,7 @@ composer test
 | Admin | `/admin/dashboard`, `/admin/lockers`, `/admin/users`, `/admin/finance`, `/admin/vouchers`, `/admin/reports`, `/admin/audit-logs`, `/admin/settings` |
 | Hardware | `/api/locker-status/{id}`, `/api/locker-update/{id}`, `/api/locker-battery/{id}`, `/api/locker-hardware-status` |
 
-## ⚠️ Known Limitations & Roadmap
+##  Known Limitations & Roadmap
 
 This project is a working prototype; before a production rollout consider:
 
@@ -292,12 +292,12 @@ This project is a working prototype; before a production rollout consider:
 - [ ] Add more feature tests (booking, payment, penalty, hardware endpoints).
 - [ ] Planned from the design: Touch 'n Go e-wallet, intrusion alerts, and richer revenue analytics.
 
-## 🤝 Contributing
+##  Contributing
 
 1. Fork the repo and create a feature branch (`git checkout -b feature/my-feature`)
 2. Commit your changes
 3. Push the branch and open a Pull Request
 
-## 📄 License
+##  License
 
 Built on the [Laravel](https://laravel.com) framework, which is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
